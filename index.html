@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>NSE Stock Tracker v2.2 — Personal NSE Watchlist, Nifty 50 &amp; Recommendations</title>
   <meta name="description" content="A private, installable NSE watchlist and portfolio tracker with live quotes from the NSE MCP server." />
-  <meta name="theme-color" content="#0369a1" />
+  <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="NSE Tracker" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,46 +38,291 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
+    /* ===== NSE Stock Tracker v2.2 — Bright modern design system =====
+       Only styling/layout changes here; all behaviour lives in app.js. ===== */
+    :root {
+      --brand: #1e3a8a;        /* deep royal blue */
+      --brand-600: #1d4ed8;
+      --brand-light: #eff6ff;
+      --brand-text: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --green: #15803d;
+      --green-light: #dcfce7;
+      --orange: #ea580c;
+      --orange-light: #fed7aa;
+      --purple: #9333ea;
+      --purple-light: #f3e8ff;
+      --teal: #0d9488;
+      --teal-light: #ccfbf1;
+      --red: #dc2626;
+      --red-light: #fee2e2;
+    }
+    .dark {
+      --brand: #3b82f6;
+      --brand-light: #1e1b4b;
+      --ink: #f8fafc;
+      --muted: #94a3b8;
+      --line: #334155;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --green: #4ade80;
+      --green-light: #14532d;
+      --orange: #fb923c;
+      --orange-light: #451a03;
+      --purple: #c084fc;
+      --purple-light: #3b0764;
+      --teal: #2dd4bf;
+      --teal-light: #0f766e;
+      --red: #f87171;
+      --red-light: #450a0a;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; color: #000 !important; }
     }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* --- Scrollbars --- */
     .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
     .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
-    .nifty-sort-btn { color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
-    .nifty-sort-btn:hover { color: #4f46e5; }
-    .dark .nifty-sort-btn:hover { color: #a5b4fc; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--muted); opacity: 0.5; border-radius: 9999px; }
 
-    /* High-fidelity custom dropdowns */
-    .custom-select-native {
-      position: absolute !important;
-      width: 1px !important;
-      height: 1px !important;
-      padding: 0 !important;
-      margin: -1px !important;
-      overflow: hidden !important;
-      clip: rect(0 0 0 0) !important;
-      white-space: nowrap !important;
-      border: 0 !important;
+    /* --- Header: deep royal blue --- */
+    header {
+      background: var(--brand) !important;
+      color: #ffffff !important;
+      border-bottom: none !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
     }
-    .custom-select-trigger { appearance: none; }
-    .custom-select-trigger.is-open {
-      border-color: rgba(14, 165, 233, 0.85) !important;
-      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    header, header * { border-color: rgba(255,255,255,0.18) !important; }
+    header .text-slate-700, header .text-slate-600, header .text-slate-500, header .text-slate-400,
+    header .dark\\:text-slate-700, header .dark\\:text-slate-600, header .dark\\:text-slate-500, header .dark\\:text-slate-400 {
+      color: rgba(255,255,255,0.85) !important;
     }
-    .custom-select-menu {
-      animation: customSelectIn 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      transform-origin: top center;
+    header .bg-slate-100, header .dark\\:bg-slate-800 { background: rgba(255,255,255,0.12) !important; }
+    header .bg-white, header .dark\\:bg-slate-900 { background: rgba(255,255,255,0.08) !important; }
+    header .text-blue-700, header .dark\\:text-sky-400, header .text-sky-700, header .dark\\:text-sky-300 { color: #bfdbfe !important; }
+    header .border-b { border-bottom: none !important; }
+    /* Restore the dropdown menu that lives inside the header */
+    #headerActionMenu { background: #ffffff !important; border-color: #e2e8f0 !important; }
+    #headerActionMenu button { color: #1e3a8a !important; }
+    #headerActionMenu button:hover { background: #eff6ff !important; }
+    #headerActionMenu .border-t { border-top-color: #e2e8f0 !important; }
+    .dark #headerActionMenu { background: #0f172a !important; border-color: #334155 !important; }
+    .dark #headerActionMenu button { color: #bfdbfe !important; }
+    .dark #headerActionMenu button:hover { background: rgba(30,58,138,0.35) !important; }
+    .dark #headerActionMenu .border-t { border-top-color: #334155 !important; }
+
+    .brand-mark {
+      width: 40px; height: 40px; min-width: 40px; min-height: 40px;
+      border-radius: 14px; background: #3b82f6; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.125rem; font-weight: 900; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.35);
     }
-    @keyframes customSelectIn {
-      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
+    .dark .brand-mark { background: var(--brand-600); color: #fff; box-shadow: 0 4px 6px -1px rgba(59,130,246,0.45); }
+    .app-title { color: #fff !important; font-weight: 900; letter-spacing: -0.01em; }
+    .app-title-sm { color: rgba(255,255,255,0.8); font-size: 11px; }
+    .badge-v22 { background: rgba(255,255,255,0.16); color: #bfdbfe; border: 1px solid rgba(255,255,255,0.3); }
+
+    /* --- Market status bar: light green --- */
+    .market-bar {
+      background: var(--green-light);
+      border-bottom: 1px solid rgba(34,197,94,0.25);
+      color: #14532d;
     }
-    .custom-select-chevron { transition: transform 150ms ease; }
-    .custom-select-trigger.is-open .custom-select-chevron { transform: rotate(180deg); }
-    .custom-select-option.is-active { background: rgb(224 242 254); color: rgb(7 89 133); }
-    .dark .custom-select-option.is-active { background: rgba(12, 74, 110, 0.55); color: #e0f2fe; }
+    .dark .market-bar { background: var(--green-light); color: #86efac; border-bottom-color: rgba(74,222,128,0.25); }
+    .market-bar .text-slate-500, .market-bar .text-slate-400,
+    .dark .market-bar .dark\\:text-slate-500, .dark .market-bar .dark\\:text-slate-400 { color: #15803d !important; }
+    .dark .market-bar .text-slate-500, .dark .market-bar .text-slate-400 { color: #4ade80 !important; }
+    .market-dot { width: 8px; height: 8px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 2px rgba(255,255,255,0.6); }
+    .dark .market-dot { background: #4ade80; box-shadow: 0 0 0 2px rgba(15,23,42,0.6); }
+    .market-text { font-weight: 800; font-size: 12px; }
+    .ist-clock { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; font-weight: 800; }
+
+    /* --- Sub bar: Add Stock + source --- */
+    .sub-bar { background: rgba(255,255,255,0.55); border-top: 1px solid var(--line); }
+    .dark .sub-bar { background: rgba(30,41,59,0.6); border-top-color: var(--line); }
+    .btn-add-stock {
+      background: var(--brand); color: #fff; border: none;
+      border-radius: 16px; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 0.6rem; box-shadow: 0 4px 6px -1px rgba(30,58,138,0.35);
+    }
+    .btn-add-stock:hover { background: var(--brand-600); box-shadow: 0 6px 8px -1px rgba(30,58,138,0.45); }
+    .dark .btn-add-stock { background: var(--brand-600); box-shadow: 0 4px 6px -1px rgba(59,130,246,0.35); }
+    .dark .btn-add-stock:hover { background: #2563eb; }
+    .source-pill {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: #fff; border: 1px solid var(--line); color: var(--brand);
+      border-radius: 12px; padding: 0.45rem 0.85rem 0.45rem 0.75rem; font-size: 12px; font-weight: 800;
+    }
+    .dark .source-pill { background: var(--card); border-color: var(--line); color: #60a5fa; }
+    .source-dot { width: 7px; height: 7px; border-radius: 50%; background: #1d4ed8; }
+    .dark .source-dot { background: #60a5fa; }
+
+    /* --- Search card --- */
+    .search-card { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); }
+    .dark .search-card { background: var(--brand-light); border-color: rgba(59,130,246,0.25); }
+    .search-title { color: var(--brand); font-weight: 800; font-size: 14px; }
+    .search-title .ph-magnifying-glass { color: #2563eb; }
+    .search-helper { color: #1d4ed8; font-size: 10px; }
+    .search-input { background: #fff; border: 1px solid #93c5fd; color: var(--brand); }
+    .search-input::placeholder { color: #93c5fd; }
+    .search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); outline: none; }
+    .dark .search-input { background: var(--card); border-color: #1e3a8a; color: #93c5fd; }
+    .dark .search-input::placeholder { color: #3b82f6; }
+    .dark .search-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.2); outline: none; }
+    .search-side { color: #1d4ed8; font-size: 10px; font-weight: 700; text-align: right; }
+
+    /* --- Tabs ---
+       app.js toggles the Tailwind state classes on .tab-btn at runtime, so the
+       active/inactive look keys off those classes as well as the initial ones. */
+    .tabs { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); border-radius: 14px; display: inline-flex; padding: 4px; flex-wrap: wrap; }
+    .dark .tabs { border-color: rgba(59,130,246,0.25); }
+    .tab-btn { border-radius: 10px; padding: 0.5rem 1rem; font-size: 12px; font-weight: 800; transition: all 0.15s; color: #1d4ed8; }
+    .tab-btn:hover { color: var(--brand); background: rgba(255,255,255,0.6); }
+    .dark .tab-btn { color: #93c5fd; }
+    .dark .tab-btn:hover { color: #bfdbfe; background: rgba(255,255,255,0.06); }
+    .tab-btn.active-tab:not(.text-slate-600),
+    .tab-btn.text-sky-700 { background: #fff !important; color: var(--brand) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.06) !important; }
+    .dark .tab-btn.active-tab:not(.text-slate-600),
+    .dark .tab-btn.text-sky-700 { background: #1e293b !important; color: #bfdbfe !important; }
+    .tab-btn.text-slate-600 { background: transparent !important; color: #1d4ed8 !important; box-shadow: none !important; }
+    .dark .tab-btn.text-slate-600 { color: #93c5fd !important; }
+    .tab-badge { font-size: 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 8px; background: rgba(255,255,255,0.55); color: #1d4ed8; }
+    .tab-btn.active-tab:not(.text-slate-600) .tab-badge,
+    .tab-btn.text-sky-700 .tab-badge { background: var(--brand-light); color: var(--brand); }
+    .dark .tab-badge { background: rgba(30,58,138,0.35); color: #93c5fd; }
+    .dark .tab-btn.text-sky-700 .tab-badge { background: #1e3a8a; color: #bfdbfe; }
+
+    /* --- Dashboard cards --- */
+    .dash-card { border-radius: 16px; color: #fff; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06); }
+    .dash-card .dash-title { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; }
+    .dash-card .dash-number { font-size: 2rem; font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.35rem; line-height: 1.1; }
+    .dash-card .dash-sub { font-size: 10px; opacity: 0.85; margin-top: auto; }
+    .dash-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 0.5rem; }
+    .dash-green { background: var(--green); }
+    .dash-orange { background: var(--orange); }
+    .dash-purple { background: var(--purple); }
+    .dash-teal { background: var(--teal); }
+    .dash-emerald { background: #166534; }
+    .dash-red { background: var(--red); }
+    .dash-number.pl-positive { color: #dcfce7; }
+    .dash-number.pl-negative { color: #fee2e2; }
+
+    /* --- Watchlist toolbar (state classes are rewritten by app.js) --- */
+    .view-toggle { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); border-radius: 14px; display: inline-flex; padding: 4px; }
+    .dark .view-toggle { border-color: rgba(59,130,246,0.25); }
+    .view-toggle-btn { border-radius: 10px; padding: 0.55rem 1rem; font-size: 12px; font-weight: 800; transition: all 0.15s; color: #1d4ed8; }
+    .view-toggle-btn:hover { color: var(--brand); background: rgba(255,255,255,0.6); }
+    .dark .view-toggle-btn { color: #93c5fd; }
+    .dark .view-toggle-btn:hover { color: #bfdbfe; background: rgba(255,255,255,0.06); }
+    .view-toggle-btn.active-view:not(.text-slate-600),
+    .view-toggle-btn.text-sky-700 { background: #fff !important; color: var(--brand) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.07) !important; }
+    .dark .view-toggle-btn.active-view:not(.text-slate-600),
+    .dark .view-toggle-btn.text-sky-700 { background: #1e293b !important; color: #bfdbfe !important; }
+    .view-toggle-btn.text-slate-600 { background: transparent !important; color: #1d4ed8 !important; box-shadow: none !important; }
+    .dark .view-toggle-btn.text-slate-600 { color: #93c5fd !important; }
+
+    .filter-pill { border: 1px solid transparent; transition: all 0.15s; }
+    .filter-pill.active-pill:not(.text-slate-600),
+    .filter-pill.bg-sky-700 { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; }
+    .filter-pill.text-slate-600 { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+    .dark .filter-pill.text-slate-600 { background: var(--card) !important; color: #94a3b8 !important; border-color: var(--line) !important; }
+    .filter-pill:hover:not(.bg-sky-700):not(.active-pill) { background: #e2e8f0 !important; color: var(--brand) !important; }
+    .dark .filter-pill:hover:not(.bg-sky-700):not(.active-pill) { background: #334155 !important; color: #60a5fa !important; }
+
+    .sig-buy { color: var(--brand); font-weight: 800; }
+    .sig-sell { color: var(--red); font-weight: 800; }
+    .sig-hold { color: var(--orange); font-weight: 800; }
+    .sig-na { color: var(--muted); font-weight: 800; }
+
+    /* --- Stock tiles --- */
+    #tilesContainer > div {
+      border-radius: 16px !important; padding: 1rem !important;
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06) !important;
+      border-width: 1px !important;
+    }
+    #tilesContainer > div .text-xs.sm\\:text-sm.font-extrabold { font-size: 1rem !important; font-weight: 900 !important; color: var(--ink) !important; }
+    #tilesContainer > div .text-sm.sm\\:text-base { font-size: 1.25rem !important; font-weight: 900 !important; letter-spacing: -0.02em; }
+    #tilesContainer > div .text-\\[9px\\].text-slate-400 { font-size: 10px !important; color: var(--muted) !important; }
+    #tilesContainer > div .text-\\[10px\\].font-mono { font-size: 11px !important; }
+    #tilesContainer > div [data-action="toggle-favorite"] i { font-size: 1.35rem; }
+
+    /* --- Tables (watchlist / nifty / recs) --- */
+    .data-table thead { background: var(--brand-light) !important; color: var(--brand) !important; }
+    .dark .data-table thead { color: #60a5fa !important; }
+    .data-table thead th { font-size: 10px !important; font-weight: 800 !important; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.75rem 0.5rem !important; border-bottom: 2px solid var(--line) !important; }
+    .data-table tbody tr { transition: background 0.1s; }
+    .data-table tbody tr:hover { background: var(--brand-light) !important; }
+    .dark .data-table tbody tr:hover { background: rgba(59,130,246,0.12) !important; }
+    .data-table td, .data-table th { font-size: 12px !important; padding: 0.6rem 0.5rem !important; }
+    .data-table td text-right, .data-table th text-right { text-align: right; }
+    .st-symbol { font-size: 1rem; font-weight: 900; color: var(--ink); }
+    .dark .st-symbol { color: #fff; }
+    .st-price { font-size: 1.15rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .st-meta { font-size: 10px; color: var(--muted); }
+
+    /* --- Cards view --- */
+    #cardsContainer > div { border-radius: 16px !important; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06) !important; }
+
+    /* --- Nifty / Recs section headers --- */
+    .section-head { color: var(--ink); font-weight: 800; }
+    .section-head .ph-chart-line-up, .section-head .ph-lightbulb { color: var(--brand-600); }
+    .section-desc { color: var(--muted); font-size: 12px; }
+
+    /* --- Modals --- */
+    .modal-panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05); }
+    .dark .modal-panel { background: var(--card); border-color: var(--line); }
+    .modal-title { color: var(--brand); font-weight: 800; font-size: 18px; }
+    .modal-close { color: var(--muted); }
+    .modal-close:hover { background: #f1f5f9; color: var(--ink); border-radius: 8px; }
+    .dark .modal-close:hover { background: #334155; color: var(--ink); }
+    .btn-modal-save { background: var(--brand); color: #fff; font-weight: 800; border-radius: 12px; padding: 0.55rem 1.2rem; border: none; }
+    .btn-modal-save:hover { background: var(--brand-600); }
+    .btn-modal-cancel { color: var(--muted); font-weight: 700; padding: 0.55rem 1rem; border-radius: 10px; }
+    .btn-modal-cancel:hover { background: #f1f5f9; color: var(--ink); }
+    .dark .btn-modal-cancel:hover { background: #334155; color: var(--ink); }
+    .detail-price { font-size: 2rem; font-weight: 900; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .btn-detail-action { border-radius: 10px; font-weight: 800; font-size: 13px; padding: 0.5rem 1rem; }
+    .form-control { background: #fff; border: 1px solid var(--line); color: var(--ink); border-radius: 10px; padding: 0.55rem 0.85rem; font-size: 13px; }
+    .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); outline: none; }
+    .dark .form-control { background: #0f172a; border-color: var(--line); color: #fff; }
+    .dark .form-control:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.2); outline: none; }
+    .form-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+
+    /* --- Custom dropdown rebrand --- */
+    .custom-select-trigger { border-color: var(--line) !important; background: #fff !important; color: var(--ink) !important; }
+    .dark .custom-select-trigger { background: var(--card) !important; border-color: var(--line) !important; color: #fff !important; }
+    .custom-select-trigger.is-open { border-color: #2563eb !important; box-shadow: 0 0 0 3px rgba(37,99,235,0.15) !important; }
+    .custom-select-panel { border-color: var(--line) !important; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1) !important; }
+    .dark .custom-select-panel { border-color: var(--line) !important; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.3) !important; }
+    .custom-select-header { color: var(--muted) !important; }
+    .custom-select-search { background: #f8fafc !important; border-color: var(--line) !important; color: var(--ink) !important; }
+    .dark .custom-select-search { background: #0f172a !important; color: #fff !important; border-color: var(--line) !important; }
+    .custom-select-option { color: var(--ink) !important; }
+    .dark .custom-select-option { color: #e2e8f0 !important; }
+    .custom-select-option.is-active { background: var(--brand-light) !important; color: var(--brand) !important; }
+    .dark .custom-select-option.is-active { background: rgba(59,130,246,0.25) !important; color: #60a5fa !important; }
+    .custom-select-footer { color: var(--muted) !important; border-top-color: var(--line) !important; }
+
+    /* --- Footer --- */
+    footer { background: var(--brand) !important; color: #fff !important; border-top: none !important; }
+    footer a { color: #bfdbfe; }
+    .app-footer-meta { color: #bfdbfe; font-size: 10px; }
+    .ph-info { color: #bfdbfe; }
+
+    /* --- Misc --- */
+    .text-brand { color: var(--brand); }
+    .bg-brand { background: var(--brand); }
+    .shadow-soft { box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06); }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors">
@@ -87,141 +332,150 @@
     Offline Mode — Showing locally cached NSE watchlist data
   </div>
 
-  <!-- Top Header -->
-  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+  <!-- Top Header: deep royal blue -->
+  <header class="sticky top-0 z-30 no-print">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center font-black text-base shadow-sm flex-shrink-0">
-          ₹
-        </div>
+        <div class="brand-mark flex-shrink-0">₹</div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">v2.2</span>
-            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">PWA</span>
+            <h1 class="app-title text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
+            <span class="badge-v22 px-2 py-0.5 text-[10px] font-bold rounded-full">v2.2</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full badge-v22">PWA</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal NSE Watchlist &bull; Local proxy ready</p>
+          <p class="app-title-sm truncate">Personal NSE Watchlist &bull; Local proxy ready</p>
         </div>
       </div>
 
       <!-- Desktop Market Status & Toolbar -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
-          <span id="marketStatusDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span id="marketStatusText" class="font-semibold">Market Closed</span>
-          <span class="text-slate-400">|</span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400" title="Live India Standard Time">IST <strong id="headerClock" class="font-mono text-slate-700 dark:text-slate-200">--:--:--</strong></span>
-          <span class="text-slate-400">|</span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400" title="Last successful data refresh">Updated: <strong id="lastUpdatedHeader" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
-        </div>
+      <div class="relative flex items-center gap-1.5 sm:gap-2">
+        <button id="btnHeaderMenu" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="headerActionMenu">
+          <i class="ph-bold ph-dots-three-vertical text-base"></i>
+        </button>
 
-        <div class="relative">
-          <button id="btnHeaderMenu" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="headerActionMenu">
-            <i class="ph-bold ph-dots-three-vertical text-base"></i>
+        <div id="headerActionMenu" role="menu" aria-label="Header actions" class="hidden absolute right-0 top-full mt-2 w-60 rounded-xl border border-white/20 bg-white/95 dark:bg-slate-900 dark:border-white/10 shadow-xl p-1.5 z-50 backdrop-blur-sm">
+          <button id="btnInstallPwa" type="button" role="menuitem" class="hidden w-full items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-blue-900 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition" title="Install App">
+            <i class="ph-bold ph-download-simple text-base"></i>
+            <span>Install App</span>
           </button>
 
-          <div id="headerActionMenu" role="menu" aria-label="Header actions" class="hidden absolute right-0 top-full mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-1.5 z-50">
-            <button id="btnInstallPwa" type="button" role="menuitem" class="hidden w-full items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition" title="Install App">
-              <i class="ph-bold ph-download-simple text-base"></i>
-              <span>Install App</span>
-            </button>
+          <button id="btnRefreshAll" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-blue-900 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition" title="Refresh Prices from NSE MCP">
+            <i id="refreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+            <span>Refresh MCP</span>
+          </button>
 
-            <button id="btnRefreshAll" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition" title="Refresh Prices from NSE MCP">
-              <i id="refreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
-              <span>Refresh MCP</span>
-            </button>
+          <button id="btnOpenDataModal" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Import / Export CSV & JSON">
+            <i class="ph-bold ph-arrows-down-up text-base"></i>
+            <span>Import / Export</span>
+          </button>
 
-            <button id="btnOpenDataModal" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Import / Export CSV & JSON">
-              <i class="ph-bold ph-arrows-down-up text-base"></i>
-              <span>Import / Export</span>
-            </button>
+          <button id="btnOpenSettings" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Settings & NSE MCP Configuration">
+            <i class="ph-bold ph-gear text-base"></i>
+            <span>Settings</span>
+          </button>
 
-            <button id="btnOpenSettings" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Settings & NSE MCP Configuration">
-              <i class="ph-bold ph-gear text-base"></i>
-              <span>Settings</span>
-            </button>
-
-            <button id="btnThemeToggle" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition border-t border-slate-100 dark:border-slate-800 mt-1 pt-2" title="Toggle Dark/Light Theme">
-              <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
-              <span>Toggle Theme</span>
-            </button>
-          </div>
+          <button id="btnThemeToggle" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition border-t border-white/20 dark:border-white/10 mt-1 pt-2" title="Toggle Dark/Light Theme">
+            <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
+            <span>Toggle Theme</span>
+          </button>
         </div>
       </div>
     </div>
+  </header>
 
-    <!-- Mobile Status Bar -->
-    <div class="md:hidden px-3 py-1.5 bg-slate-100/80 dark:bg-slate-800/60 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px]">
-      <div class="flex items-center gap-1.5">
-        <span id="marketStatusDotMob" class="w-2 h-2 rounded-full bg-rose-500"></span>
-        <span id="marketStatusTextMob" class="font-semibold">Market Closed</span>
+  <!-- Market status bar: light green -->
+  <div class="market-bar no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs font-semibold">
+      <div class="flex items-center gap-2">
+        <span id="marketStatusDot" class="market-dot"></span>
+        <span id="marketStatusText" class="market-text">Market Closed</span>
       </div>
-      <span class="text-slate-500 dark:text-slate-400" title="Live IST clock · last successful data refresh">IST <strong id="headerClockMob" class="font-mono text-slate-700 dark:text-slate-200">--:--:--</strong> <span class="text-slate-400">·</span> Upd <strong id="lastUpdatedHeaderMob" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
+      <div class="flex items-center gap-3 px-3 py-0.5 rounded-xl bg-white/60 dark:bg-white/10">
+        <span class="text-xs">IST <strong id="headerClock" class="ist-clock">--:--:--</strong></span>
+        <span class="text-[10px] opacity-70">|</span>
+        <span class="text-xs">Updated: <strong id="lastUpdatedHeader" class="ist-clock">—</strong></span>
+      </div>
     </div>
+  </div>
 
-    <!-- Sub-bar with + Add Stock button on next line -->
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/60">
-      <button id="btnOpenAddModal" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition">
-        <i class="ph-bold ph-plus-circle text-base"></i>
+  <!-- Mobile status bar: light green -->
+  <div class="md:hidden market-bar px-3 py-1.5 border-b border-green-200/60 dark:border-green-900/30 flex items-center justify-between text-[11px] font-semibold">
+    <div class="flex items-center gap-1.5">
+      <span id="marketStatusDotMob" class="market-dot"></span>
+      <span id="marketStatusTextMob" class="market-text">Market Closed</span>
+    </div>
+    <span class="text-xs opacity-80" title="Live IST clock · last successful data refresh">IST <strong id="headerClockMob" class="ist-clock">--:--:--</strong> <span class="opacity-60">·</span> Upd <strong id="lastUpdatedHeaderMob" class="ist-clock">—</strong></span>
+  </div>
+
+  <!-- Sub-bar with + Add Stock button -->
+  <div class="sub-bar no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button id="btnOpenAddModal" class="btn-add-stock flex-shrink-0">
+        <i class="ph-bold ph-plus-circle"></i>
         <span>Add Stock</span>
       </button>
 
-      <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
-          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Source: <strong id="activeSourceBadge" class="text-slate-700 dark:text-slate-200">NSE MCP • Local proxy</strong>
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <span class="source-pill">
+          <span class="source-dot"></span>
+          Source: <strong id="activeSourceBadge" class="">NSE MCP • Local proxy</strong>
+          <i class="ph-bold ph-caret-down text-[10px] opacity-70"></i>
         </span>
-        <button data-action="print" type="button" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 font-semibold text-slate-700 dark:text-slate-200">
+        <button data-action="print" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 font-semibold text-xs text-slate-700 dark:text-slate-200 transition">
           <i class="ph ph-printer"></i> Print Report
         </button>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
 
     <!-- Global NSE Stock Explorer Search Box -->
     <section class="relative no-print">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs">
-        <label for="globalStockSearch" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
-          <span><i class="ph-bold ph-magnifying-glass text-sky-600 mr-1"></i> Explore All NSE Stocks (Fetch MCP Quotes, Details &amp; Analyst Consensus)</span>
-          <span class="text-[10px] font-normal text-slate-400">Type Symbol, Company Name, ISIN, or Sector</span>
-        </label>
-        <div class="relative">
-          <input
-            type="text"
-            id="globalStockSearch"
-            autocomplete="off"
-            placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
-            class="w-full pl-9 pr-20 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
-          />
-          <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
-          <button id="btnClearGlobalSearch" class="hidden absolute right-2.5 top-2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">Clear</button>
+      <div class="search-card rounded-2xl p-3 sm:p-4 shadow-sm border border-blue-200/60 dark:border-blue-900/30">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <label for="globalStockSearch" class="block text-xs font-bold text-blue-900 dark:text-blue-300 mb-1.5 flex items-center gap-1.5">
+              <span><i class="ph-bold ph-magnifying-glass"></i> Explore All NSE Stocks (Fetch MCP Quotes, Details &amp; Analyst Consensus)</span>
+            </label>
+            <span class="search-helper">Type Symbol, Company Name, ISIN, or Sector</span>
+          </div>
+          <div class="relative w-full lg:w-96">
+            <input
+              type="text"
+              id="globalStockSearch"
+              autocomplete="off"
+              placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
+              class="search-input w-full pl-10 pr-4 py-2.5 text-base rounded-xl focus:ring-2 focus:outline-none"
+            />
+            <i class="ph ph-magnifying-glass absolute left-3 top-3 text-blue-400 text-base"></i>
+            <button id="btnClearGlobalSearch" class="hidden absolute right-3 top-3 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-blue-900 dark:hover:text-white">Clear</button>
+          </div>
         </div>
-
         <!-- Global Explorer Results Dropdown -->
-        <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-40 max-h-80 overflow-y-auto custom-scrollbar"></div>
+        <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-40 max-h-80 overflow-y-auto custom-scrollbar"></div>
       </div>
     </section>
 
     <!-- Main view tabs -->
     <nav class="no-print" aria-label="App views">
-      <div class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="tablist" aria-label="Stock tracker views">
-        <button id="tabWatchlist" data-tab="watchlist" type="button" role="tab" aria-selected="true" aria-controls="watchlistView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs flex items-center gap-1.5">
+      <div class="tabs" role="tablist" aria-label="Stock tracker views">
+        <button id="tabWatchlist" data-tab="watchlist" type="button" role="tab" aria-selected="true" aria-controls="watchlistView" class="tab-btn active-tab flex items-center gap-1.5">
           <i class="ph-bold ph-star"></i>
           <span>My Watchlist</span>
-          <span id="tabWatchlistCount" class="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-[10px] font-mono">0</span>
+          <span id="tabWatchlistCount" class="tab-badge active-tab ml-1">0</span>
         </button>
-        <button id="tabNifty" data-tab="nifty" type="button" role="tab" aria-selected="false" aria-controls="niftyView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+        <button id="tabNifty" data-tab="nifty" type="button" role="tab" aria-selected="false" aria-controls="niftyView" class="tab-btn flex items-center gap-1.5">
           <i class="ph-bold ph-chart-line-up"></i>
           <span>Nifty 50</span>
-          <span id="tabNiftyCount" class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">50</span>
+          <span id="tabNiftyCount" class="tab-badge ml-1">50</span>
         </button>
-        <button id="tabRecs" data-tab="recs" type="button" role="tab" aria-selected="false" aria-controls="recsView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+        <button id="tabRecs" data-tab="recs" type="button" role="tab" aria-selected="false" aria-controls="recsView" class="tab-btn flex items-center gap-1.5">
           <i class="ph-bold ph-lightbulb"></i>
           <span>Recommendations</span>
-          <span id="tabRecsCount" class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">—</span>
+          <span id="tabRecsCount" class="tab-badge ml-1">—</span>
         </button>
       </div>
     </nav>
@@ -231,44 +485,44 @@
 
     <!-- Summary Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Stocks Tracked</div>
-        <div id="sumTotalStocks" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">0</div>
-        <div class="text-[10px] mt-1 flex items-center gap-1.5 font-mono">
-          <span class="text-emerald-600 font-bold" id="sumGainers">0▲</span>
-          <span class="text-rose-600 font-bold" id="sumLosers">0▼</span>
-          <span class="text-slate-400" id="sumUnchanged">0—</span>
+      <div class="dash-card dash-green">
+        <div class="dash-title">Stocks Tracked <i class="ph-bold ph-chart-line-up dash-icon text-xs opacity-90">📈</i></div>
+        <div id="sumTotalStocks" class="dash-number">0</div>
+        <div class="text-[10px] mt-1 flex items-center gap-1.5 font-mono opacity-90">
+          <span class="text-green-200 font-bold" id="sumGainers">0▲</span>
+          <span class="text-red-200 font-bold" id="sumLosers">0▼</span>
+          <span class="opacity-75" id="sumUnchanged">0—</span>
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Invested</div>
-        <div id="sumInvested" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
-        <div class="text-[10px] text-slate-400 mt-1">Qty &times; Purchase Price</div>
+      <div class="dash-card dash-orange">
+        <div class="dash-title">Total Invested <i class="ph-bold ph-coins dash-icon text-xs opacity-90">🪙</i></div>
+        <div id="sumInvested" class="dash-number truncate">—</div>
+        <div class="dash-sub">Qty &times; Purchase Price</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Current Value</div>
-        <div id="sumCurrentVal" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
-        <div class="text-[10px] text-slate-400 mt-1">Qty &times; MCP CMP</div>
+      <div class="dash-card dash-purple">
+        <div class="dash-title">Current Value <i class="ph-bold ph-arrow-trending-up dash-icon text-xs opacity-90">📊</i></div>
+        <div id="sumCurrentVal" class="dash-number truncate">—</div>
+        <div class="dash-sub">Qty &times; MCP CMP</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total P&amp;L</div>
-        <div id="sumTotalPl" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
-        <div id="sumTotalPlPct" class="text-[10px] font-mono text-slate-400 mt-1">—</div>
+      <div class="dash-card dash-teal">
+        <div class="dash-title">Total P&amp;L <i class="ph-bold ph-percent dash-icon text-xs opacity-90">%</i></div>
+        <div id="sumTotalPl" class="dash-number truncate">—</div>
+        <div id="sumTotalPlPct" class="dash-sub">—</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best Performer</div>
-        <div id="sumBestStock" class="text-sm sm:text-base font-extrabold font-mono text-emerald-600 mt-0.5 truncate">—</div>
-        <div id="sumBestPct" class="text-[10px] font-mono text-emerald-600/80 mt-1">From added price</div>
+      <div class="dash-card dash-emerald">
+        <div class="dash-title">Best Performer <i class="ph-bold ph-trophy dash-icon text-xs opacity-90">🏆</i></div>
+        <div id="sumBestStock" class="dash-number truncate">—</div>
+        <div id="sumBestPct" class="dash-sub">From added price</div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
-        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Worst Performer</div>
-        <div id="sumWorstStock" class="text-sm sm:text-base font-extrabold font-mono text-rose-600 mt-0.5 truncate">—</div>
-        <div id="sumWorstPct" class="text-[10px] font-mono text-rose-600/80 mt-1">From added price</div>
+      <div class="dash-card dash-red">
+        <div class="dash-title">Worst Performer <i class="ph-bold ph-trending-down dash-icon text-xs opacity-90">📉</i></div>
+        <div id="sumWorstStock" class="dash-number truncate">—</div>
+        <div id="sumWorstPct" class="dash-sub">From added price</div>
       </div>
     </section>
 
@@ -276,14 +530,14 @@
     <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs space-y-3 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- View Toggle (Tiles / Table / Details) -->
-        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-          <button data-view="tiles" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs flex items-center gap-1">
+        <div class="view-toggle">
+          <button data-view="tiles" class="view-toggle-btn active-view flex items-center gap-1">
             <i class="ph-bold ph-squares-four"></i> Tiles
           </button>
-          <button data-view="table" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+          <button data-view="table" class="view-toggle-btn flex items-center gap-1">
             <i class="ph-bold ph-table"></i> Table
           </button>
-          <button data-view="cards" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+          <button data-view="cards" class="view-toggle-btn flex items-center gap-1">
             <i class="ph-bold ph-cards"></i> Details
           </button>
         </div>
@@ -291,11 +545,11 @@
         <!-- Watchlist Search & Sort -->
         <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
           <div class="relative flex-1 sm:w-48">
-            <input type="text" id="watchlistSearch" placeholder="Filter watchlist..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <i class="ph ph-funnel absolute left-2.5 top-2 text-slate-400 text-sm"></i>
+            <input type="text" id="watchlistSearch" placeholder="Filter watchlist..." class="w-full pl-9 pr-3 py-1.5 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <i class="ph ph-funnel absolute left-3 top-3 text-slate-400 text-base"></i>
           </div>
 
-          <select id="sortSelect" aria-label="Sort watchlist" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="sortSelect" aria-label="Sort watchlist" class="px-2.5 py-1.5 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="fav_first">Favorites First</option>
             <option value="name_asc">Symbol (A–Z)</option>
             <option value="pct_desc">% Change (High–Low)</option>
@@ -309,25 +563,25 @@
       <!-- Filter Pills & Signal Legend -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg font-bold bg-sky-700 text-white">All</button>
-          <button data-filter="gainers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Gainers</button>
-          <button data-filter="losers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Losers</button>
-          <button data-filter="unchanged" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Unchanged / N/A</button>
+          <button data-filter="all" class="filter-pill active-pill px-2.5 py-1 rounded-lg font-bold">All</button>
+          <button data-filter="gainers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold">Gainers</button>
+          <button data-filter="losers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold">Losers</button>
+          <button data-filter="unchanged" class="filter-pill px-2.5 py-1 rounded-lg font-semibold">Unchanged / N/A</button>
         </div>
 
         <!-- Legend matching reference screenshot -->
-        <div class="flex items-center gap-2.5 text-[11px] font-bold">
-          <span><strong class="text-teal-600">B</strong> BUY</span>
-          <span><strong class="text-rose-600">S</strong> SELL</span>
-          <span><strong class="text-amber-600">H</strong> HOLD</span>
-          <span class="text-slate-400">N/A</span>
+        <div class="flex items-center gap-3 text-[11px] font-bold">
+          <span class="flex items-center gap-1"><strong class="sig-buy">B</strong> BUY</span>
+          <span class="flex items-center gap-1"><strong class="sig-sell">S</strong> SELL</span>
+          <span class="flex items-center gap-1"><strong class="sig-hold">H</strong> HOLD</span>
+          <span class="sig-na">N/A</span>
         </div>
       </div>
     </section>
 
     <!-- Empty State -->
-    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
-      <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950 text-sky-600 mx-auto flex items-center justify-center text-2xl mb-3">
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-blue-200 dark:border-blue-800 rounded-2xl p-8 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-blue-600 mx-auto flex items-center justify-center text-2xl mb-3">
         <i class="ph-bold ph-chart-line-up"></i>
       </div>
       <h3 class="text-base font-bold">No stocks match your watchlist filter</h3>
@@ -342,7 +596,7 @@
     <!-- View 2: Responsive Table -->
     <section id="tableContainer" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
       <div class="overflow-x-auto custom-scrollbar">
-        <table class="w-full text-xs text-left border-collapse">
+        <table class="w-full data-table text-xs text-left border-collapse">
           <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
             <tr>
               <th class="py-3 px-3 text-center">#</th>
@@ -373,58 +627,58 @@
 
     <!-- Nifty 50 View -->
     <section id="niftyView" role="tabpanel" aria-labelledby="tabNifty" class="hidden space-y-4" aria-label="Nifty 50 overview">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/30 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 section-head">
+              <span class="w-8 h-8 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400 flex items-center justify-center">
                 <i class="ph-bold ph-chart-line-up"></i>
               </span>
               Nifty 50 — CMP, 52W Range &amp; Analyst Targets
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl section-desc">
               Live NSE quotes for all 50 constituents, distance from the 52-week high, and third-party analyst
               consensus targets. Use the filters to find stocks near their highs or with the largest implied upside.
             </p>
           </div>
-          <button id="btnNiftyRefresh" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+          <button id="btnNiftyRefresh" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
             <i id="niftyRefreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
             <span>Refresh Nifty Data</span>
           </button>
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Constituents</div>
-            <div id="niftyCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">50</div>
-            <div id="niftyQuoteStatus" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Waiting to load quotes…</div>
+          <div class="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">Constituents</div>
+            <div id="niftyCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-blue-900 dark:text-blue-100">50</div>
+            <div id="niftyQuoteStatus" class="text-[10px] text-blue-600 dark:text-blue-300/80 mt-0.5 truncate">Waiting to load quotes…</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Advancers / Decliners</div>
-            <div id="niftyAdvDec" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="niftyAdvDecNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Live day change</div>
+          <div class="rounded-xl border border-green-200 dark:border-green-900/50 bg-green-50 dark:bg-green-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-green-700 dark:text-green-300">Advancers / Decliners</div>
+            <div id="niftyAdvDec" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-green-900 dark:text-green-100">—</div>
+            <div id="niftyAdvDecNote" class="text-[10px] text-green-600 dark:text-green-300/80 mt-0.5">Live day change</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Median Upside</div>
-            <div id="niftyMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="niftyMedianUpsideNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Analyst target vs CMP</div>
+          <div class="rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50 dark:bg-purple-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Median Upside</div>
+            <div id="niftyMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-purple-900 dark:text-purple-100">—</div>
+            <div id="niftyMedianUpsideNote" class="text-[10px] text-purple-600 dark:text-purple-300/80 mt-0.5">Analyst target vs CMP</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Avg. Below 52W High</div>
-            <div id="niftyAvgBelow" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="niftyAvgBelowNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Across available quotes</div>
+          <div class="rounded-xl border border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-orange-700 dark:text-orange-300">Avg. Below 52W High</div>
+            <div id="niftyAvgBelow" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-orange-900 dark:text-orange-100">—</div>
+            <div id="niftyAvgBelowNote" class="text-[10px] text-orange-600 dark:text-orange-300/80 mt-0.5 truncate">Across available quotes</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="relative sm:col-span-2 xl:col-span-1">
-            <input id="niftySearch" type="text" autocomplete="off" placeholder="Search symbol / company..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-            <i class="ph ph-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
+            <input id="niftySearch" type="text" autocomplete="off" placeholder="Search symbol / company..." class="w-full pl-9 pr-3 py-2 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
           </div>
-          <select id="niftySector" aria-label="Filter by sector" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="niftySector" aria-label="Filter by sector" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All sectors</option>
           </select>
-          <select id="niftyRating" aria-label="Filter by analyst rating" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="niftyRating" aria-label="Filter by analyst rating" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All ratings</option>
             <option value="Strong Buy">Strong Buy</option>
             <option value="Buy">Buy</option>
@@ -433,14 +687,14 @@
             <option value="Strong Sell">Strong Sell</option>
             <option value="none">No rating</option>
           </select>
-          <select id="niftyBelow" aria-label="Filter by distance below 52-week high" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="niftyBelow" aria-label="Filter by distance below 52-week high" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">Any 52W distance</option>
             <option value="near">Within 5% of high</option>
             <option value="mid">5–15% below high</option>
             <option value="far">More than 15% below</option>
             <option value="none">No 52W data</option>
           </select>
-          <select id="niftyUpside" aria-label="Filter by analyst upside" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="niftyUpside" aria-label="Filter by analyst upside" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">Any upside</option>
             <option value="positive">Upside &gt; 0%</option>
             <option value="ten">Upside &gt; 10%</option>
@@ -448,7 +702,7 @@
             <option value="negative">Downside / below CMP</option>
             <option value="none">No target</option>
           </select>
-          <select id="niftySort" aria-label="Sort Nifty 50 table" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="niftySort" aria-label="Sort Nifty 50 table" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="symbol_asc">Symbol (A–Z)</option>
             <option value="cmp_desc">CMP (High–Low)</option>
             <option value="change_desc">Day % (High–Low)</option>
@@ -459,17 +713,17 @@
             <option value="upside_asc">Upside (Low–High)</option>
             <option value="target_desc">Analyst target (High–Low)</option>
           </select>
-          <button id="btnNiftyReset" type="button" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+          <button id="btnNiftyReset" type="button" class="px-2.5 py-2 text-base font-bold rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-800/30 text-blue-900 dark:text-blue-300 flex items-center justify-center gap-1.5">
             <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-[10px]">
-          <span id="niftyQuoteMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono border border-emerald-200/60 dark:border-emerald-900">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Quotes: not loaded
+          <span id="niftyQuoteMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-mono border border-blue-200/60 dark:border-blue-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Quotes: not loaded
           </span>
-          <span id="niftyAnalystMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-mono border border-indigo-200/60 dark:border-indigo-900">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Targets: not loaded
+          <span id="niftyAnalystMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 font-mono border border-purple-200/60 dark:border-purple-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-purple-500"></span> Targets: not loaded
           </span>
           <span id="niftyDataNote" class="hidden px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200/60 dark:border-amber-900"></span>
         </div>
@@ -477,7 +731,7 @@
 
       <div id="niftyTableWrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-xs text-left border-collapse min-w-[1180px]">
+          <table class="w-full data-table text-left border-collapse min-w-[1180px]">
             <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th class="py-3 px-3"><button type="button" data-nifty-sort="symbol" class="nifty-sort-btn">Company / Symbol <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
@@ -509,7 +763,7 @@
           <span id="niftyRowCount">Showing 50 of 50</span>
           <span>
             Analyst targets:
-            <a href="https://stockanalysis.com/quote/nse/RELIANCE/forecast/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">StockAnalysis.com</a>
+            <a href="https://stockanalysis.com/quote/nse/RELIANCE/forecast/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">StockAnalysis.com</a>
             (S&amp;P Global / TipRanks) · consensus updates hourly to every 3 days · NSE quotes may be delayed.
             Third-party estimates — not investment advice.
           </span>
@@ -517,7 +771,7 @@
       </div>
 
       <div id="niftyEmptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center">
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 mx-auto flex items-center justify-center text-xl mb-2">
+        <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 mx-auto flex items-center justify-center text-xl mb-2">
           <i class="ph-bold ph-funnel"></i>
         </div>
         <h3 class="text-sm font-bold">No Nifty 50 stocks match these filters</h3>
@@ -527,16 +781,16 @@
 
     <!-- Stock Recommendations View -->
     <section id="recsView" role="tabpanel" aria-labelledby="tabRecs" class="hidden space-y-4" aria-label="Stock recommendations">
-      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/30 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 section-head">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 flex items-center justify-center">
                 <i class="ph-bold ph-lightbulb"></i>
               </span>
               Stock Recommendations — Broker Calls &amp; Targets
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl section-desc">
               Aggregated from Trendlyne broker research and Google News brokerage headlines, including
               Jefferies, Morgan Stanley, 5paisa, Angel One, Anand Rathi and other brokers. Open the linked
               source to verify every call before acting on it.
@@ -549,54 +803,54 @@
         </div>
 
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Recommendations</div>
-            <div id="recsCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="recsCountNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Waiting to load…</div>
+          <div class="rounded-xl border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">Recommendations</div>
+            <div id="recsCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-amber-900 dark:text-amber-100">—</div>
+            <div id="recsCountNote" class="text-[10px] text-amber-600 dark:text-amber-300/80 mt-0.5 truncate">Waiting to load…</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Brokers / Sources</div>
-            <div id="recsBrokers" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="recsBrokersNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Distinct analysts</div>
+          <div class="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">Brokers / Sources</div>
+            <div id="recsBrokers" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-blue-900 dark:text-blue-100">—</div>
+            <div id="recsBrokersNote" class="text-[10px] text-blue-600 dark:text-blue-300/80 mt-0.5 truncate">Distinct analysts</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Median Upside</div>
-            <div id="recsMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="recsMedianUpsideNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Target vs CMP / report LTP</div>
+          <div class="rounded-xl border border-green-200 dark:border-green-900/50 bg-green-50 dark:bg-green-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-green-700 dark:text-green-300">Median Upside</div>
+            <div id="recsMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-green-900 dark:text-green-100">—</div>
+            <div id="recsMedianUpsideNote" class="text-[10px] text-green-600 dark:text-green-300/80 mt-0.5">Target vs CMP / report LTP</div>
           </div>
-          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
-            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Latest Call</div>
-            <div id="recsLatest" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
-            <div id="recsLatestNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Report date</div>
+          <div class="rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50 dark:bg-purple-950/30 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Latest Call</div>
+            <div id="recsLatest" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-purple-900 dark:text-purple-100">—</div>
+            <div id="recsLatestNote" class="text-[10px] text-purple-600 dark:text-purple-300/80 mt-0.5 truncate">Report date</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
           <div class="relative sm:col-span-2 xl:col-span-1">
-            <input id="recsSearch" type="text" autocomplete="off" placeholder="Search stock, broker…" class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
-            <i class="ph ph-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
+            <input id="recsSearch" type="text" autocomplete="off" placeholder="Search stock, broker…" class="w-full pl-9 pr-3 py-2 text-base rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
           </div>
-          <select id="recsBroker" aria-label="Filter by broker" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsBroker" aria-label="Filter by broker" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All brokers</option>
           </select>
-          <select id="recsRating" aria-label="Filter by recommendation" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsRating" aria-label="Filter by recommendation" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All calls</option>
             <option value="Buy">Buy / Outperform</option>
             <option value="Hold">Hold / Neutral</option>
             <option value="Sell">Sell / Reduce</option>
             <option value="Other">Other / Mentioned</option>
           </select>
-          <select id="recsSource" aria-label="Filter by source" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsSource" aria-label="Filter by source" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All sources</option>
             <option value="Trendlyne">Trendlyne reports</option>
             <option value="Google News">News headlines</option>
           </select>
-          <select id="recsUniverse" aria-label="Filter by stock universe" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsUniverse" aria-label="Filter by stock universe" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">All stocks</option>
             <option value="nifty">Nifty 50 only</option>
             <option value="watchlist">My watchlist</option>
           </select>
-          <select id="recsUpside" aria-label="Filter by implied upside" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsUpside" aria-label="Filter by implied upside" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="all">Any upside</option>
             <option value="positive">Upside &gt; 0%</option>
             <option value="ten">Upside &gt; 10%</option>
@@ -604,7 +858,7 @@
             <option value="negative">Downside / below CMP</option>
             <option value="none">No CMP / target</option>
           </select>
-          <select id="recsSort" aria-label="Sort recommendations" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+          <select id="recsSort" aria-label="Sort recommendations" class="px-2.5 py-2 text-base font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-semibold">
             <option value="date_desc">Newest first</option>
             <option value="upside_desc">Upside (High–Low)</option>
             <option value="upside_asc">Upside (Low–High)</option>
@@ -612,14 +866,14 @@
             <option value="symbol_asc">Stock (A–Z)</option>
             <option value="broker_asc">Broker (A–Z)</option>
           </select>
-          <button id="btnRecsReset" type="button" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+          <button id="btnRecsReset" type="button" class="px-2.5 py-2 text-base font-bold rounded-xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20 hover:bg-amber-100 dark:hover:bg-amber-800/30 text-amber-900 dark:text-amber-300 flex items-center justify-center gap-1.5">
             <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-[10px]">
-          <span id="recsTrendlyneMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-mono border border-indigo-200/60 dark:border-indigo-900">
-            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Trendlyne: not loaded
+          <span id="recsTrendlyneMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 font-mono border border-teal-200/60 dark:border-teal-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-500"></span> Trendlyne: not loaded
           </span>
           <span id="recsNewsMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-mono border border-amber-200/60 dark:border-amber-900">
             <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> News: not loaded
@@ -630,7 +884,7 @@
 
       <div id="recsTableWrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
         <div class="overflow-x-auto custom-scrollbar">
-          <table class="w-full text-xs text-left border-collapse min-w-[1120px]">
+          <table class="w-full data-table text-left border-collapse min-w-[1120px]">
             <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
               <tr>
                 <th class="py-3 px-3"><button type="button" data-recs-sort="symbol" class="nifty-sort-btn">Stock <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
@@ -658,7 +912,7 @@
           <span id="recsRowCount">Showing 0 recommendations</span>
           <span>
             Sources:
-            <a href="https://trendlyne.com/research-reports/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Trendlyne</a>
+            <a href="https://trendlyne.com/research-reports/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">Trendlyne</a>
             and
             <a href="https://news.google.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-600 dark:text-amber-400 hover:underline">Google News</a>
             brokerage headlines · targets/ratings are third-party opinions, not investment advice.
@@ -678,88 +932,92 @@
   </main>
 
   <!-- Footer Disclaimer -->
-  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 px-4 text-center text-[11px] text-slate-500 dark:text-slate-400 mt-8">
-    <p class="max-w-3xl mx-auto">
-      <strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v1.1) is for personal information and recordkeeping only and does not provide investment advice.
+  <footer class="app-footer no-print py-5 px-4 text-center text-[11px] mt-8">
+    <p class="max-w-3xl mx-auto leading-relaxed">
+      <strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v2.2) is for personal information and recordkeeping only and does not provide investment advice.
+    </p>
+    <p class="app-footer-meta max-w-3xl mx-auto mt-1.5">
+      Quotes: NSE MCP &bull; Analyst targets: StockAnalysis.com (S&amp;P Global / TipRanks) &bull; Broker calls: Trendlyne &amp; public news headlines.
     </p>
   </footer>
 
   <!-- Modal 1: Add / Edit Stock Modal -->
-  <div id="modalAddStock" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalStockTitle" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl my-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
-        <h2 id="modalStockTitle" class="text-base font-extrabold">Add NSE Stock to Watchlist</h2>
-        <button type="button" data-action="close-add" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close add stock dialog">
+  <div id="modalAddStock" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalStockTitle" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="modal-panel max-w-lg w-full p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-blue-900/40">
+        <h2 id="modalStockTitle" class="modal-title">Add NSE Stock to Watchlist</h2>
+        <button type="button" data-action="close-add" class="p-1.5 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/40 text-slate-500" aria-label="Close add stock dialog">
           <i class="ph-bold ph-x text-base"></i>
         </button>
       </div>
 
-      <form id="stockForm" class="space-y-3 mt-3 text-xs">
+      <form id="stockForm" class="space-y-3 mt-3 text-sm">
         <input type="hidden" id="editStockId" />
 
         <!-- Quick Autocomplete Search -->
         <div class="relative">
-          <label class="block font-bold text-sky-700 dark:text-sky-400 mb-1">Quick NSE Stock Search &amp; Auto-Fill</label>
-          <input type="text" id="modalQuickSearchInput" autocomplete="off" placeholder="Type symbol or company (e.g. RELIANCE, TATAMOTORS, HDFCBANK)..." class="w-full px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <label class="block form-label mb-1">Quick NSE Stock Search &amp; Auto-Fill</label>
+          <input type="text" id="modalQuickSearchInput" autocomplete="off" placeholder="Type symbol or company (e.g. RELIANCE, TATAMOTORS, HDFCBANK)..." class="form-control w-full pl-9" />
+          <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
           <div id="quickSearchSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-52 overflow-y-auto custom-scrollbar"></div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="relative">
-            <label class="block font-bold mb-1">NSE Symbol <span class="text-rose-500">*</span></label>
-            <input type="text" id="formSymbol" required autocomplete="off" placeholder="e.g. RELIANCE" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono uppercase" />
+            <label class="block form-label mb-1">NSE Symbol <span class="text-rose-500">*</span></label>
+            <input type="text" id="formSymbol" required autocomplete="off" placeholder="e.g. RELIANCE" class="form-control w-full font-mono uppercase" />
             <div id="symbolSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
           </div>
 
           <div class="relative">
-            <label class="block font-bold mb-1">Company Name <span class="text-rose-500">*</span></label>
-            <input type="text" id="formName" required autocomplete="off" placeholder="e.g. Reliance Industries Ltd" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <label class="block form-label mb-1">Company Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="formName" required autocomplete="off" placeholder="e.g. Reliance Industries Ltd" class="form-control w-full" />
             <div id="stockSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
           </div>
         </div>
 
         <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block font-semibold text-slate-500 mb-1">ISIN</label>
-            <input type="text" id="formIsin" placeholder="INE..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+            <label class="block form-label mb-1">ISIN</label>
+            <input type="text" id="formIsin" placeholder="INE..." class="form-control w-full font-mono text-[11px]" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-500 mb-1">Series</label>
-            <input type="text" id="formSeries" value="EQ" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+            <label class="block form-label mb-1">Series</label>
+            <input type="text" id="formSeries" value="EQ" class="form-control w-full font-mono text-[11px]" />
           </div>
           <div>
-            <label class="block font-semibold text-slate-500 mb-1">Sector</label>
-            <input type="text" id="formSector" placeholder="Energy / IT" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px]" />
+            <label class="block form-label mb-1">Sector</label>
+            <input type="text" id="formSector" placeholder="Energy / IT" class="form-control w-full text-[11px]" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label class="block font-bold mb-1">Date Added <span class="text-rose-500">*</span></label>
-            <input type="date" id="formDateAdded" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <label class="block form-label mb-1">Date Added <span class="text-rose-500">*</span></label>
+            <input type="date" id="formDateAdded" required class="form-control w-full" />
           </div>
           <div>
-            <label class="block font-bold mb-1">Added Price (₹) <span class="text-rose-500">*</span></label>
-            <input type="number" step="0.01" min="0.01" id="formAddedPrice" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+            <label class="block form-label mb-1">Added Price (₹) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0.01" id="formAddedPrice" required placeholder="0.00" class="form-control w-full font-mono" />
           </div>
           <div>
-            <label class="block font-bold mb-1">Current CMP (₹)</label>
-            <input type="number" step="0.01" min="0" id="formCmp" placeholder="Auto from MCP" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+            <label class="block form-label mb-1">Current CMP (₹)</label>
+            <input type="number" step="0.01" min="0" id="formCmp" placeholder="Auto from MCP" class="form-control w-full font-mono" />
           </div>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
-            <label class="block font-semibold mb-1">Quantity (Opt.)</label>
-            <input type="number" step="1" min="0" id="formQuantity" placeholder="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+            <label class="block form-label mb-1">Quantity (Opt.)</label>
+            <input type="number" step="1" min="0" id="formQuantity" placeholder="0" class="form-control w-full font-mono" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Buy Price (₹)</label>
-            <input type="number" step="0.01" min="0" id="formPurchasePrice" placeholder="0.00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+            <label class="block form-label mb-1">Buy Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="formPurchasePrice" placeholder="0.00" class="form-control w-full font-mono" />
           </div>
           <div>
-            <label class="block font-semibold mb-1">Short-Term (ST)</label>
-            <select id="formRatingST" aria-label="Short-term rating" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+            <label class="block form-label mb-1">Short-Term (ST)</label>
+            <select id="formRatingST" aria-label="Short-term rating" class="form-control w-full font-bold">
               <option value="AUTO">Auto</option>
               <option value="B">B (Buy)</option>
               <option value="H">H (Hold)</option>
@@ -767,8 +1025,8 @@
             </select>
           </div>
           <div>
-            <label class="block font-semibold mb-1">Long-Term (LT)</label>
-            <select id="formRatingLT" aria-label="Long-term rating" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+            <label class="block form-label mb-1">Long-Term (LT)</label>
+            <select id="formRatingLT" aria-label="Long-term rating" class="form-control w-full font-bold">
               <option value="AUTO">Auto</option>
               <option value="B">B (Buy)</option>
               <option value="H">H (Hold)</option>
@@ -778,50 +1036,50 @@
         </div>
 
         <div>
-          <label class="block font-semibold mb-1">Notes / Tags (Optional)</label>
-          <input type="text" id="formNotes" placeholder="e.g. Long-term core holding, Target ₹3200, SL reference ₹2650..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          <label class="block form-label mb-1">Notes / Tags (Optional)</label>
+          <input type="text" id="formNotes" placeholder="e.g. Long-term core holding, Target ₹3200, SL reference ₹2650..." class="form-control w-full" />
         </div>
 
-        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
-          <button type="button" data-action="close-add" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
-          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-sm">Save Stock</button>
+        <div class="pt-3 border-t border-blue-100 dark:border-blue-900/40 flex justify-end gap-2">
+          <button type="button" data-action="close-add" class="btn-modal-cancel">Cancel</button>
+          <button type="submit" class="btn-modal-save">Save Stock</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Modal 2: Stock Details, MCP Fundamentals & Analyst Consensus Modal -->
-  <div id="modalStockDetails" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto">
-      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+  <div id="modalStockDetails" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="modal-panel max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-blue-100 dark:border-blue-900/40">
         <div>
           <div class="flex items-center gap-2">
-            <h2 id="detailSymbol" class="text-lg sm:text-xl font-black font-mono text-sky-700 dark:text-sky-400">RELIANCE</h2>
-            <span id="detailSeries" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 dark:bg-slate-800">EQ</span>
-            <span id="detailSector" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300">Energy</span>
+            <h2 id="detailSymbol" class="text-lg sm:text-xl font-black font-mono text-blue-700 dark:text-blue-400">RELIANCE</h2>
+            <span id="detailSeries" class="px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300">EQ</span>
+            <span id="detailSector" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300">Energy</span>
           </div>
           <p id="detailName" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">Reliance Industries Limited</p>
           <p id="detailIsin" class="text-[11px] font-mono text-slate-400">ISIN: INE002A01018</p>
         </div>
-        <button type="button" data-action="close-details" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close stock details">
+        <button type="button" data-action="close-details" class="modal-close p-1.5 rounded-lg" aria-label="Close stock details">
           <i class="ph-bold ph-x text-lg"></i>
         </button>
       </div>
 
       <!-- Price Header -->
-      <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+      <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 bg-blue-50 dark:bg-blue-900/30 p-3.5 rounded-xl border border-blue-100 dark:border-blue-800/40">
         <div>
-          <div class="text-[11px] font-semibold text-slate-400 uppercase">Current Market Price (MCP)</div>
-          <div id="detailLtp" class="text-2xl sm:text-3xl font-black font-mono mt-0.5">N/A (MCP)</div>
+          <div class="text-[11px] font-semibold text-blue-600 dark:text-blue-400 uppercase">Current Market Price (MCP)</div>
+          <div id="detailLtp" class="detail-price">N/A (MCP)</div>
           <div id="detailDayChange" class="text-xs font-mono text-slate-500 mt-0.5">—</div>
         </div>
         <div class="text-right">
           <div id="detailSourceTimestamp" class="text-[10px] font-mono text-slate-400">Source: NSE MCP</div>
           <div class="mt-2 flex items-center justify-end gap-2">
-            <button id="btnDetailRefreshMcp" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1">
+            <button id="btnDetailRefreshMcp" class="btn-detail-action bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-1">
               <i class="ph-bold ph-arrows-clockwise"></i> Re-Fetch MCP
             </button>
-            <button id="btnDetailAddWatchlist" class="px-3 py-1.5 text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white rounded-lg">
+            <button id="btnDetailAddWatchlist" class="btn-detail-action bg-blue-700 hover:bg-blue-800 text-white">
               + Add to Watchlist
             </button>
           </div>
@@ -829,39 +1087,39 @@
       </div>
 
       <!-- Fundamentals Grid -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 text-xs">
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-          <div class="text-[10px] text-slate-400">Open</div>
-          <div id="detailOpen" class="font-bold font-mono mt-0.5">—</div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 text-sm">
+        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
+          <div class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">Open</div>
+          <div id="detailOpen" class="font-bold font-mono mt-0.5 text-slate-800 dark:text-slate-100">—</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-          <div class="text-[10px] text-slate-400">Prev Close</div>
-          <div id="detailPrevClose" class="font-bold font-mono mt-0.5">—</div>
+        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
+          <div class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">Prev Close</div>
+          <div id="detailPrevClose" class="font-bold font-mono mt-0.5 text-slate-800 dark:text-slate-100">—</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-          <div class="text-[10px] text-slate-400">Day High / Low</div>
-          <div id="detailDayRange" class="font-bold font-mono mt-0.5">—</div>
+        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
+          <div class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">Day High / Low</div>
+          <div id="detailDayRange" class="font-bold font-mono mt-0.5 text-slate-800 dark:text-slate-100">—</div>
         </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
-          <div class="text-[10px] text-slate-400">VWAP / Volume</div>
-          <div id="detailVwapVol" class="font-bold font-mono mt-0.5">—</div>
+        <div class="p-2.5 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40">
+          <div class="text-[10px] text-blue-600 dark:text-blue-400 font-bold uppercase tracking-wider">VWAP / Volume</div>
+          <div id="detailVwapVol" class="font-bold font-mono mt-0.5 text-slate-800 dark:text-slate-100">—</div>
         </div>
       </div>
 
       <!-- 52-Week Range Bar -->
-      <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs">
+      <div class="mt-4 p-3 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/40 text-sm">
         <div class="flex justify-between text-[11px] font-mono mb-1">
-          <span>52W Low: <strong id="detail52Low">N/A</strong></span>
+          <span>52W Low: <strong id="detail52Low" class="text-slate-800 dark:text-slate-100">N/A</strong></span>
           <span id="detail52PctText" class="text-slate-400">—</span>
-          <span>52W High: <strong id="detail52High">N/A</strong></span>
+          <span>52W High: <strong id="detail52High" class="text-slate-800 dark:text-slate-100">N/A</strong></span>
         </div>
-        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-          <div id="detail52Bar" class="h-full bg-sky-600 rounded-full transition-all" style="width: 0%"></div>
+        <div class="w-full h-2 rounded-full bg-blue-100 dark:bg-blue-900/30 overflow-hidden">
+          <div id="detail52Bar" class="h-full bg-blue-600 rounded-full transition-all" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Analyst Signals & Notes -->
-      <div class="mt-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+      <div class="mt-4 p-3 rounded-xl border border-blue-100 dark:border-blue-800/40 text-sm space-y-2 bg-blue-50 dark:bg-blue-900/20">
         <div class="flex items-center justify-between">
           <span class="font-bold text-slate-700 dark:text-slate-200">Horizon Consensus &amp; Personal Notes</span>
           <div id="detailSignalsBadge" class="font-mono font-bold"></div>
@@ -872,107 +1130,107 @@
   </div>
 
   <!-- Modal 3: Settings & NSE MCP Configuration -->
-  <div id="modalSettings" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl my-auto">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-        <h2 class="text-base font-extrabold">Settings &amp; NSE MCP Configuration</h2>
-        <button type="button" data-action="close-settings" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close settings">
+  <div id="modalSettings" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="modal-panel max-w-md w-full p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-blue-900/40 mb-4">
+        <h2 class="modal-title">Settings &amp; NSE MCP Configuration</h2>
+        <button type="button" data-action="close-settings" class="modal-close p-1.5 rounded-lg" aria-label="Close settings">
           <i class="ph-bold ph-x text-base"></i>
         </button>
       </div>
 
-      <div class="space-y-3 text-xs">
+      <div class="space-y-3 text-sm">
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Data Source Mode</label>
-          <select id="cfgDataSourceMode" aria-label="Data source mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium">
+          <label class="block form-label mb-1">Data Source Mode</label>
+          <select id="cfgDataSourceMode" aria-label="Data source mode" class="form-control w-full font-medium">
             <option value="nse_mcp">Official NSE MCP Only (mcp.nseindia.in)</option>
             <option value="manual">Manual Entry Only</option>
           </select>
         </div>
         <div id="mcpConfigSection" class="space-y-2.5">
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Live Market MCP URL (Delayed 1-3 min)</label>
-            <input type="text" id="cfgMcpLiveUrl" value="https://mcp.nseindia.in/cmmkt/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+            <label class="block form-label mb-1">NSE Live Market MCP URL (Delayed 1-3 min)</label>
+            <input type="text" id="cfgMcpLiveUrl" value="https://mcp.nseindia.in/cmmkt/mcp" class="form-control w-full font-mono text-[11px]">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Bhavcopy MCP URL (EOD &amp; 5-Yr History)</label>
-            <input type="text" id="cfgMcpBhavcopyUrl" value="https://mcp.nseindia.in/bhavcopy/cm/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+            <label class="block form-label mb-1">NSE Bhavcopy MCP URL (EOD &amp; 5-Yr History)</label>
+            <input type="text" id="cfgMcpBhavcopyUrl" value="https://mcp.nseindia.in/bhavcopy/cm/mcp" class="form-control w-full font-mono text-[11px]">
           </div>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">CORS Proxy / MCP Bridge Mode</label>
-          <select id="cfgProxyMode" aria-label="Proxy mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium mb-2">
+          <label class="block form-label mb-1">CORS Proxy / MCP Bridge Mode</label>
+          <select id="cfgProxyMode" aria-label="Proxy mode" class="form-control w-full font-medium mb-2">
             <option value="same_origin">Built-in Local Proxy (/mcp/live)</option>
             <option value="custom">Custom Worker / Proxy URL</option>
             <option value="direct">Direct Browser Call (No Proxy)</option>
           </select>
           <p id="proxyModeHint" class="text-[10px] text-slate-400 mb-2 leading-relaxed"></p>
           <div id="customProxyWrapper" class="hidden">
-            <input type="text" id="cfgApiBaseUrl" placeholder="e.g. https://your-worker.workers.dev or http://localhost:3000/proxy" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono">
+            <input type="text" id="cfgApiBaseUrl" placeholder="e.g. https://your-worker.workers.dev or http://localhost:3000/proxy" class="form-control w-full font-mono">
           </div>
           <div class="flex items-center justify-between mt-1">
-            <p class="text-[10px] text-slate-400">Relays JSON-RPC POST requests to <code class="text-sky-600">mcp.nseindia.in</code> across browser CORS.</p>
-            <button type="button" id="btnCopyWorkerCode" class="text-[10px] font-bold text-indigo-600 hover:underline flex-shrink-0 ml-2">Copy Worker Script</button>
+            <p class="text-[10px] text-slate-400">Relays JSON-RPC POST requests to <code class="text-blue-600 dark:text-blue-400">mcp.nseindia.in</code> across browser CORS.</p>
+            <button type="button" id="btnCopyWorkerCode" class="text-[10px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex-shrink-0 ml-2">Copy Worker Script</button>
           </div>
         </div>
         <div class="flex items-center justify-between pt-1">
-          <button type="button" id="btnTestMcpConnection" class="px-3 py-1.5 text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-1.5">
+          <button type="button" id="btnTestMcpConnection" class="btn-modal-save text-[11px] flex items-center gap-1.5">
             <i class="ph-bold ph-plugs-connected"></i> Test NSE MCP Connection
           </button>
           <span id="mcpTestStatus" class="text-[11px] font-mono text-slate-500">Not tested</span>
         </div>
         <div>
-          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">MCP Diagnostic Trace Log</label>
+          <label class="block form-label mb-1">MCP Diagnostic Trace Log</label>
           <pre id="mcpDiagnosticLog" class="p-2.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[10px] max-h-36 overflow-y-auto whitespace-pre-wrap custom-scrollbar">Click "Test NSE MCP Connection" to inspect handshake, discovered tools, and CORS/network status...</pre>
         </div>
-        <div class="p-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 rounded-xl text-sky-900 dark:text-sky-300 text-[11px] leading-relaxed">
+        <div class="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/50 rounded-xl text-blue-900 dark:text-blue-300 text-[11px] leading-relaxed">
           <strong>MCP-only data:</strong> live prices come from NSE's public MCP servers. The built-in server proxies requests because NSE only allows its own origins. No server secrets are stored in this browser.
         </div>
       </div>
 
-      <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
-        <button type="button" data-action="close-settings" class="px-4 py-2 text-xs font-semibold text-slate-600">Cancel</button>
-        <button type="button" data-action="save-settings" class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-lg">Save Settings</button>
+      <div class="mt-5 pt-3 border-t border-blue-100 dark:border-blue-900/40 flex justify-end gap-2">
+        <button type="button" data-action="close-settings" class="btn-modal-cancel text-xs">Cancel</button>
+        <button type="button" data-action="save-settings" class="btn-modal-save text-xs">Save Settings</button>
       </div>
     </div>
   </div>
 
   <!-- Modal 4: Import / Export CSV & JSON -->
-  <div id="modalDataTransfer" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
-        <h2 class="text-base font-extrabold">Backup, Import &amp; Export Watchlist</h2>
-        <button type="button" data-action="close-data" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close import export dialog">
+  <div id="modalDataTransfer" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="modal-panel max-w-md w-full p-5">
+      <div class="flex items-center justify-between pb-3 border-b border-blue-100 dark:border-blue-900/40 mb-4">
+        <h2 class="modal-title">Backup, Import &amp; Export Watchlist</h2>
+        <button type="button" data-action="close-data" class="modal-close p-1.5 rounded-lg" aria-label="Close import export dialog">
           <i class="ph-bold ph-x text-base"></i>
         </button>
       </div>
-      <div class="space-y-3 text-xs">
+      <div class="space-y-3 text-sm">
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" data-action="export-csv" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
+          <button type="button" data-action="export-csv" class="p-3 rounded-xl border border-blue-100 dark:border-blue-900/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 text-slate-700 dark:text-slate-200 font-bold flex flex-col items-center gap-1 transition">
             <i class="ph-bold ph-file-csv text-xl text-emerald-600"></i>
             <span>Export CSV</span>
           </button>
-          <button type="button" data-action="export-json" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
-            <i class="ph-bold ph-file-code text-xl text-sky-600"></i>
+          <button type="button" data-action="export-json" class="p-3 rounded-xl border border-blue-100 dark:border-blue-900/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 text-slate-700 dark:text-slate-200 font-bold flex flex-col items-center gap-1 transition">
+            <i class="ph-bold ph-file-code text-xl text-blue-600"></i>
             <span>Export JSON Backup</span>
           </button>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-          <label class="block font-bold mb-1.5">Import from CSV or JSON File</label>
-          <input type="file" id="importFileInput" accept=".csv,.json" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+        <div class="pt-2 border-t border-blue-100 dark:border-blue-900/40">
+          <label class="block form-label mb-1.5">Import from CSV or JSON File</label>
+          <input type="file" id="importFileInput" accept=".csv,.json" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100" />
         </div>
       </div>
     </div>
   </div>
 
   <!-- Custom Confirmation Dialog -->
-  <div id="modalConfirm" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
-      <h3 id="confirmTitle" class="text-base font-extrabold">Confirm Action</h3>
+  <div id="modalConfirm" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="modal-panel max-w-sm w-full p-5">
+      <h3 id="confirmTitle" class="modal-title text-base">Confirm Action</h3>
       <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5"></p>
       <div class="mt-4 flex justify-end gap-2">
-        <button type="button" id="btnConfirmCancel" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
+        <button type="button" id="btnConfirmCancel" class="btn-modal-cancel text-xs">Cancel</button>
         <button type="button" id="btnConfirmExtra" class="hidden px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Merge</button>
         <button type="button" id="btnConfirmOk" class="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Delete</button>
       </div>
