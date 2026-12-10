@@ -1,0 +1,2142 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Stock Tracker v1.1 — Personal NSE Watchlist & MCP Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors">
+
+  <!-- Offline Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-4 no-print">
+    Offline Mode — Showing locally cached NSE watchlist data
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center font-black text-base shadow-sm flex-shrink-0">
+          ₹
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">v1.1</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">PWA</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal NSE Watchlist &bull; MCP Live Engine</p>
+        </div>
+      </div>
+
+      <!-- Desktop Market Status & Toolbar -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+          <span id="marketStatusDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="marketStatusText" class="font-semibold">Market Closed</span>
+          <span class="text-slate-400">|</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">Updated: <strong id="lastUpdatedHeader" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
+        </div>
+
+        <button id="btnInstallPwa" class="hidden px-2.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold items-center gap-1.5 transition" title="Install App">
+          <i class="ph-bold ph-download-simple"></i>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <button id="btnRefreshAll" class="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-950/60 hover:bg-sky-100 dark:hover:bg-sky-900/60 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1.5 transition" title="Refresh Prices from NSE MCP">
+          <i id="refreshIcon" class="ph-bold ph-arrows-clockwise text-sm"></i>
+          <span class="hidden sm:inline">Refresh MCP</span>
+        </button>
+
+        <button id="btnOpenDataModal" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Import / Export CSV & JSON">
+          <i class="ph-bold ph-arrows-down-up text-base"></i>
+        </button>
+
+        <button id="btnOpenSettings" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Settings & NSE MCP Configuration">
+          <i class="ph-bold ph-gear text-base"></i>
+        </button>
+
+        <button id="btnThemeToggle" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="Toggle Dark/Light Theme">
+          <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Status Bar -->
+    <div class="md:hidden px-3 py-1.5 bg-slate-100/80 dark:bg-slate-800/60 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span id="marketStatusDotMob" class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span id="marketStatusTextMob" class="font-semibold">Market Closed</span>
+      </div>
+      <span class="text-slate-500 dark:text-slate-400">IST: <strong id="lastUpdatedHeaderMob" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
+    </div>
+
+    <!-- Sub-bar with + Add Stock button on next line -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/60">
+      <button id="btnOpenAddModal" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition">
+        <i class="ph-bold ph-plus-circle text-base"></i>
+        <span>Add Stock</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Source: <strong id="activeSourceBadge" class="text-slate-700 dark:text-slate-200">NSE MCP Only</strong>
+        </span>
+        <button onclick="window.print()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 font-semibold text-slate-700 dark:text-slate-200">
+          <i class="ph ph-printer"></i> Print Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Global NSE Stock Explorer Search Box -->
+    <section class="relative no-print">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs">
+        <label for="globalStockSearch" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
+          <span><i class="ph-bold ph-magnifying-glass text-sky-600 mr-1"></i> Explore All NSE Stocks (Fetch MCP Quotes, Details &amp; Analyst Consensus)</span>
+          <span class="text-[10px] font-normal text-slate-400">Type Symbol, Company Name, ISIN, or Sector</span>
+        </label>
+        <div class="relative">
+          <input
+            type="text"
+            id="globalStockSearch"
+            autocomplete="off"
+            placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
+            class="w-full pl-9 pr-20 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+          />
+          <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
+          <button id="btnClearGlobalSearch" class="hidden absolute right-2.5 top-2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">Clear</button>
+        </div>
+
+        <!-- Global Explorer Results Dropdown -->
+        <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-40 max-h-80 overflow-y-auto custom-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Stocks Tracked</div>
+        <div id="sumTotalStocks" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">0</div>
+        <div class="text-[10px] mt-1 flex items-center gap-1.5 font-mono">
+          <span class="text-emerald-600 font-bold" id="sumGainers">0▲</span>
+          <span class="text-rose-600 font-bold" id="sumLosers">0▼</span>
+          <span class="text-slate-400" id="sumUnchanged">0—</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Invested</div>
+        <div id="sumInvested" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div class="text-[10px] text-slate-400 mt-1">Qty &times; Purchase Price</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Current Value</div>
+        <div id="sumCurrentVal" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div class="text-[10px] text-slate-400 mt-1">Qty &times; MCP CMP</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total P&amp;L</div>
+        <div id="sumTotalPl" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div id="sumTotalPlPct" class="text-[10px] font-mono text-slate-400 mt-1">—</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best Performer</div>
+        <div id="sumBestStock" class="text-sm sm:text-base font-extrabold font-mono text-emerald-600 mt-0.5 truncate">—</div>
+        <div id="sumBestPct" class="text-[10px] font-mono text-emerald-600/80 mt-1">From added price</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Worst Performer</div>
+        <div id="sumWorstStock" class="text-sm sm:text-base font-extrabold font-mono text-rose-600 mt-0.5 truncate">—</div>
+        <div id="sumWorstPct" class="text-[10px] font-mono text-rose-600/80 mt-1">From added price</div>
+      </div>
+    </section>
+
+    <!-- Watchlist Toolbar: Filter, Sort, Search & 3-Way View Toggle -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs space-y-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- View Toggle (Tiles / Table / Details) -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button data-view="tiles" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs flex items-center gap-1">
+            <i class="ph-bold ph-squares-four"></i> Tiles
+          </button>
+          <button data-view="table" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+            <i class="ph-bold ph-table"></i> Table
+          </button>
+          <button data-view="cards" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+            <i class="ph-bold ph-cards"></i> Details
+          </button>
+        </div>
+
+        <!-- Watchlist Search & Sort -->
+        <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <div class="relative flex-1 sm:w-48">
+            <input type="text" id="watchlistSearch" placeholder="Filter watchlist..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <i class="ph ph-funnel absolute left-2.5 top-2 text-slate-400 text-sm"></i>
+          </div>
+
+          <select id="sortSelect" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="fav_first">Favorites First</option>
+            <option value="name_asc">Symbol (A–Z)</option>
+            <option value="pct_desc">% Change (High–Low)</option>
+            <option value="pct_asc">% Change (Low–High)</option>
+            <option value="cmp_desc">CMP (High–Low)</option>
+            <option value="pl_desc">Profit/Loss (High–Low)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Pills & Signal Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg font-bold bg-sky-700 text-white">All</button>
+          <button data-filter="gainers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Gainers</button>
+          <button data-filter="losers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Losers</button>
+          <button data-filter="unchanged" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Unchanged / N/A</button>
+        </div>
+
+        <!-- Legend matching reference screenshot -->
+        <div class="flex items-center gap-2.5 text-[11px] font-bold">
+          <span><strong class="text-teal-600">B</strong> BUY</span>
+          <span><strong class="text-rose-600">S</strong> SELL</span>
+          <span><strong class="text-amber-600">H</strong> HOLD</span>
+          <span class="text-slate-400">N/A</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950 text-sky-600 mx-auto flex items-center justify-center text-2xl mb-3">
+        <i class="ph-bold ph-chart-line-up"></i>
+      </div>
+      <h3 class="text-base font-bold">No stocks match your watchlist filter</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
+        Search any NSE stock above or click <strong>+ Add Stock</strong> to start tracking prices and portfolio performance.
+      </p>
+    </div>
+
+    <!-- View 1: Compact Stock Tiles (Minimum 3 tiles per row side-by-side) -->
+    <section id="tilesContainer" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3"></section>
+
+    <!-- View 2: Responsive Table -->
+    <section id="tableContainer" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="py-3 px-3 text-center">#</th>
+              <th class="py-3 px-2 text-center">Fav</th>
+              <th class="py-3 px-3">Stock / Symbol</th>
+              <th class="py-3 px-3">Sector</th>
+              <th class="py-3 px-3 text-right">Added Price</th>
+              <th class="py-3 px-3 text-right">CMP (MCP)</th>
+              <th class="py-3 px-3 text-right">Abs Chg</th>
+              <th class="py-3 px-3 text-right">% Chg</th>
+              <th class="py-3 px-3 text-right">Qty</th>
+              <th class="py-3 px-3 text-right">Invested</th>
+              <th class="py-3 px-3 text-right">Cur. Value</th>
+              <th class="py-3 px-3 text-right">P&amp;L</th>
+              <th class="py-3 px-3 text-center">ST / LT</th>
+              <th class="py-3 px-3 text-center no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: Detailed Cards -->
+    <section id="cardsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></section>
+
+  </main>
+
+  <!-- Footer Disclaimer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 px-4 text-center text-[11px] text-slate-500 dark:text-slate-400 mt-8">
+    <p class="max-w-3xl mx-auto">
+      <strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v1.1) is for personal information and recordkeeping only and does not provide investment advice.
+    </p>
+  </footer>
+
+  <!-- Modal 1: Add / Edit Stock Modal -->
+  <div id="modalAddStock" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="modalStockTitle" class="text-base font-extrabold">Add NSE Stock to Watchlist</h2>
+        <button onclick="closeAddStockModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+
+      <form id="stockForm" class="space-y-3 mt-3 text-xs">
+        <input type="hidden" id="editStockId" />
+
+        <!-- Quick Autocomplete Search -->
+        <div class="relative">
+          <label class="block font-bold text-sky-700 dark:text-sky-400 mb-1">Quick NSE Stock Search &amp; Auto-Fill</label>
+          <input type="text" id="modalQuickSearchInput" autocomplete="off" placeholder="Type symbol or company (e.g. RELIANCE, TATAMOTORS, HDFCBANK)..." class="w-full px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <div id="quickSearchSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-52 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="relative">
+            <label class="block font-bold mb-1">NSE Symbol <span class="text-rose-500">*</span></label>
+            <input type="text" id="formSymbol" required autocomplete="off" placeholder="e.g. RELIANCE" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono uppercase" />
+            <div id="symbolSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
+          </div>
+
+          <div class="relative">
+            <label class="block font-bold mb-1">Company Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="formName" required autocomplete="off" placeholder="e.g. Reliance Industries Ltd" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <div id="stockSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">ISIN</label>
+            <input type="text" id="formIsin" placeholder="INE..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">Series</label>
+            <input type="text" id="formSeries" value="EQ" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">Sector</label>
+            <input type="text" id="formSector" placeholder="Energy / IT" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Date Added <span class="text-rose-500">*</span></label>
+            <input type="date" id="formDateAdded" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Added Price (₹) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0.01" id="formAddedPrice" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Current CMP (₹)</label>
+            <input type="number" step="0.01" min="0" id="formCmp" placeholder="Auto from MCP" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1">Quantity (Opt.)</label>
+            <input type="number" step="1" min="0" id="formQuantity" placeholder="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Buy Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="formPurchasePrice" placeholder="0.00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Short-Term (ST)</label>
+            <select id="formRatingST" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <option value="AUTO">Auto</option>
+              <option value="B">B (Buy)</option>
+              <option value="H">H (Hold)</option>
+              <option value="S">S (Sell)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Long-Term (LT)</label>
+            <select id="formRatingLT" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <option value="AUTO">Auto</option>
+              <option value="B">B (Buy)</option>
+              <option value="H">H (Hold)</option>
+              <option value="S">S (Sell)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Notes / Tags (Optional)</label>
+          <input type="text" id="formNotes" placeholder="e.g. Long-term core holding, Target ₹3200, SL reference ₹2650..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+          <button type="button" onclick="closeAddStockModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-sm">Save Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Stock Details, MCP Fundamentals & Analyst Consensus Modal -->
+  <div id="modalStockDetails" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="detailSymbol" class="text-lg sm:text-xl font-black font-mono text-sky-700 dark:text-sky-400">RELIANCE</h2>
+            <span id="detailSeries" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 dark:bg-slate-800">EQ</span>
+            <span id="detailSector" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300">Energy</span>
+          </div>
+          <p id="detailName" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">Reliance Industries Limited</p>
+          <p id="detailIsin" class="text-[11px] font-mono text-slate-400">ISIN: INE002A01018</p>
+        </div>
+        <button onclick="closeStockDetailsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Price Header -->
+      <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400 uppercase">Current Market Price (MCP)</div>
+          <div id="detailLtp" class="text-2xl sm:text-3xl font-black font-mono mt-0.5">N/A (MCP)</div>
+          <div id="detailDayChange" class="text-xs font-mono text-slate-500 mt-0.5">—</div>
+        </div>
+        <div class="text-right">
+          <div id="detailSourceTimestamp" class="text-[10px] font-mono text-slate-400">Source: NSE MCP</div>
+          <div class="mt-2 flex items-center justify-end gap-2">
+            <button id="btnDetailRefreshMcp" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1">
+              <i class="ph-bold ph-arrows-clockwise"></i> Re-Fetch MCP
+            </button>
+            <button id="btnDetailAddWatchlist" class="px-3 py-1.5 text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white rounded-lg">
+              + Add to Watchlist
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fundamentals Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Open</div>
+          <div id="detailOpen" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Prev Close</div>
+          <div id="detailPrevClose" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Day High / Low</div>
+          <div id="detailDayRange" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">VWAP / Volume</div>
+          <div id="detailVwapVol" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- 52-Week Range Bar -->
+      <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex justify-between text-[11px] font-mono mb-1">
+          <span>52W Low: <strong id="detail52Low">N/A</strong></span>
+          <span id="detail52PctText" class="text-slate-400">—</span>
+          <span>52W High: <strong id="detail52High">N/A</strong></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="detail52Bar" class="h-full bg-sky-600 rounded-full transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Analyst Signals & Notes -->
+      <div class="mt-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-700 dark:text-slate-200">Horizon Consensus &amp; Personal Notes</span>
+          <div id="detailSignalsBadge" class="font-mono font-bold"></div>
+        </div>
+        <p id="detailNotesText" class="text-slate-600 dark:text-slate-300 leading-relaxed">No notes recorded for this stock yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Settings & NSE MCP Configuration -->
+  <div id="modalSettings" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+        <h2 class="text-base font-extrabold">Settings &amp; NSE MCP Configuration</h2>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Data Source Mode</label>
+          <select id="cfgDataSourceMode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium">
+            <option value="nse_mcp">Official NSE MCP Only (mcp.nseindia.in)</option>
+            <option value="manual">Manual Entry Only</option>
+          </select>
+        </div>
+        <div id="mcpConfigSection" class="space-y-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Live Market MCP URL (Delayed 1-3 min)</label>
+            <input type="text" id="cfgMcpLiveUrl" value="https://mcp.nseindia.in/cmmkt/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Bhavcopy MCP URL (EOD &amp; 5-Yr History)</label>
+            <input type="text" id="cfgMcpBhavcopyUrl" value="https://mcp.nseindia.in/bhavcopy/cm/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">CORS Proxy / MCP Bridge Mode</label>
+          <select id="cfgProxyMode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium mb-2">
+            <option value="auto_relay">Auto CORS Relay (corsproxy.io &rarr; codetabs fallback)</option>
+            <option value="custom">Custom Worker / Local Proxy URL</option>
+            <option value="direct">Direct Browser Call (No Proxy)</option>
+          </select>
+          <div id="customProxyWrapper" class="hidden">
+            <input type="text" id="cfgApiBaseUrl" placeholder="e.g. https://your-worker.workers.dev or http://localhost:3000/proxy" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono">
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <p class="text-[10px] text-slate-400">Relays JSON-RPC POST requests to <code class="text-sky-600">mcp.nseindia.in</code> across browser CORS.</p>
+            <button type="button" id="btnCopyWorkerCode" class="text-[10px] font-bold text-indigo-600 hover:underline flex-shrink-0 ml-2">Copy Worker Script</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="btnTestMcpConnection" class="px-3 py-1.5 text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="ph-bold ph-plugs-connected"></i> Test NSE MCP Connection
+          </button>
+          <span id="mcpTestStatus" class="text-[11px] font-mono text-slate-500">Not tested</span>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">MCP Diagnostic Trace Log</label>
+          <pre id="mcpDiagnosticLog" class="p-2.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[10px] max-h-36 overflow-y-auto whitespace-pre-wrap custom-scrollbar">Click "Test NSE MCP Connection" to inspect handshake, discovered tools, and CORS/network status...</pre>
+        </div>
+        <div class="p-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 rounded-xl text-sky-900 dark:text-sky-300 text-[11px] leading-relaxed">
+          <strong>MCP-Only Mode Active:</strong> Stock prices are fetched exclusively from NSE MCP endpoints using Streamable HTTP JSON-RPC. Never store private server secrets in browser localStorage.
+        </div>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+        <button onclick="closeSettingsModal()" class="px-4 py-2 text-xs font-semibold text-slate-600">Cancel</button>
+        <button onclick="saveSettings()" class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-lg">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Import / Export CSV & JSON -->
+  <div id="modalDataTransfer" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+        <h2 class="text-base font-extrabold">Backup, Import &amp; Export Watchlist</h2>
+        <button onclick="closeDataModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportCSV()" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
+            <i class="ph-bold ph-file-csv text-xl text-emerald-600"></i>
+            <span>Export CSV</span>
+          </button>
+          <button onclick="exportJSON()" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
+            <i class="ph-bold ph-file-code text-xl text-sky-600"></i>
+            <span>Export JSON Backup</span>
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="block font-bold mb-1.5">Import from CSV or JSON File</label>
+          <input type="file" id="importFileInput" accept=".csv,.json" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Dialog -->
+  <div id="modalConfirm" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-extrabold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
+        <button id="btnConfirmOk" class="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. NSE MASTER DATABASE & MCP DATA SERVICE MODULE
+    // =========================================================================
+    const DataService = {
+      nseMasterDatabase: {
+        RELIANCE: { symbol: 'RELIANCE', name: 'Reliance Industries Limited', isin: 'INE002A01018', series: 'EQ', sector: 'Energy', industry: 'Refineries & Marketing', marketCap: '₹19.8L Cr' },
+        TCS: { symbol: 'TCS', name: 'Tata Consultancy Services Limited', isin: 'INE467B01029', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹14.9L Cr' },
+        HDFCBANK: { symbol: 'HDFCBANK', name: 'HDFC Bank Limited', isin: 'INE040A01034', series: 'EQ', sector: 'Financial Services', industry: 'Private Sector Bank', marketCap: '₹12.8L Cr' },
+        ICICIBANK: { symbol: 'ICICIBANK', name: 'ICICI Bank Limited', isin: 'INE090A01021', series: 'EQ', sector: 'Financial Services', industry: 'Private Sector Bank', marketCap: '₹9.1L Cr' },
+        INFY: { symbol: 'INFY', name: 'Infosys Limited', isin: 'INE009A01021', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹7.6L Cr' },
+        BHARTIARTL: { symbol: 'BHARTIARTL', name: 'Bharti Airtel Limited', isin: 'INE397D01024', series: 'EQ', sector: 'Telecom', industry: 'Telecom Services', marketCap: '₹9.4L Cr' },
+        SBIN: { symbol: 'SBIN', name: 'State Bank of India', isin: 'INE062A01020', series: 'EQ', sector: 'Financial Services', industry: 'Public Sector Bank', marketCap: '₹7.4L Cr' },
+        ITC: { symbol: 'ITC', name: 'ITC Limited', isin: 'INE154A01025', series: 'EQ', sector: 'FMCG', industry: 'Diversified FMCG', marketCap: '₹6.1L Cr' },
+        LT: { symbol: 'LT', name: 'Larsen & Toubro Limited', isin: 'INE018A01030', series: 'EQ', sector: 'Construction', industry: 'Civil Construction', marketCap: '₹5.0L Cr' },
+        HINDUNILVR: { symbol: 'HINDUNILVR', name: 'Hindustan Unilever Limited', isin: 'INE030A01027', series: 'EQ', sector: 'FMCG', industry: 'Personal Products', marketCap: '₹5.8L Cr' },
+        TATAMOTORS: { symbol: 'TATAMOTORS', name: 'Tata Motors Limited', isin: 'INE155A01022', series: 'EQ', sector: 'Automobile', industry: 'Passenger & Commercial Vehicles', marketCap: '₹3.4L Cr' },
+        SUNPHARMA: { symbol: 'SUNPHARMA', name: 'Sun Pharmaceutical Industries Limited', isin: 'INE044A01036', series: 'EQ', sector: 'Healthcare', industry: 'Pharmaceuticals', marketCap: '₹4.3L Cr' },
+        BAJFINANCE: { symbol: 'BAJFINANCE', name: 'Bajaj Finance Limited', isin: 'INE296A01024', series: 'EQ', sector: 'Financial Services', industry: 'NBFC', marketCap: '₹4.5L Cr' },
+        MARUTI: { symbol: 'MARUTI', name: 'Maruti Suzuki India Limited', isin: 'INE585B01010', series: 'EQ', sector: 'Automobile', industry: 'Passenger Cars', marketCap: '₹3.9L Cr' },
+        M_M: { symbol: 'M&M', name: 'Mahindra & Mahindra Limited', isin: 'INE101A01026', series: 'EQ', sector: 'Automobile', industry: 'Automobiles & Tractors', marketCap: '₹3.6L Cr' },
+        NTPC: { symbol: 'NTPC', name: 'NTPC Limited', isin: 'INE733E01010', series: 'EQ', sector: 'Power', industry: 'Power Generation', marketCap: '₹3.8L Cr' },
+        AXISBANK: { symbol: 'AXISBANK', name: 'Axis Bank Limited', isin: 'INE238A01034', series: 'EQ', sector: 'Financial Services', industry: 'Private Sector Bank', marketCap: '₹3.7L Cr' },
+        KOTAKBANK: { symbol: 'KOTAKBANK', name: 'Kotak Mahindra Bank Limited', isin: 'INE237A01028', series: 'EQ', sector: 'Financial Services', industry: 'Private Sector Bank', marketCap: '₹3.6L Cr' },
+        TITAN: { symbol: 'TITAN', name: 'Titan Company Limited', isin: 'INE280A01028', series: 'EQ', sector: 'Consumer Durables', industry: 'Gems & Jewellery', marketCap: '₹3.1L Cr' },
+        ULTRACEMCO: { symbol: 'ULTRACEMCO', name: 'UltraTech Cement Limited', isin: 'INE481G01011', series: 'EQ', sector: 'Materials', industry: 'Cement', marketCap: '₹3.3L Cr' },
+        ADANIENT: { symbol: 'ADANIENT', name: 'Adani Enterprises Limited', isin: 'INE423A01024', series: 'EQ', sector: 'Metals & Mining', industry: 'Diversified Trading', marketCap: '₹3.4L Cr' },
+        ADANIPORTS: { symbol: 'ADANIPORTS', name: 'Adani Ports and Special Economic Zone Limited', isin: 'INE742F01042', series: 'EQ', sector: 'Services', industry: 'Port & Port Services', marketCap: '₹3.0L Cr' },
+        WIPRO: { symbol: 'WIPRO', name: 'Wipro Limited', isin: 'INE075A01022', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹2.9L Cr' },
+        HCLTECH: { symbol: 'HCLTECH', name: 'HCL Technologies Limited', isin: 'INE860A01027', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹4.8L Cr' },
+        POWERGRID: { symbol: 'POWERGRID', name: 'Power Grid Corporation of India Limited', isin: 'INE752E01010', series: 'EQ', sector: 'Power', industry: 'Power Transmission', marketCap: '₹3.0L Cr' },
+        ONGC: { symbol: 'ONGC', name: 'Oil and Natural Gas Corporation Limited', isin: 'INE213A01029', series: 'EQ', sector: 'Energy', industry: 'Oil Exploration', marketCap: '₹3.4L Cr' },
+        COALINDIA: { symbol: 'COALINDIA', name: 'Coal India Limited', isin: 'INE522F01014', series: 'EQ', sector: 'Energy', industry: 'Coal Mining', marketCap: '₹2.8L Cr' },
+        TATASTEEL: { symbol: 'TATASTEEL', name: 'Tata Steel Limited', isin: 'INE081A01020', series: 'EQ', sector: 'Metals & Mining', industry: 'Iron & Steel', marketCap: '₹1.9L Cr' },
+        JSWSTEEL: { symbol: 'JSWSTEEL', name: 'JSW Steel Limited', isin: 'INE019A01038', series: 'EQ', sector: 'Metals & Mining', industry: 'Iron & Steel', marketCap: '₹2.3L Cr' },
+        HINDALCO: { symbol: 'HINDALCO', name: 'Hindalco Industries Limited', isin: 'INE038A01020', series: 'EQ', sector: 'Metals & Mining', industry: 'Aluminium', marketCap: '₹1.5L Cr' },
+        TRENT: { symbol: 'TRENT', name: 'Trent Limited', isin: 'INE849A01020', series: 'EQ', sector: 'Consumer Services', industry: 'Speciality Retail', marketCap: '₹2.4L Cr' },
+        BEL: { symbol: 'BEL', name: 'Bharat Electronics Limited', isin: 'INE263A01024', series: 'EQ', sector: 'Capital Goods', industry: 'Aerospace & Defense', marketCap: '₹2.1L Cr' },
+        HAL: { symbol: 'HAL', name: 'Hindustan Aeronautics Limited', isin: 'INE066F01020', series: 'EQ', sector: 'Capital Goods', industry: 'Aerospace & Defense', marketCap: '₹2.9L Cr' },
+        ETERNAL: { symbol: 'ETERNAL', name: 'Eternal Limited (Zomato)', isin: 'INE758T01015', series: 'EQ', sector: 'Consumer Services', industry: 'E-Retail / Food Tech', marketCap: '₹2.3L Cr' },
+        BRITANNIA: { symbol: 'BRITANNIA', name: 'Britannia Industries Limited', isin: 'INE216A01030', series: 'EQ', sector: 'FMCG', industry: 'Packaged Foods', marketCap: '₹1.3L Cr' },
+        IEX: { symbol: 'IEX', name: 'Indian Energy Exchange Limited', isin: 'INE022Q01020', series: 'EQ', sector: 'Financial Services', industry: 'Exchange & Data Platform', marketCap: '₹16,000 Cr' },
+        ASIANPAINT: { symbol: 'ASIANPAINT', name: 'Asian Paints Limited', isin: 'INE021A01026', series: 'EQ', sector: 'Consumer Durables', industry: 'Paints', marketCap: '₹2.6L Cr' },
+        TECHM: { symbol: 'TECHM', name: 'Tech Mahindra Limited', isin: 'INE669C01036', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹1.6L Cr' },
+        DRREDDY: { symbol: 'DRREDDY', name: 'Dr. Reddy\'s Laboratories Limited', isin: 'INE089A01031', series: 'EQ', sector: 'Healthcare', industry: 'Pharmaceuticals', marketCap: '₹1.1L Cr' },
+        CIPLA: { symbol: 'CIPLA', name: 'Cipla Limited', isin: 'INE059A01026', series: 'EQ', sector: 'Healthcare', industry: 'Pharmaceuticals', marketCap: '₹1.2L Cr' },
+        BAJAJ_AUTO: { symbol: 'BAJAJ-AUTO', name: 'Bajaj Auto Limited', isin: 'INE917I01010', series: 'EQ', sector: 'Automobile', industry: '2/3 Wheelers', marketCap: '₹2.7L Cr' },
+        EICHERMOT: { symbol: 'EICHERMOT', name: 'Eicher Motors Limited', isin: 'INE066A01021', series: 'EQ', sector: 'Automobile', industry: '2/3 Wheelers & Trucks', marketCap: '₹1.3L Cr' },
+        IRCTC: { symbol: 'IRCTC', name: 'Indian Railway Catering and Tourism Corporation', isin: 'INE335Y01020', series: 'EQ', sector: 'Consumer Services', industry: 'Railways & Tourism', marketCap: '₹68,000 Cr' },
+        SUZLON: { symbol: 'SUZLON', name: 'Suzlon Energy Limited', isin: 'INE040H01021', series: 'EQ', sector: 'Capital Goods', industry: 'Heavy Electrical Equipment', marketCap: '₹82,000 Cr' }
+      },
+
+      searchStocks(query) {
+        if (!query || query.trim().length === 0) return [];
+        const q = query.toLowerCase().trim();
+        const matches = [];
+        for (const [, data] of Object.entries(this.nseMasterDatabase)) {
+          if (
+            data.symbol.toLowerCase().includes(q) ||
+            data.name.toLowerCase().includes(q) ||
+            data.sector.toLowerCase().includes(q) ||
+            data.isin.toLowerCase().includes(q) ||
+            data.industry.toLowerCase().includes(q)
+          ) {
+            matches.push({ ...data, ltp: null });
+          }
+        }
+        matches.sort((a, b) => {
+          const aExact = a.symbol.toLowerCase().startsWith(q) ? 0 : 1;
+          const bExact = b.symbol.toLowerCase().startsWith(q) ? 0 : 1;
+          return aExact - bExact || a.symbol.localeCompare(b.symbol);
+        });
+        if (q.length >= 2 && !matches.some(m => m.symbol.toLowerCase() === q)) {
+          const upper = q.toUpperCase();
+          matches.unshift({
+            symbol: upper,
+            name: `${upper} (NSE Symbol)`,
+            isin: '—',
+            series: 'EQ',
+            sector: 'NSE Equity',
+            industry: 'Equities',
+            ltp: null
+          });
+        }
+        return matches;
+      },
+
+      fetchMarketStatus() {
+        try {
+          const now = new Date();
+          const ist = new Date(now.toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+          const day = ist.getDay();
+          const mins = ist.getHours() * 60 + ist.getMinutes();
+          if (day >= 1 && day <= 5 && mins >= 555 && mins < 930) {
+            return { label: 'Market Open', color: 'bg-emerald-500' };
+          }
+          return { label: 'Market Closed', color: 'bg-rose-500' };
+        } catch (e) {
+          return { label: 'Market Status N/A', color: 'bg-amber-500' };
+        }
+      },
+
+      mcpSessionIds: {},
+      mcpDiscoveredTools: {},
+      lastMcpLogs: [],
+
+      logMcp(msg) {
+        const line = `[${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}] ${msg}`;
+        this.lastMcpLogs.push(line);
+        if (this.lastMcpLogs.length > 40) this.lastMcpLogs.shift();
+        const logEl = document.getElementById('mcpDiagnosticLog');
+        if (logEl) {
+          logEl.textContent = this.lastMcpLogs.join('\n');
+          logEl.scrollTop = logEl.scrollHeight;
+        }
+      },
+
+      getRecentTradingDates() {
+        const dates = [];
+        const d = new Date();
+        for (let i = 0; i < 7; i++) {
+          const copy = new Date(d);
+          copy.setDate(d.getDate() - i);
+          if (copy.getDay() !== 0 && copy.getDay() !== 6) {
+            const iso = copy.toISOString().split('T')[0];
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+            const dd = String(copy.getDate()).padStart(2, '0');
+            const mmm = months[copy.getMonth()];
+            const yyyy = copy.getFullYear();
+            dates.push({ iso, ddmmyyyy: `${dd}-${String(copy.getMonth() + 1).padStart(2, '0')}-${yyyy}`, ddmmmyyyy: `${dd}-${mmm}-${yyyy}` });
+          }
+        }
+        return dates;
+      },
+
+      parseMcpResponseText(rawText) {
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) return null;
+        if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+          return JSON.parse(trimmed);
+        }
+        const lines = trimmed.split(/\r?\n/);
+        let lastJson = null;
+        for (const line of lines) {
+          if (line.startsWith('data:')) {
+            const payload = line.slice(5).trim();
+            if (payload && payload !== '[DONE]') {
+              try {
+                lastJson = JSON.parse(payload);
+              } catch (e) {}
+            }
+          }
+        }
+        return lastJson;
+      },
+
+      async sendMcpRpc(endpoint, rpcBody, settings = {}) {
+        const proxyMode = settings.proxyMode || (settings.apiBaseUrl ? 'custom' : 'auto_relay');
+        const candidateUrls = [];
+
+        if (proxyMode === 'custom' && settings.apiBaseUrl) {
+          candidateUrls.push(`${settings.apiBaseUrl.replace(/\/+$/, '')}?url=${encodeURIComponent(endpoint)}`);
+        } else if (proxyMode === 'auto_relay') {
+          candidateUrls.push(`https://corsproxy.io/?${encodeURIComponent(endpoint)}`);
+          candidateUrls.push(`https://api.codetabs.com/v1/proxy/?quest=${encodeURIComponent(endpoint)}`);
+          candidateUrls.push(endpoint);
+        } else {
+          candidateUrls.push(endpoint);
+        }
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json, text/event-stream'
+        };
+        if (this.mcpSessionIds[endpoint]) {
+          headers['mcp-session-id'] = this.mcpSessionIds[endpoint];
+        }
+
+        let lastError = null;
+        for (const targetUrl of candidateUrls) {
+          this.logMcp(`POST ${rpcBody.method} -> ${targetUrl}`);
+          try {
+            const res = await fetch(targetUrl, {
+              method: 'POST',
+              headers,
+              body: JSON.stringify(rpcBody)
+            });
+
+            const sessionId = res.headers.get('mcp-session-id');
+            if (sessionId) {
+              this.mcpSessionIds[endpoint] = sessionId;
+              this.logMcp(`Session ID acquired: ${sessionId.slice(0, 12)}...`);
+            }
+
+            if (!res.ok) {
+              const errBody = await res.text().catch(() => '');
+              this.logMcp(`HTTP ${res.status}: ${errBody.slice(0, 180)}`);
+              lastError = new Error(`MCP HTTP ${res.status}`);
+              continue;
+            }
+
+            const text = await res.text();
+            this.logMcp(`Response (${text.length} bytes): ${text.slice(0, 180).replace(/\s+/g, ' ')}`);
+            return this.parseMcpResponseText(text);
+          } catch (netErr) {
+            this.logMcp(`Relay failed (${netErr.message}), trying next route...`);
+            lastError = netErr;
+          }
+        }
+
+        this.logMcp(`ALL ROUTES FAILED: ${lastError?.message || 'Network/CORS error'}`);
+        throw lastError || new Error('All MCP proxy routes failed');
+      },
+
+      async ensureMcpInitialized(endpoint, settings = {}) {
+        if (!this.mcpSessionIds[endpoint]) {
+          try {
+            await this.sendMcpRpc(endpoint, {
+              jsonrpc: '2.0',
+              id: 1,
+              method: 'initialize',
+              params: {
+                protocolVersion: '2024-11-05',
+                capabilities: {},
+                clientInfo: { name: 'NSEStockTrackerPWA', version: '1.1.0' }
+              }
+            }, settings);
+            await this.sendMcpRpc(endpoint, {
+              jsonrpc: '2.0',
+              method: 'notifications/initialized'
+            }, settings).catch(() => {});
+          } catch (e) {
+            if (String(e.message).includes('Failed to fetch') || e.name === 'TypeError') {
+              throw e;
+            }
+          }
+        }
+
+        if (!this.mcpDiscoveredTools[endpoint]) {
+          try {
+            const toolsRes = await this.sendMcpRpc(endpoint, {
+              jsonrpc: '2.0',
+              id: 2,
+              method: 'tools/list',
+              params: {}
+            }, settings);
+            const tools = toolsRes?.result?.tools;
+            if (Array.isArray(tools) && tools.length > 0) {
+              this.mcpDiscoveredTools[endpoint] = tools;
+              this.logMcp(`Discovered ${tools.length} tools: ${tools.map(t => t.name).join(', ')}`);
+            }
+          } catch (e) {}
+        }
+      },
+
+      buildToolCallsForEndpoint(endpoint, symbol, fallbacks) {
+        const discovered = this.mcpDiscoveredTools[endpoint];
+        if (!discovered || discovered.length === 0) return fallbacks;
+
+        const recentDates = this.getRecentTradingDates();
+        const calls = [];
+        const prioritized = [...discovered].sort((a, b) => {
+          const score = t => /quote|stock|symbol|equity|market|bhavcopy|price/i.test(t.name) ? 1 : 0;
+          return score(b) - score(a);
+        });
+
+        for (const tool of prioritized) {
+          const props = tool.inputSchema?.properties || {};
+          const required = tool.inputSchema?.required || [];
+          const keys = Object.keys(props);
+          const symKey = keys.find(k => /symbol|ticker|scrip|stock/i.test(k));
+          const dateKey = keys.find(k => /date|day/i.test(k));
+          const seriesKey = keys.find(k => /series/i.test(k));
+
+          const buildArgs = (dateStr) => {
+            const args = {};
+            if (symKey) args[symKey] = symbol;
+            else if (keys.length > 0 && required.includes(keys[0])) args[keys[0]] = symbol;
+            if (seriesKey) args[seriesKey] = 'EQ';
+            if (dateKey && dateStr) args[dateKey] = dateStr;
+            return args;
+          };
+
+          if (dateKey && recentDates.length > 0) {
+            calls.push({ name: tool.name, arguments: buildArgs(recentDates[0].iso) });
+            calls.push({ name: tool.name, arguments: buildArgs(recentDates[0].ddmmmyyyy) });
+            if (recentDates[1]) {
+              calls.push({ name: tool.name, arguments: buildArgs(recentDates[1].iso) });
+            }
+          } else {
+            calls.push({ name: tool.name, arguments: buildArgs(null) });
+          }
+        }
+        return calls.length > 0 ? calls : fallbacks;
+      },
+
+      extractQuoteFromMcpResult(rpcResponse, symbol, masterItem, sourceLabel) {
+        if (!rpcResponse || rpcResponse.error) return null;
+        const contentItems = rpcResponse?.result?.content || [];
+        for (const item of contentItems) {
+          if (!item.text) continue;
+          let parsed = null;
+          try {
+            parsed = typeof item.text === 'string' ? JSON.parse(item.text) : item.text;
+          } catch (e) {
+            const jsonMatch = String(item.text).match(/(\{[\s\S]*\}|\[[\s\S]*\])/);
+            if (jsonMatch) {
+              try { parsed = JSON.parse(jsonMatch[1]); } catch (err) {}
+            }
+          }
+
+          if (parsed && typeof parsed === 'object') {
+            const rows = Array.isArray(parsed)
+              ? parsed
+              : (parsed?.data || parsed?.records || parsed?.stocks || parsed?.results || [parsed]);
+            const stockData = rows.find(x => (x?.symbol || x?.SYMBOL || x?.Symbol || x?.ticker || '').toUpperCase() === symbol) || rows[0];
+            if (stockData && typeof stockData === 'object') {
+              const rawPrice = stockData.lastPrice ?? stockData.ltp ?? stockData.LTP ?? stockData.close ?? stockData.CLOSE ?? stockData.closePrice ?? stockData.price ?? stockData.last;
+              const ltp = parseFloat(String(rawPrice ?? '').replace(/,/g, ''));
+              if (!isNaN(ltp) && ltp > 0) {
+                const num = (v, fallback) => {
+                  const n = parseFloat(String(v ?? '').replace(/,/g, ''));
+                  return !isNaN(n) && n > 0 ? n : fallback;
+                };
+                return {
+                  symbol,
+                  name: stockData.companyName || stockData.COMPANY_NAME || stockData.name || masterItem?.name || `${symbol} Equity`,
+                  isin: stockData.isin || stockData.ISIN || masterItem?.isin || '—',
+                  series: stockData.series || stockData.SERIES || masterItem?.series || 'EQ',
+                  sector: stockData.sector || stockData.industry || masterItem?.sector || 'NSE Equity',
+                  industry: stockData.industry || stockData.INDUSTRY || masterItem?.industry || 'Equities',
+                  ltp,
+                  open: num(stockData.open ?? stockData.OPEN ?? stockData.openPrice, null),
+                  high: num(stockData.dayHigh ?? stockData.high ?? stockData.HIGH ?? stockData.highPrice, null),
+                  low: num(stockData.dayLow ?? stockData.low ?? stockData.LOW ?? stockData.lowPrice, null),
+                  prevClose: num(stockData.previousClose ?? stockData.prevClose ?? stockData.PREVCLOSE ?? stockData.prev_close, null),
+                  volume: parseInt(String(stockData.totalTradedVolume ?? stockData.volume ?? stockData.TOTTRDQTY ?? '0').replace(/,/g, ''), 10) || null,
+                  high52: num(stockData.yearHigh ?? stockData.high52 ?? stockData['52WeekHigh'], null),
+                  low52: num(stockData.yearLow ?? stockData.low52 ?? stockData['52WeekLow'], null),
+                  vwap: num(stockData.vwap ?? stockData.VWAP ?? stockData.averagePrice, null),
+                  marketCap: stockData.marketCap || masterItem?.marketCap || '—',
+                  source: sourceLabel,
+                  mcpSuccess: true
+                };
+              }
+            }
+          }
+
+          const textStr = String(item.text);
+          const priceMatch = textStr.match(/(?:lastPrice|ltp|close|price)\s*[:=]\s*₹?\s*([0-9,]+(?:\.[0-9]+)?)/i);
+          if (priceMatch) {
+            const ltp = parseFloat(priceMatch[1].replace(/,/g, ''));
+            if (!isNaN(ltp) && ltp > 0) {
+              return {
+                symbol,
+                name: masterItem?.name || `${symbol} Equity`,
+                isin: masterItem?.isin || '—',
+                series: masterItem?.series || 'EQ',
+                sector: masterItem?.sector || 'NSE Equity',
+                industry: masterItem?.industry || 'Equities',
+                ltp,
+                open: null, high: null, low: null, prevClose: null,
+                volume: null, high52: null, low52: null, vwap: null,
+                marketCap: masterItem?.marketCap || '—',
+                source: sourceLabel,
+                mcpSuccess: true
+              };
+            }
+          }
+        }
+        return null;
+      },
+
+      async fetchQuote(symbol, settings = {}) {
+        symbol = symbol.toUpperCase().trim();
+        const masterItem = Object.values(this.nseMasterDatabase).find(x => x.symbol === symbol) || this.nseMasterDatabase[symbol];
+
+        if (settings.dataSourceMode === 'manual') {
+          return {
+            symbol,
+            name: masterItem?.name || `${symbol} Equity`,
+            isin: masterItem?.isin || '—',
+            series: masterItem?.series || 'EQ',
+            sector: masterItem?.sector || 'NSE Equity',
+            industry: masterItem?.industry || 'Equities',
+            ltp: null,
+            source: 'Manual Mode',
+            mcpSuccess: false
+          };
+        }
+
+        const liveEndpoint = settings.mcpLiveUrl || 'https://mcp.nseindia.in/cmmkt/mcp';
+        const bhavcopyEndpoint = settings.mcpBhavcopyUrl || 'https://mcp.nseindia.in/bhavcopy/cm/mcp';
+
+        const defaultLiveCalls = [
+          { name: 'cm_get_live_market_data', arguments: { symbol } },
+          { name: 'get_quote', arguments: { symbol } },
+          { name: 'get_equity_quote', arguments: { symbol } }
+        ];
+
+        try {
+          await this.ensureMcpInitialized(liveEndpoint, settings);
+          const liveCalls = this.buildToolCallsForEndpoint(liveEndpoint, symbol, defaultLiveCalls);
+          for (const toolCall of liveCalls) {
+            try {
+              const rpcRes = await this.sendMcpRpc(liveEndpoint, {
+                jsonrpc: '2.0',
+                id: Date.now(),
+                method: 'tools/call',
+                params: toolCall
+              }, settings);
+              const extracted = this.extractQuoteFromMcpResult(rpcRes, symbol, masterItem, 'NSE Live MCP');
+              if (extracted) return extracted;
+            } catch (innerErr) {
+              if (String(innerErr.message).includes('Failed to fetch') || innerErr.name === 'TypeError') {
+                throw innerErr;
+              }
+            }
+          }
+        } catch (liveErr) {
+          console.warn('NSE Live MCP fetch issue:', liveErr);
+        }
+
+        const defaultBhavcopyCalls = [
+          { name: 'get_bhavcopy_data', arguments: { symbol } },
+          { name: 'cm_get_bhavcopy', arguments: { symbol } },
+          { name: 'get_stock_bhavcopy', arguments: { symbol } }
+        ];
+
+        try {
+          await this.ensureMcpInitialized(bhavcopyEndpoint, settings);
+          const bhavcopyCalls = this.buildToolCallsForEndpoint(bhavcopyEndpoint, symbol, defaultBhavcopyCalls);
+          for (const toolCall of bhavcopyCalls) {
+            try {
+              const rpcRes = await this.sendMcpRpc(bhavcopyEndpoint, {
+                jsonrpc: '2.0',
+                id: Date.now(),
+                method: 'tools/call',
+                params: toolCall
+              }, settings);
+              const extracted = this.extractQuoteFromMcpResult(rpcRes, symbol, masterItem, 'NSE Bhavcopy MCP');
+              if (extracted) return extracted;
+            } catch (innerErr) {
+              if (String(innerErr.message).includes('Failed to fetch') || innerErr.name === 'TypeError') {
+                throw innerErr;
+              }
+            }
+          }
+        } catch (bhavErr) {
+          console.warn('NSE Bhavcopy MCP fetch issue:', bhavErr);
+        }
+
+        return {
+          symbol,
+          name: masterItem?.name || `${symbol} Equity`,
+          isin: masterItem?.isin || '—',
+          series: masterItem?.series || 'EQ',
+          sector: masterItem?.sector || 'NSE Equity',
+          industry: masterItem?.industry || 'Equities',
+          ltp: null,
+          open: null,
+          high: null,
+          low: null,
+          prevClose: null,
+          volume: null,
+          high52: null,
+          low52: null,
+          vwap: null,
+          marketCap: masterItem?.marketCap || '—',
+          source: 'MCP Unreachable (CORS / Network)',
+          mcpSuccess: false
+        };
+      }
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'nse_stock_tracker_v1.1_master';
+    let appState = {
+      stocks: [],
+      filter: 'all',
+      searchQuery: '',
+      sortField: 'fav_first',
+      viewMode: 'tiles',
+      theme: 'light',
+      settings: {
+        dataSourceMode: 'nse_mcp',
+        mcpLiveUrl: 'https://mcp.nseindia.in/cmmkt/mcp',
+        mcpBhavcopyUrl: 'https://mcp.nseindia.in/bhavcopy/cm/mcp',
+        proxyMode: 'auto_relay',
+        apiBaseUrl: ''
+      }
+    };
+
+    const defaultPortfolio = [
+      { id: '1', symbol: 'RELIANCE', name: 'Reliance Industries Limited', isin: 'INE002A01018', series: 'EQ', sector: 'Energy', dateAdded: '2026-02-01', addedPrice: 2850.00, cmp: null, quantity: 25, purchasePrice: 2820.00, ratingST: 'B', ratingLT: 'B', isFavorite: true, notes: 'Core long-term energy & retail compounder' },
+      { id: '2', symbol: 'TCS', name: 'Tata Consultancy Services Limited', isin: 'INE467B01029', series: 'EQ', sector: 'Technology', dateAdded: '2026-02-10', addedPrice: 4100.00, cmp: null, quantity: 15, purchasePrice: 4050.00, ratingST: 'B', ratingLT: 'B', isFavorite: true, notes: 'Dividend & IT services leader' },
+      { id: '3', symbol: 'TATAMOTORS', name: 'Tata Motors Limited', isin: 'INE155A01022', series: 'EQ', sector: 'Automobile', dateAdded: '2026-03-01', addedPrice: 950.00, cmp: null, quantity: 40, purchasePrice: 940.00, ratingST: 'H', ratingLT: 'B', isFavorite: false, notes: 'EV & JLR margin watch' }
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...appState,
+            ...parsed,
+            settings: { ...appState.settings, ...(parsed.settings || {}) }
+          };
+        } else {
+          appState.stocks = [...defaultPortfolio];
+          saveState();
+        }
+      } catch (e) {
+        appState.stocks = [...defaultPortfolio];
+      }
+      applyTheme(appState.theme);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. FORMATTING & CALCULATIONS
+    // =========================================================================
+    function formatINR(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const num = Number(val);
+      const sign = num < 0 ? '-' : '';
+      return sign + '₹' + Math.abs(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function formatPct(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const num = Number(val);
+      const sign = num > 0 ? '+' : '';
+      return `${sign}${num.toFixed(2)}%`;
+    }
+
+    function formatDateDDMMYYYY(isoDate) {
+      if (!isoDate) return '—';
+      const parts = isoDate.split('-');
+      if (parts.length !== 3) return isoDate;
+      return `${parts[2]}-${parts[1]}-${parts[0]}`;
+    }
+
+    function calculateStockMetrics(s) {
+      const added = parseFloat(s.addedPrice) || 0;
+      const cmp = s.cmp !== null && s.cmp !== undefined && s.cmp !== '' ? parseFloat(s.cmp) : null;
+      const qty = parseFloat(s.quantity) || 0;
+      const pPrice = parseFloat(s.purchasePrice) || 0;
+
+      const absChange = cmp !== null && cmp > 0 && added > 0 ? cmp - added : null;
+      const pctChange = cmp !== null && cmp > 0 && added > 0 ? ((cmp - added) / added) * 100 : null;
+      const invested = qty > 0 && pPrice > 0 ? qty * pPrice : null;
+      const curVal = qty > 0 && cmp !== null ? qty * cmp : null;
+      const pl = invested !== null && curVal !== null ? curVal - invested : null;
+
+      return { absChange, pctChange, invested, curVal, pl };
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING (SUMMARY, TILES, TABLE, DETAIL CARDS)
+    // =========================================================================
+    function getFilteredAndSortedStocks() {
+      let list = [...appState.stocks];
+
+      if (appState.searchQuery.trim() !== '') {
+        const q = appState.searchQuery.toLowerCase().trim();
+        list = list.filter(s =>
+          s.symbol.toLowerCase().includes(q) ||
+          s.name.toLowerCase().includes(q) ||
+          (s.sector && s.sector.toLowerCase().includes(q))
+        );
+      }
+
+      if (appState.filter !== 'all') {
+        list = list.filter(s => {
+          const m = calculateStockMetrics(s);
+          if (appState.filter === 'gainers') return m.pctChange !== null && m.pctChange > 0.001;
+          if (appState.filter === 'losers') return m.pctChange !== null && m.pctChange < -0.001;
+          if (appState.filter === 'unchanged') return m.pctChange === null || Math.abs(m.pctChange) <= 0.001;
+          return true;
+        });
+      }
+
+      list.sort((a, b) => {
+        const ma = calculateStockMetrics(a);
+        const mb = calculateStockMetrics(b);
+        switch (appState.sortField) {
+          case 'fav_first':
+            if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
+            return a.symbol.localeCompare(b.symbol);
+          case 'name_asc':
+            return a.symbol.localeCompare(b.symbol);
+          case 'pct_desc':
+            return (mb.pctChange ?? -999999) - (ma.pctChange ?? -999999);
+          case 'pct_asc':
+            return (ma.pctChange ?? 999999) - (mb.pctChange ?? 999999);
+          case 'cmp_desc':
+            return (b.cmp ?? -1) - (a.cmp ?? -1);
+          case 'pl_desc':
+            return (mb.pl ?? -999999999) - (ma.pl ?? -999999999);
+          default:
+            return 0;
+        }
+      });
+
+      return list;
+    }
+
+    function renderSummaryCards() {
+      const stocks = appState.stocks;
+      let gainers = 0, losers = 0, unchanged = 0;
+      let totalInv = 0, totalCur = 0, hasInv = false;
+      let best = '—', bestPct = -Infinity;
+      let worst = '—', worstPct = Infinity;
+
+      stocks.forEach(s => {
+        const m = calculateStockMetrics(s);
+        if (m.pctChange !== null) {
+          if (m.pctChange > 0.001) gainers++;
+          else if (m.pctChange < -0.001) losers++;
+          else unchanged++;
+
+          if (m.pctChange > bestPct) { bestPct = m.pctChange; best = s.symbol; }
+          if (m.pctChange < worstPct) { worstPct = m.pctChange; worst = s.symbol; }
+        } else {
+          unchanged++;
+        }
+
+        if (m.invested !== null && m.curVal !== null) {
+          totalInv += m.invested;
+          totalCur += m.curVal;
+          hasInv = true;
+        }
+      });
+
+      document.getElementById('sumTotalStocks').textContent = stocks.length;
+      document.getElementById('sumGainers').textContent = `${gainers}▲`;
+      document.getElementById('sumLosers').textContent = `${losers}▼`;
+      document.getElementById('sumUnchanged').textContent = `${unchanged}—`;
+
+      document.getElementById('sumInvested').textContent = hasInv ? formatINR(totalInv) : '—';
+      document.getElementById('sumCurrentVal').textContent = hasInv ? formatINR(totalCur) : '—';
+
+      const plEl = document.getElementById('sumTotalPl');
+      const plPctEl = document.getElementById('sumTotalPlPct');
+      if (hasInv) {
+        const netPl = totalCur - totalInv;
+        const netPct = totalInv > 0 ? (netPl / totalInv) * 100 : 0;
+        plEl.textContent = formatINR(netPl);
+        plEl.className = `text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate ${netPl > 0 ? 'text-emerald-600' : netPl < 0 ? 'text-rose-600' : ''}`;
+        plPctEl.textContent = formatPct(netPct);
+      } else {
+        plEl.textContent = '—';
+        plEl.className = 'text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate';
+        plPctEl.textContent = 'Add qty & buy price';
+      }
+
+      document.getElementById('sumBestStock').textContent = bestPct > -Infinity ? best : '—';
+      document.getElementById('sumBestPct').textContent = bestPct > -Infinity ? formatPct(bestPct) : 'Awaiting MCP prices';
+      document.getElementById('sumWorstStock').textContent = worstPct < Infinity ? worst : '—';
+      document.getElementById('sumWorstPct').textContent = worstPct < Infinity ? formatPct(worstPct) : 'Awaiting MCP prices';
+    }
+
+    function renderAll() {
+      renderSummaryCards();
+      const stocks = getFilteredAndSortedStocks();
+      const emptyEl = document.getElementById('emptyState');
+      const tilesEl = document.getElementById('tilesContainer');
+      const tableEl = document.getElementById('tableContainer');
+      const cardsEl = document.getElementById('cardsContainer');
+
+      // Update active source badge
+      const srcBadge = document.getElementById('activeSourceBadge');
+      if (srcBadge) {
+        srcBadge.textContent = appState.settings.dataSourceMode === 'manual' ? 'Manual Mode' : 'NSE MCP Only';
+      }
+
+      // Toggle view containers
+      tilesEl.classList.toggle('hidden', appState.viewMode !== 'tiles' || stocks.length === 0);
+      tableEl.classList.toggle('hidden', appState.viewMode !== 'table' || stocks.length === 0);
+      cardsEl.classList.toggle('hidden', appState.viewMode !== 'cards' || stocks.length === 0);
+      emptyEl.classList.toggle('hidden', stocks.length > 0);
+
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        const active = btn.dataset.view === appState.viewMode;
+        btn.className = `view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${
+          active
+            ? 'bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs'
+            : 'text-slate-600 dark:text-slate-300'
+        }`;
+      });
+
+      if (stocks.length === 0) return;
+
+      // 1. Render Compact Stock Tiles (3+ columns side-by-side)
+      let tilesHtml = '';
+      stocks.forEach(s => {
+        const m = calculateStockMetrics(s);
+        const hasCmp = s.cmp !== null && s.cmp !== undefined && !isNaN(s.cmp);
+        const pct = m.pctChange ?? 0;
+        const changeCol = !hasCmp ? 'text-slate-400' : pct > 0.001 ? 'text-teal-700 dark:text-teal-400' : pct < -0.001 ? 'text-rose-600' : 'text-slate-500';
+        const borderCol = !hasCmp ? 'border-b-slate-300 dark:border-b-slate-700' : pct > 0 ? 'border-b-teal-600' : pct < 0 ? 'border-b-rose-600' : 'border-b-slate-400';
+        const stBadge = s.ratingST || 'H';
+        const ltBadge = s.ratingLT || 'H';
+        const stColor = stBadge === 'B' ? 'text-teal-600' : stBadge === 'S' ? 'text-rose-600' : 'text-amber-600';
+        const ltColor = ltBadge === 'B' ? 'text-teal-600' : ltBadge === 'S' ? 'text-rose-600' : 'text-amber-600';
+
+        tilesHtml += `
+          <div onclick="openStockDetails('${s.symbol}')" class="cursor-pointer hover:shadow-md transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-2.5 sm:p-3 shadow-xs flex flex-col justify-between border-b-4 ${borderCol}">
+            <div class="flex items-start justify-between gap-1">
+              <div class="truncate">
+                <div class="text-xs sm:text-sm font-extrabold truncate hover:text-sky-600">${s.symbol}</div>
+                <div class="text-[9px] text-slate-400 truncate">${s.sector || 'NSE'}</div>
+              </div>
+              <div class="flex flex-col items-end font-mono font-bold text-[9px] sm:text-[10px] leading-tight">
+                <span class="${stColor}" title="Short-Term: ${stBadge}">ST:${stBadge}</span>
+                <span class="${ltColor}" title="Long-Term: ${ltBadge}">LT:${ltBadge}</span>
+              </div>
+            </div>
+            <div class="my-1.5">
+              <div class="text-sm sm:text-base font-bold font-mono">${hasCmp ? formatINR(s.cmp) : 'N/A (MCP)'}</div>
+              <div class="text-[10px] font-mono ${changeCol}">${hasCmp ? formatPct(m.pctChange) : 'Awaiting MCP'}</div>
+            </div>
+            <div class="pt-1 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[9px] text-slate-400">
+              <span>Added: ${formatINR(s.addedPrice)}</span>
+              <button onclick="event.stopPropagation(); toggleFavorite('${s.id}')" class="text-xs">
+                <i class="${s.isFavorite ? 'ph-fill ph-star text-amber-400' : 'ph ph-star'}"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      });
+      tilesEl.innerHTML = tilesHtml;
+
+      // 2. Render Responsive Table
+      let tableHtml = '';
+      stocks.forEach((s, idx) => {
+        const m = calculateStockMetrics(s);
+        const hasCmp = s.cmp !== null && s.cmp !== undefined && !isNaN(s.cmp);
+        tableHtml += `
+          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+            <td class="py-3 px-3 text-center font-mono">${idx + 1}</td>
+            <td class="py-3 px-2 text-center"><button onclick="toggleFavorite('${s.id}')"><i class="${s.isFavorite ? 'ph-fill ph-star text-amber-400' : 'ph ph-star'}"></i></button></td>
+            <td class="py-3 px-3 font-bold cursor-pointer hover:text-sky-600" onclick="openStockDetails('${s.symbol}')">${s.symbol}<div class="text-[10px] text-slate-400 font-normal truncate max-w-[160px]">${s.name} &bull; <span class="font-mono">${s.isin || ''}</span></div></td>
+            <td class="py-3 px-3 text-slate-600 dark:text-slate-300">${s.sector || '—'}</td>
+            <td class="py-3 px-3 text-right font-mono">${formatINR(s.addedPrice)}</td>
+            <td class="py-3 px-3 text-right font-mono font-bold">${hasCmp ? formatINR(s.cmp) : 'N/A'}</td>
+            <td class="py-3 px-3 text-right font-mono ${(m.absChange ?? 0) > 0 ? 'text-emerald-600' : (m.absChange ?? 0) < 0 ? 'text-rose-600' : ''}">${hasCmp ? formatINR(m.absChange) : '—'}</td>
+            <td class="py-3 px-3 text-right font-mono">${hasCmp ? formatPct(m.pctChange) : '—'}</td>
+            <td class="py-3 px-3 text-right font-mono">${s.quantity || '—'}</td>
+            <td class="py-3 px-3 text-right font-mono">${formatINR(m.invested)}</td>
+            <td class="py-3 px-3 text-right font-mono">${formatINR(m.curVal)}</td>
+            <td class="py-3 px-3 text-right font-mono ${(m.pl ?? 0) > 0 ? 'text-emerald-600' : (m.pl ?? 0) < 0 ? 'text-rose-600' : ''}">${formatINR(m.pl)}</td>
+            <td class="py-3 px-3 text-center font-mono font-bold"><span class="text-indigo-600">ST:${s.ratingST || 'H'}</span> / <span class="text-sky-600">LT:${s.ratingLT || 'H'}</span></td>
+            <td class="py-3 px-3 text-center no-print">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="openEditStockModal('${s.id}')" class="p-1.5 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 text-sky-600" title="Edit"><i class="ph-bold ph-pencil-simple"></i></button>
+                <button onclick="deleteStock('${s.id}')" class="p-1.5 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950 text-rose-600" title="Delete"><i class="ph-bold ph-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+      document.getElementById('stockTableBody').innerHTML = tableHtml;
+
+      // 3. Render Detailed Cards
+      let cardsHtml = '';
+      stocks.forEach(s => {
+        const m = calculateStockMetrics(s);
+        const hasCmp = s.cmp !== null && s.cmp !== undefined && !isNaN(s.cmp);
+        cardsHtml += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs flex flex-col justify-between space-y-3">
+            <div class="flex items-start justify-between">
+              <div class="cursor-pointer" onclick="openStockDetails('${s.symbol}')">
+                <div class="flex items-center gap-2">
+                  <span class="font-extrabold text-base hover:text-sky-600">${s.symbol}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${s.sector || 'NSE'}</span>
+                </div>
+                <p class="text-xs text-slate-500 truncate max-w-[220px]">${s.name}</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <button onclick="toggleFavorite('${s.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                  <i class="${s.isFavorite ? 'ph-fill ph-star text-amber-400' : 'ph ph-star'}"></i>
+                </button>
+                <button onclick="openEditStockModal('${s.id}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-sky-600">
+                  <i class="ph-bold ph-pencil-simple"></i>
+                </button>
+                <button onclick="deleteStock('${s.id}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950 text-rose-600">
+                  <i class="ph-bold ph-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 text-xs">
+              <div>
+                <div class="text-[10px] text-slate-400">Added (${formatDateDDMMYYYY(s.dateAdded)})</div>
+                <div class="font-bold font-mono">${formatINR(s.addedPrice)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">MCP CMP</div>
+                <div class="font-bold font-mono">${hasCmp ? formatINR(s.cmp) : 'N/A'}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-400">Change</div>
+                <div class="font-bold font-mono ${(m.pctChange ?? 0) > 0 ? 'text-emerald-600' : (m.pctChange ?? 0) < 0 ? 'text-rose-600' : ''}">${hasCmp ? formatPct(m.pctChange) : '—'}</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Invested: <strong class="font-mono text-slate-700 dark:text-slate-200">${formatINR(m.invested)}</strong></span>
+              <span>P&amp;L: <strong class="font-mono ${(m.pl ?? 0) > 0 ? 'text-emerald-600' : (m.pl ?? 0) < 0 ? 'text-rose-600' : ''}">${formatINR(m.pl)}</strong></span>
+            </div>
+          </div>
+        `;
+      });
+      cardsEl.innerHTML = cardsHtml;
+    }
+
+    // =========================================================================
+    // 5. GLOBAL EXPLORER SEARCH & STOCK DETAILS MODAL
+    // =========================================================================
+    let currentInspectedSymbol = null;
+
+    function setupGlobalExplorerSearch() {
+      const input = document.getElementById('globalStockSearch');
+      const dropdown = document.getElementById('globalSearchDropdown');
+      const clearBtn = document.getElementById('btnClearGlobalSearch');
+
+      if (!input || !dropdown) return;
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim();
+        clearBtn.classList.toggle('hidden', q.length === 0);
+        if (!q) {
+          dropdown.classList.add('hidden');
+          return;
+        }
+        const matches = DataService.searchStocks(q);
+        dropdown.innerHTML = matches.slice(0, 15).map(m => {
+          const isSaved = appState.stocks.some(s => s.symbol === m.symbol);
+          return `
+            <div class="p-3 hover:bg-sky-50/80 dark:hover:bg-slate-800 border-b last:border-0 border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1 cursor-pointer" data-inspect="${m.symbol}">
+                <div class="flex items-center gap-2">
+                  <span class="font-black font-mono text-sm text-sky-700 dark:text-sky-400">${m.symbol}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${m.sector}</span>
+                  ${isSaved ? '<span class="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">Saved</span>' : ''}
+                </div>
+                <div class="text-xs font-medium text-slate-700 dark:text-slate-200 truncate mt-0.5">${m.name}</div>
+                <div class="text-[10px] font-mono text-slate-400">ISIN: ${m.isin} &bull; Click to fetch from NSE MCP</div>
+              </div>
+
+              <div class="flex items-center gap-2 flex-shrink-0">
+                <button type="button" data-inspect="${m.symbol}" class="px-2.5 py-1.5 text-[11px] font-semibold bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded-lg transition">
+                  Fetch MCP
+                </button>
+                <button type="button" data-quickadd="${m.symbol}" class="px-2.5 py-1.5 text-[11px] font-semibold ${isSaved ? 'bg-slate-100 dark:bg-slate-800 text-slate-500' : 'bg-sky-600 hover:bg-sky-700 text-white'} rounded-lg transition">
+                  ${isSaved ? 'In List' : '+ Watchlist'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        dropdown.classList.remove('hidden');
+
+        dropdown.querySelectorAll('[data-inspect]').forEach(el => {
+          el.addEventListener('click', () => {
+            dropdown.classList.add('hidden');
+            openStockDetails(el.dataset.inspect);
+          });
+        });
+
+        dropdown.querySelectorAll('[data-quickadd]').forEach(el => {
+          el.addEventListener('click', () => {
+            dropdown.classList.add('hidden');
+            quickAddStockToWatchlist(el.dataset.quickadd);
+          });
+        });
+      });
+
+      clearBtn?.addEventListener('click', () => {
+        input.value = '';
+        clearBtn.classList.add('hidden');
+        dropdown.classList.add('hidden');
+      });
+
+      document.addEventListener('click', e => {
+        if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+          dropdown.classList.add('hidden');
+        }
+      });
+    }
+
+    async function quickAddStockToWatchlist(symbol) {
+      symbol = symbol.toUpperCase().trim();
+      if (appState.stocks.some(s => s.symbol === symbol)) {
+        showToast(`${symbol} is already in your watchlist.`, 'info');
+        return;
+      }
+      showToast(`Fetching ${symbol} from NSE MCP...`, 'info');
+      const quote = await DataService.fetchQuote(symbol, appState.settings);
+      const todayStr = new Date().toISOString().split('T')[0];
+      const newStock = {
+        id: 'stock_' + Date.now(),
+        symbol: quote.symbol,
+        name: quote.name,
+        isin: quote.isin,
+        series: quote.series || 'EQ',
+        sector: quote.sector,
+        industry: quote.industry,
+        dateAdded: todayStr,
+        addedPrice: quote.ltp || 0,
+        cmp: quote.ltp,
+        quantity: null,
+        purchasePrice: null,
+        ratingST: quote.ltp && quote.prevClose && quote.ltp >= quote.prevClose ? 'B' : 'H',
+        ratingLT: 'B',
+        isFavorite: false,
+        notes: ''
+      };
+
+      appState.stocks.unshift(newStock);
+      saveState();
+      renderAll();
+      if (quote.mcpSuccess && quote.ltp) {
+        showToast(`${symbol} added from ${quote.source} at ${formatINR(quote.ltp)}!`, 'success');
+      } else {
+        showToast(`${symbol} added. MCP price unavailable (check CORS/proxy in Settings).`, 'warning');
+      }
+    }
+
+    async function openStockDetails(symbol) {
+      currentInspectedSymbol = symbol.toUpperCase().trim();
+      const savedStock = appState.stocks.find(s => s.symbol === currentInspectedSymbol);
+      const masterItem = Object.values(DataService.nseMasterDatabase).find(x => x.symbol === currentInspectedSymbol);
+
+      document.getElementById('detailSymbol').textContent = currentInspectedSymbol;
+      document.getElementById('detailSeries').textContent = savedStock?.series || masterItem?.series || 'EQ';
+      document.getElementById('detailSector').textContent = savedStock?.sector || masterItem?.sector || 'NSE Equity';
+      document.getElementById('detailName').textContent = savedStock?.name || masterItem?.name || `${currentInspectedSymbol} Equity`;
+      document.getElementById('detailIsin').textContent = `ISIN: ${savedStock?.isin || masterItem?.isin || '—'}`;
+      document.getElementById('detailLtp').textContent = savedStock?.cmp ? formatINR(savedStock.cmp) : 'Querying MCP...';
+      document.getElementById('detailDayChange').textContent = 'Connecting to mcp.nseindia.in...';
+      document.getElementById('detailNotesText').textContent = savedStock?.notes || 'No personal notes recorded yet.';
+      document.getElementById('detailSignalsBadge').innerHTML = `ST: <span class="text-sky-600">${savedStock?.ratingST || 'H'}</span> &bull; LT: <span class="text-teal-600">${savedStock?.ratingLT || 'B'}</span>`;
+
+      document.getElementById('modalStockDetails').classList.remove('hidden');
+
+      const quote = await DataService.fetchQuote(currentInspectedSymbol, appState.settings);
+      if (quote.mcpSuccess && quote.ltp && savedStock) {
+        savedStock.cmp = quote.ltp;
+        saveState();
+        renderAll();
+      }
+
+      const displayLtp = quote.ltp ?? savedStock?.cmp ?? null;
+      document.getElementById('detailLtp').textContent = displayLtp ? formatINR(displayLtp) : 'N/A (MCP)';
+
+      const chgEl = document.getElementById('detailDayChange');
+      if (quote.ltp && quote.prevClose) {
+        const dayAbs = quote.ltp - quote.prevClose;
+        const dayPct = (dayAbs / quote.prevClose) * 100;
+        chgEl.textContent = `${dayAbs >= 0 ? '+' : ''}${dayAbs.toFixed(2)} (${formatPct(dayPct)})`;
+        chgEl.className = `text-xs sm:text-sm font-bold font-mono ${dayAbs >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      } else {
+        chgEl.textContent = quote.mcpSuccess ? '—' : 'Configure CORS proxy in Settings for live mcp.nseindia.in';
+        chgEl.className = 'text-xs font-mono text-amber-600 dark:text-amber-400';
+      }
+
+      document.getElementById('detailSourceTimestamp').textContent = `Source: ${quote.source || 'NSE MCP'} • IST ${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })}`;
+      document.getElementById('detailOpen').textContent = quote.open ? formatINR(quote.open) : '—';
+      document.getElementById('detailPrevClose').textContent = quote.prevClose ? formatINR(quote.prevClose) : '—';
+      document.getElementById('detailDayRange').textContent = (quote.high && quote.low) ? `${formatINR(quote.low)} - ${formatINR(quote.high)}` : '—';
+      document.getElementById('detailVwapVol').textContent = quote.vwap ? `${formatINR(quote.vwap)}` : (quote.volume ? quote.volume.toLocaleString('en-IN') : '—');
+
+      const low52 = quote.low52;
+      const high52 = quote.high52;
+      const rangePct = (displayLtp && high52 && low52 && high52 > low52) ? Math.min(100, Math.max(0, ((displayLtp - low52) / (high52 - low52)) * 100)) : 0;
+      document.getElementById('detail52Low').textContent = low52 ? formatINR(low52) : 'N/A';
+      document.getElementById('detail52High').textContent = high52 ? formatINR(high52) : 'N/A';
+      document.getElementById('detail52Bar').style.width = `${rangePct.toFixed(1)}%`;
+      document.getElementById('detail52PctText').textContent = low52 && high52 ? `${rangePct.toFixed(0)}% of 52W range` : 'Awaiting MCP 52W range';
+    }
+
+    function closeStockDetailsModal() {
+      document.getElementById('modalStockDetails').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 6. ADD / EDIT STOCK MODAL & AUTOCOMPLETE DROPDOWNS
+    // =========================================================================
+    function populateStockForm(item) {
+      document.getElementById('formSymbol').value = item.symbol || '';
+      document.getElementById('formName').value = item.name || '';
+      document.getElementById('formIsin').value = item.isin || '—';
+      document.getElementById('formSeries').value = item.series || 'EQ';
+      document.getElementById('formSector').value = item.sector || 'NSE Equity';
+      document.getElementById('formAddedPrice').value = item.ltp ? item.ltp.toFixed(2) : '';
+      document.getElementById('formCmp').value = item.ltp ? item.ltp.toFixed(2) : '';
+      if (document.getElementById('modalQuickSearchInput')) {
+        document.getElementById('modalQuickSearchInput').value = item.name || item.symbol;
+      }
+    }
+
+    function setupAutocompleteField(inputId, listId) {
+      const inputEl = document.getElementById(inputId);
+      const listEl = document.getElementById(listId);
+      if (!inputEl || !listEl) return;
+
+      inputEl.addEventListener('input', () => {
+        const q = inputEl.value.trim();
+        if (!q) {
+          listEl.classList.add('hidden');
+          return;
+        }
+        const matches = DataService.searchStocks(q);
+        listEl.innerHTML = matches.slice(0, 20).map(m => `
+          <div class="p-2.5 hover:bg-sky-50 dark:hover:bg-slate-700 cursor-pointer border-b last:border-0 border-slate-100 dark:border-slate-700 flex justify-between items-center" data-sym="${m.symbol}">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-bold font-mono text-sky-700 dark:text-sky-300">${m.symbol}</span>
+                <span class="px-1 py-0.5 text-[9px] rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${m.sector}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 dark:text-slate-300">${m.name}</div>
+              <div class="text-[9px] text-slate-400 font-mono">ISIN: ${m.isin}</div>
+            </div>
+            <div class="text-right font-mono text-[10px] font-semibold text-indigo-600 dark:text-indigo-400">
+              Fetch MCP
+            </div>
+          </div>
+        `).join('');
+        listEl.classList.remove('hidden');
+
+        listEl.querySelectorAll('div[data-sym]').forEach(el => {
+          el.addEventListener('mousedown', async ev => {
+            ev.preventDefault();
+            const symbol = el.dataset.sym;
+            listEl.classList.add('hidden');
+            showToast(`Querying NSE MCP for ${symbol}...`, 'info');
+            const quote = await DataService.fetchQuote(symbol, appState.settings);
+            populateStockForm(quote);
+            if (quote.mcpSuccess) {
+              showToast(`Fetched ${symbol} (${formatINR(quote.ltp)}) from ${quote.source}`, 'success');
+            } else {
+              showToast(`Could not reach NSE MCP directly (CORS). Enter price manually or set proxy in Settings.`, 'warning');
+            }
+          });
+        });
+      });
+
+      inputEl.addEventListener('blur', () => {
+        setTimeout(() => listEl.classList.add('hidden'), 150);
+      });
+    }
+
+    function openAddStockModal() {
+      document.getElementById('modalStockTitle').textContent = 'Add NSE Stock to Watchlist';
+      document.getElementById('stockForm').reset();
+      document.getElementById('editStockId').value = '';
+      document.getElementById('formDateAdded').value = new Date().toISOString().split('T')[0];
+      document.getElementById('formSeries').value = 'EQ';
+      ['quickSearchSuggestionsList', 'symbolSuggestionsList', 'stockSuggestionsList'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      document.getElementById('modalAddStock').classList.remove('hidden');
+    }
+
+    function openEditStockModal(id) {
+      const s = appState.stocks.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('modalStockTitle').textContent = `Edit ${s.symbol}`;
+      document.getElementById('editStockId').value = s.id;
+      document.getElementById('formSymbol').value = s.symbol;
+      document.getElementById('formName').value = s.name;
+      document.getElementById('formIsin').value = s.isin || '—';
+      document.getElementById('formSeries').value = s.series || 'EQ';
+      document.getElementById('formSector').value = s.sector || '';
+      document.getElementById('formDateAdded').value = s.dateAdded;
+      document.getElementById('formAddedPrice').value = s.addedPrice;
+      document.getElementById('formCmp').value = s.cmp !== null ? s.cmp : '';
+      document.getElementById('formQuantity').value = s.quantity || '';
+      document.getElementById('formPurchasePrice').value = s.purchasePrice || '';
+      document.getElementById('formRatingST').value = s.ratingST || 'AUTO';
+      document.getElementById('formRatingLT').value = s.ratingLT || 'AUTO';
+      document.getElementById('formNotes').value = s.notes || '';
+      document.getElementById('modalAddStock').classList.remove('hidden');
+    }
+
+    function closeAddStockModal() {
+      document.getElementById('modalAddStock').classList.add('hidden');
+    }
+
+    async function handleSaveStock(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editStockId').value;
+      const symbol = document.getElementById('formSymbol').value.toUpperCase().trim();
+      const name = document.getElementById('formName').value.trim();
+      const isin = document.getElementById('formIsin').value.trim() || '—';
+      const series = document.getElementById('formSeries').value.trim() || 'EQ';
+      const sector = document.getElementById('formSector').value.trim() || 'NSE Equity';
+      const dateAdded = document.getElementById('formDateAdded').value;
+      const addedPrice = parseFloat(document.getElementById('formAddedPrice').value);
+      const manualCmp = document.getElementById('formCmp').value.trim();
+      const quantity = document.getElementById('formQuantity').value ? parseFloat(document.getElementById('formQuantity').value) : null;
+      const purchasePrice = document.getElementById('formPurchasePrice').value ? parseFloat(document.getElementById('formPurchasePrice').value) : null;
+      const ratingST = document.getElementById('formRatingST').value;
+      const ratingLT = document.getElementById('formRatingLT').value;
+      const notes = document.getElementById('formNotes').value.trim();
+
+      if (!symbol || !name || isNaN(addedPrice) || addedPrice <= 0) {
+        showToast('Please enter valid Symbol, Company Name, and Added Price (> 0).', 'error');
+        return;
+      }
+
+      let cmp = manualCmp !== '' ? parseFloat(manualCmp) : null;
+      if (cmp === null) {
+        const quote = await DataService.fetchQuote(symbol, appState.settings);
+        if (quote && quote.mcpSuccess && quote.ltp) cmp = quote.ltp;
+      }
+
+      const stFinal = ratingST === 'AUTO' ? (cmp !== null && cmp >= addedPrice ? 'B' : 'H') : ratingST;
+      const ltFinal = ratingLT === 'AUTO' ? 'B' : ratingLT;
+
+      if (editId) {
+        const idx = appState.stocks.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          appState.stocks[idx] = {
+            ...appState.stocks[idx],
+            symbol, name, isin, series, sector, dateAdded, addedPrice, cmp, quantity, purchasePrice,
+            ratingST: stFinal, ratingLT: ltFinal, notes
+          };
+        }
+        showToast(`${symbol} updated!`, 'success');
+      } else {
+        appState.stocks.unshift({
+          id: 'stock_' + Date.now(),
+          symbol, name, isin, series, sector, dateAdded, addedPrice, cmp, quantity, purchasePrice,
+          ratingST: stFinal, ratingLT: ltFinal, isFavorite: false, notes
+        });
+        showToast(`${symbol} added to watchlist!`, 'success');
+      }
+
+      saveState();
+      renderAll();
+      closeAddStockModal();
+    }
+
+    function toggleFavorite(id) {
+      const s = appState.stocks.find(x => x.id === id);
+      if (!s) return;
+      s.isFavorite = !s.isFavorite;
+      saveState();
+      renderAll();
+    }
+
+    function deleteStock(id) {
+      const s = appState.stocks.find(x => x.id === id);
+      if (!s) return;
+      askConfirmation(`Delete ${s.symbol}?`, `Remove ${s.name} (${s.symbol}) from your watchlist?`, () => {
+        appState.stocks = appState.stocks.filter(x => x.id !== id);
+        saveState();
+        renderAll();
+        showToast(`${s.symbol} removed.`, 'info');
+      });
+    }
+
+    // =========================================================================
+    // 7. SETTINGS, IMPORT/EXPORT, THEME & UTILITIES
+    // =========================================================================
+    function openSettingsModal() {
+      document.getElementById('cfgDataSourceMode').value = appState.settings.dataSourceMode || 'nse_mcp';
+      document.getElementById('cfgMcpLiveUrl').value = appState.settings.mcpLiveUrl || 'https://mcp.nseindia.in/cmmkt/mcp';
+      document.getElementById('cfgMcpBhavcopyUrl').value = appState.settings.mcpBhavcopyUrl || 'https://mcp.nseindia.in/bhavcopy/cm/mcp';
+      const pMode = appState.settings.proxyMode || (appState.settings.apiBaseUrl ? 'custom' : 'auto_relay');
+      document.getElementById('cfgProxyMode').value = pMode;
+      document.getElementById('customProxyWrapper').classList.toggle('hidden', pMode !== 'custom');
+      document.getElementById('cfgApiBaseUrl').value = appState.settings.apiBaseUrl || '';
+      document.getElementById('modalSettings').classList.remove('hidden');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('modalSettings').classList.add('hidden');
+    }
+
+    function saveSettings() {
+      appState.settings.dataSourceMode = document.getElementById('cfgDataSourceMode').value;
+      appState.settings.mcpLiveUrl = document.getElementById('cfgMcpLiveUrl').value.trim() || 'https://mcp.nseindia.in/cmmkt/mcp';
+      appState.settings.mcpBhavcopyUrl = document.getElementById('cfgMcpBhavcopyUrl').value.trim() || 'https://mcp.nseindia.in/bhavcopy/cm/mcp';
+      appState.settings.proxyMode = document.getElementById('cfgProxyMode').value;
+      appState.settings.apiBaseUrl = document.getElementById('cfgApiBaseUrl').value.trim();
+      DataService.mcpSessionIds = {};
+      DataService.mcpDiscoveredTools = {};
+      saveState();
+      renderAll();
+      closeSettingsModal();
+      showToast('NSE MCP & CORS Proxy settings saved!', 'success');
+    }
+
+    function openDataModal() {
+      document.getElementById('modalDataTransfer').classList.remove('hidden');
+    }
+
+    function closeDataModal() {
+      document.getElementById('modalDataTransfer').classList.add('hidden');
+    }
+
+    function exportCSV() {
+      const headers = ['stockName', 'nseSymbol', 'dateAdded', 'addedPrice', 'cmp', 'quantity', 'purchasePrice', 'notes'];
+      const rows = appState.stocks.map(s => [
+        `"${(s.name || '').replace(/"/g, '""')}"`,
+        s.symbol,
+        s.dateAdded,
+        s.addedPrice,
+        s.cmp ?? '',
+        s.quantity ?? '',
+        s.purchasePrice ?? '',
+        `"${(s.notes || '').replace(/"/g, '""')}"`
+      ].join(','));
+      const csv = [headers.join(','), ...rows].join('\n');
+      downloadFile(csv, `nse-watchlist-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv');
+    }
+
+    function exportJSON() {
+      downloadFile(JSON.stringify(appState, null, 2), `nse-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function applyTheme(theme) {
+      appState.theme = theme;
+      const html = document.documentElement;
+      const icon = document.getElementById('themeIcon');
+      if (theme === 'dark') {
+        html.classList.add('dark');
+        if (icon) icon.className = 'ph-bold ph-sun text-base';
+      } else {
+        html.classList.remove('dark');
+        if (icon) icon.className = 'ph-bold ph-moon text-base';
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const colors = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        warning: 'bg-amber-500 text-slate-950',
+        info: 'bg-slate-800 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `${colors[type] || colors.info} px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function askConfirmation(title, message, onConfirm) {
+      const modal = document.getElementById('modalConfirm');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('btnConfirmOk');
+      const cancelBtn = document.getElementById('btnConfirmCancel');
+      const cleanup = () => modal.classList.add('hidden');
+
+      okBtn.onclick = () => { cleanup(); onConfirm(); };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function updateMarketStatusHeader() {
+      const st = DataService.fetchMarketStatus();
+      ['marketStatusDot', 'marketStatusDotMob'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = `w-2 h-2 rounded-full ${st.color}`;
+      });
+      ['marketStatusText', 'marketStatusTextMob'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = st.label;
+      });
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function setupEventListeners() {
+      document.getElementById('btnOpenAddModal')?.addEventListener('click', openAddStockModal);
+      document.getElementById('btnOpenSettings')?.addEventListener('click', openSettingsModal);
+      document.getElementById('btnOpenDataModal')?.addEventListener('click', openDataModal);
+      document.getElementById('stockForm')?.addEventListener('submit', handleSaveStock);
+
+      document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+        applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
+        saveState();
+      });
+
+      document.querySelectorAll('.view-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.viewMode = btn.dataset.view;
+          saveState();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('.filter-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.filter = btn.dataset.filter;
+          document.querySelectorAll('.filter-pill').forEach(b => {
+            b.className = `filter-pill px-2.5 py-1 rounded-lg font-semibold ${
+              b.dataset.filter === appState.filter
+                ? 'bg-sky-700 text-white font-bold'
+                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            }`;
+          });
+          renderAll();
+        });
+      });
+
+      document.getElementById('watchlistSearch')?.addEventListener('input', e => {
+        appState.searchQuery = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById('sortSelect')?.addEventListener('change', e => {
+        appState.sortField = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('btnDetailRefreshMcp')?.addEventListener('click', () => {
+        if (currentInspectedSymbol) openStockDetails(currentInspectedSymbol);
+      });
+
+      document.getElementById('btnDetailAddWatchlist')?.addEventListener('click', () => {
+        if (currentInspectedSymbol) {
+          closeStockDetailsModal();
+          quickAddStockToWatchlist(currentInspectedSymbol);
+        }
+      });
+
+      document.getElementById('btnRefreshAll')?.addEventListener('click', async () => {
+        const refreshIcon = document.getElementById('refreshIcon');
+        if (refreshIcon) refreshIcon.classList.add('animate-spin');
+        let updatedCount = 0;
+        for (let s of appState.stocks) {
+          const q = await DataService.fetchQuote(s.symbol, appState.settings);
+          if (q && q.mcpSuccess && q.ltp) {
+            s.cmp = q.ltp;
+            updatedCount++;
+          }
+        }
+        saveState();
+        renderAll();
+        const timeStr = new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' });
+        const headerEl = document.getElementById('lastUpdatedHeader');
+        const mobEl = document.getElementById('lastUpdatedHeaderMob');
+        if (headerEl) headerEl.textContent = timeStr;
+        if (mobEl) mobEl.textContent = timeStr;
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+        if (updatedCount > 0) {
+          showToast(`Updated ${updatedCount} stock(s) from NSE MCP!`, 'success');
+        } else {
+          showToast('Could not fetch live MCP prices. Check CORS/proxy in Settings.', 'warning');
+        }
+      });
+
+      document.getElementById('cfgProxyMode')?.addEventListener('change', e => {
+        document.getElementById('customProxyWrapper')?.classList.toggle('hidden', e.target.value !== 'custom');
+      });
+
+      document.getElementById('btnTestMcpConnection')?.addEventListener('click', async () => {
+        const statusEl = document.getElementById('mcpTestStatus');
+        const tempSettings = {
+          dataSourceMode: document.getElementById('cfgDataSourceMode').value,
+          mcpLiveUrl: document.getElementById('cfgMcpLiveUrl').value.trim(),
+          mcpBhavcopyUrl: document.getElementById('cfgMcpBhavcopyUrl').value.trim(),
+          proxyMode: document.getElementById('cfgProxyMode').value,
+          apiBaseUrl: document.getElementById('cfgApiBaseUrl').value.trim()
+        };
+        DataService.mcpSessionIds = {};
+        DataService.mcpDiscoveredTools = {};
+        statusEl.textContent = 'Testing RELIANCE via relay...';
+        statusEl.className = 'text-[11px] font-mono text-sky-600';
+        const res = await DataService.fetchQuote('RELIANCE', tempSettings);
+        if (res.mcpSuccess && res.ltp) {
+          statusEl.textContent = `Connected! RELIANCE: ${formatINR(res.ltp)} (${res.source})`;
+          statusEl.className = 'text-[11px] font-mono text-emerald-600 font-bold';
+        } else {
+          statusEl.textContent = 'Relay blocked or unreachable — see trace log below';
+          statusEl.className = 'text-[11px] font-mono text-rose-600 font-bold';
+        }
+      });
+
+      document.getElementById('btnCopyWorkerCode')?.addEventListener('click', () => {
+        const workerCode = `export default {
+  async fetch(request) {
+    const cors = {
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Accept, mcp-session-id",
+      "Access-Control-Expose-Headers": "mcp-session-id"
+    };
+    if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    const target = new URL(request.url).searchParams.get("url") || "https://mcp.nseindia.in/cmmkt/mcp";
+    const fwdHeaders = { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" };
+    if (request.headers.get("mcp-session-id")) fwdHeaders["mcp-session-id"] = request.headers.get("mcp-session-id");
+    const res = await fetch(target, { method: "POST", headers: fwdHeaders, body: await request.text() });
+    const outHeaders = new Headers(cors);
+    if (res.headers.get("mcp-session-id")) outHeaders.set("mcp-session-id", res.headers.get("mcp-session-id"));
+    return new Response(await res.text(), { status: res.status, headers: outHeaders });
+  }
+};`;
+        const ta = document.createElement('textarea');
+        ta.value = workerCode;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Cloudflare Worker CORS proxy script copied to clipboard!', 'success');
+      });
+
+      document.getElementById('importFileInput')?.addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const text = ev.target.result;
+            if (file.name.endsWith('.json')) {
+              const parsed = JSON.parse(text);
+              if (Array.isArray(parsed.stocks)) {
+                appState.stocks = parsed.stocks;
+                saveState();
+                renderAll();
+                closeDataModal();
+                showToast(`Imported ${parsed.stocks.length} stocks from JSON!`, 'success');
+              }
+            } else {
+              const lines = text.split(/\r?\n/).filter(l => l.trim());
+              const imported = [];
+              for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(',');
+                if (cols.length >= 4) {
+                  imported.push({
+                    id: 'imp_' + Date.now() + '_' + i,
+                    name: cols[0].replace(/^"|"$/g, ''),
+                    symbol: cols[1].trim().toUpperCase(),
+                    dateAdded: cols[2].trim() || new Date().toISOString().split('T')[0],
+                    addedPrice: parseFloat(cols[3]) || 0,
+                    cmp: cols[4] ? parseFloat(cols[4]) : null,
+                    quantity: cols[5] ? parseFloat(cols[5]) : null,
+                    purchasePrice: cols[6] ? parseFloat(cols[6]) : null,
+                    notes: (cols[7] || '').replace(/^"|"$/g, ''),
+                    ratingST: 'H',
+                    ratingLT: 'B',
+                    isFavorite: false
+                  });
+                }
+              }
+              if (imported.length > 0) {
+                appState.stocks = imported;
+                saveState();
+                renderAll();
+                closeDataModal();
+                showToast(`Imported ${imported.length} stocks from CSV!`, 'success');
+              }
+            }
+          } catch (err) {
+            showToast('Invalid backup file format.', 'error');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      setupGlobalExplorerSearch();
+      setupAutocompleteField('modalQuickSearchInput', 'quickSearchSuggestionsList');
+      setupAutocompleteField('formSymbol', 'symbolSuggestionsList');
+      setupAutocompleteField('formName', 'stockSuggestionsList');
+
+      window.addEventListener('online', () => document.getElementById('offlineBanner')?.classList.add('hidden'));
+      window.addEventListener('offline', () => document.getElementById('offlineBanner')?.classList.remove('hidden'));
+    }
+
+    // Dynamic PWA Manifest & Service Worker Registration
+    function initPwaSupport() {
+      try {
+        const manifest = {
+          name: 'NSE Stock Tracker v1.1',
+          short_name: 'NSE Tracker',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#0369a1',
+          icons: [{
+            src: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="22" fill="%230369a1"/><text x="50" y="68" font-size="56" font-family="sans-serif" font-weight="bold" fill="white" text-anchor="middle">₹</text></svg>',
+            sizes: '192x192',
+            type: 'image/svg+xml'
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        const installBtn = document.getElementById('btnInstallPwa');
+        if (installBtn) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+          installBtn.onclick = async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            await deferredPrompt.userChoice;
+            deferredPrompt = null;
+            installBtn.classList.add('hidden');
+          };
+        }
+      });
+    }
+
+    window.onload = function () {
+      loadState();
+      updateMarketStatusHeader();
+      setupEventListeners();
+      initPwaSupport();
+      renderAll();
+    };
+  </script>
+</body>
+</html>

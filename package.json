@@ -1,0 +1,14 @@
+{
+  "name": "nse-stock-tracker",
+  "version": "2.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Private NSE watchlist and portfolio tracker with live quotes from NSE MCP.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/parser.test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

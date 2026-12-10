@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Stock Tracker v2.2 — Personal NSE Watchlist, Nifty 50 &amp; Recommendations</title>
+  <meta name="description" content="A private, installable NSE watchlist and portfolio tracker with live quotes from the NSE MCP server." />
+  <meta name="theme-color" content="#0369a1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NSE Tracker" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <script>
+    try {
+      const raw = localStorage.getItem('nse_stock_tracker_v2') || localStorage.getItem('nse_stock_tracker_v1.1_master');
+      const saved = raw ? JSON.parse(raw) : null;
+      const dark = saved?.theme === 'dark' || (!saved?.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+    } catch (e) {}
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .nifty-sort-btn { color: inherit; font: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+    .nifty-sort-btn:hover { color: #4f46e5; }
+    .dark .nifty-sort-btn:hover { color: #a5b4fc; }
+
+    /* High-fidelity custom dropdowns */
+    .custom-select-native {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0 0 0 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+    .custom-select-trigger { appearance: none; }
+    .custom-select-trigger.is-open {
+      border-color: rgba(14, 165, 233, 0.85) !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+    }
+    .custom-select-menu {
+      animation: customSelectIn 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      transform-origin: top center;
+    }
+    @keyframes customSelectIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .custom-select-chevron { transition: transform 150ms ease; }
+    .custom-select-trigger.is-open .custom-select-chevron { transform: rotate(180deg); }
+    .custom-select-option.is-active { background: rgb(224 242 254); color: rgb(7 89 133); }
+    .dark .custom-select-option.is-active { background: rgba(12, 74, 110, 0.55); color: #e0f2fe; }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col font-sans antialiased transition-colors">
+
+  <!-- Offline Banner -->
+  <div id="offlineBanner" class="hidden bg-amber-500 text-slate-950 text-xs font-bold text-center py-1.5 px-4 no-print">
+    Offline Mode — Showing locally cached NSE watchlist data
+  </div>
+
+  <!-- Top Header -->
+  <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-sky-700 text-white flex items-center justify-center font-black text-base shadow-sm flex-shrink-0">
+          ₹
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300">v2.2</span>
+            <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">PWA</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Personal NSE Watchlist &bull; Local proxy ready</p>
+        </div>
+      </div>
+
+      <!-- Desktop Market Status & Toolbar -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs">
+          <span id="marketStatusDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span id="marketStatusText" class="font-semibold">Market Closed</span>
+          <span class="text-slate-400">|</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400" title="Live India Standard Time">IST <strong id="headerClock" class="font-mono text-slate-700 dark:text-slate-200">--:--:--</strong></span>
+          <span class="text-slate-400">|</span>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400" title="Last successful data refresh">Updated: <strong id="lastUpdatedHeader" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
+        </div>
+
+        <div class="relative">
+          <button id="btnHeaderMenu" type="button" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="More actions" aria-label="More actions" aria-haspopup="menu" aria-expanded="false" aria-controls="headerActionMenu">
+            <i class="ph-bold ph-dots-three-vertical text-base"></i>
+          </button>
+
+          <div id="headerActionMenu" role="menu" aria-label="Header actions" class="hidden absolute right-0 top-full mt-2 w-60 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-1.5 z-50">
+            <button id="btnInstallPwa" type="button" role="menuitem" class="hidden w-full items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition" title="Install App">
+              <i class="ph-bold ph-download-simple text-base"></i>
+              <span>Install App</span>
+            </button>
+
+            <button id="btnRefreshAll" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition" title="Refresh Prices from NSE MCP">
+              <i id="refreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+              <span>Refresh MCP</span>
+            </button>
+
+            <button id="btnOpenDataModal" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Import / Export CSV & JSON">
+              <i class="ph-bold ph-arrows-down-up text-base"></i>
+              <span>Import / Export</span>
+            </button>
+
+            <button id="btnOpenSettings" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Settings & NSE MCP Configuration">
+              <i class="ph-bold ph-gear text-base"></i>
+              <span>Settings</span>
+            </button>
+
+            <button id="btnThemeToggle" type="button" role="menuitem" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition border-t border-slate-100 dark:border-slate-800 mt-1 pt-2" title="Toggle Dark/Light Theme">
+              <i id="themeIcon" class="ph-bold ph-moon text-base"></i>
+              <span>Toggle Theme</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Status Bar -->
+    <div class="md:hidden px-3 py-1.5 bg-slate-100/80 dark:bg-slate-800/60 border-t border-slate-200/70 dark:border-slate-800 flex items-center justify-between text-[11px]">
+      <div class="flex items-center gap-1.5">
+        <span id="marketStatusDotMob" class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span id="marketStatusTextMob" class="font-semibold">Market Closed</span>
+      </div>
+      <span class="text-slate-500 dark:text-slate-400" title="Live IST clock · last successful data refresh">IST <strong id="headerClockMob" class="font-mono text-slate-700 dark:text-slate-200">--:--:--</strong> <span class="text-slate-400">·</span> Upd <strong id="lastUpdatedHeaderMob" class="font-mono text-slate-700 dark:text-slate-200">—</strong></span>
+    </div>
+
+    <!-- Sub-bar with + Add Stock button on next line -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70 dark:bg-slate-900/60">
+      <button id="btnOpenAddModal" class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs sm:text-sm font-bold shadow-sm flex items-center gap-2 transition">
+        <i class="ph-bold ph-plus-circle text-base"></i>
+        <span>Add Stock</span>
+      </button>
+
+      <div class="flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+        <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono">
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span> Source: <strong id="activeSourceBadge" class="text-slate-700 dark:text-slate-200">NSE MCP • Local proxy</strong>
+        </span>
+        <button data-action="print" type="button" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 font-semibold text-slate-700 dark:text-slate-200">
+          <i class="ph ph-printer"></i> Print Report
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+
+    <!-- Global NSE Stock Explorer Search Box -->
+    <section class="relative no-print">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs">
+        <label for="globalStockSearch" class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
+          <span><i class="ph-bold ph-magnifying-glass text-sky-600 mr-1"></i> Explore All NSE Stocks (Fetch MCP Quotes, Details &amp; Analyst Consensus)</span>
+          <span class="text-[10px] font-normal text-slate-400">Type Symbol, Company Name, ISIN, or Sector</span>
+        </label>
+        <div class="relative">
+          <input
+            type="text"
+            id="globalStockSearch"
+            autocomplete="off"
+            placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
+            class="w-full pl-9 pr-20 py-2.5 text-sm rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
+          />
+          <i class="ph ph-magnifying-glass absolute left-3 top-3 text-slate-400 text-base"></i>
+          <button id="btnClearGlobalSearch" class="hidden absolute right-2.5 top-2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-white">Clear</button>
+        </div>
+
+        <!-- Global Explorer Results Dropdown -->
+        <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-40 max-h-80 overflow-y-auto custom-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- Main view tabs -->
+    <nav class="no-print" aria-label="App views">
+      <div class="inline-flex flex-wrap p-1 rounded-2xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="tablist" aria-label="Stock tracker views">
+        <button id="tabWatchlist" data-tab="watchlist" type="button" role="tab" aria-selected="true" aria-controls="watchlistView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs flex items-center gap-1.5">
+          <i class="ph-bold ph-star"></i>
+          <span>My Watchlist</span>
+          <span id="tabWatchlistCount" class="px-1.5 py-0.5 rounded-md bg-sky-100 dark:bg-sky-950 text-[10px] font-mono">0</span>
+        </button>
+        <button id="tabNifty" data-tab="nifty" type="button" role="tab" aria-selected="false" aria-controls="niftyView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+          <i class="ph-bold ph-chart-line-up"></i>
+          <span>Nifty 50</span>
+          <span id="tabNiftyCount" class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">50</span>
+        </button>
+        <button id="tabRecs" data-tab="recs" type="button" role="tab" aria-selected="false" aria-controls="recsView" class="tab-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5">
+          <i class="ph-bold ph-lightbulb"></i>
+          <span>Recommendations</span>
+          <span id="tabRecsCount" class="px-1.5 py-0.5 rounded-md bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">—</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Watchlist view (existing functionality) -->
+    <div id="watchlistView" role="tabpanel" aria-labelledby="tabWatchlist" class="space-y-5">
+
+    <!-- Summary Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Stocks Tracked</div>
+        <div id="sumTotalStocks" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">0</div>
+        <div class="text-[10px] mt-1 flex items-center gap-1.5 font-mono">
+          <span class="text-emerald-600 font-bold" id="sumGainers">0▲</span>
+          <span class="text-rose-600 font-bold" id="sumLosers">0▼</span>
+          <span class="text-slate-400" id="sumUnchanged">0—</span>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total Invested</div>
+        <div id="sumInvested" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div class="text-[10px] text-slate-400 mt-1">Qty &times; Purchase Price</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Current Value</div>
+        <div id="sumCurrentVal" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div class="text-[10px] text-slate-400 mt-1">Qty &times; MCP CMP</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Total P&amp;L</div>
+        <div id="sumTotalPl" class="text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate">—</div>
+        <div id="sumTotalPlPct" class="text-[10px] font-mono text-slate-400 mt-1">—</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Best Performer</div>
+        <div id="sumBestStock" class="text-sm sm:text-base font-extrabold font-mono text-emerald-600 mt-0.5 truncate">—</div>
+        <div id="sumBestPct" class="text-[10px] font-mono text-emerald-600/80 mt-1">From added price</div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs">
+        <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Worst Performer</div>
+        <div id="sumWorstStock" class="text-sm sm:text-base font-extrabold font-mono text-rose-600 mt-0.5 truncate">—</div>
+        <div id="sumWorstPct" class="text-[10px] font-mono text-rose-600/80 mt-1">From added price</div>
+      </div>
+    </section>
+
+    <!-- Watchlist Toolbar: Filter, Sort, Search & 3-Way View Toggle -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs space-y-3 no-print">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- View Toggle (Tiles / Table / Details) -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button data-view="tiles" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white dark:bg-slate-900 text-sky-700 dark:text-sky-400 shadow-xs flex items-center gap-1">
+            <i class="ph-bold ph-squares-four"></i> Tiles
+          </button>
+          <button data-view="table" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+            <i class="ph-bold ph-table"></i> Table
+          </button>
+          <button data-view="cards" class="view-toggle-btn px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-600 dark:text-slate-300 flex items-center gap-1">
+            <i class="ph-bold ph-cards"></i> Details
+          </button>
+        </div>
+
+        <!-- Watchlist Search & Sort -->
+        <div class="flex flex-wrap items-center gap-2 flex-1 sm:flex-initial justify-end">
+          <div class="relative flex-1 sm:w-48">
+            <input type="text" id="watchlistSearch" placeholder="Filter watchlist..." class="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <i class="ph ph-funnel absolute left-2.5 top-2 text-slate-400 text-sm"></i>
+          </div>
+
+          <select id="sortSelect" aria-label="Sort watchlist" class="px-2.5 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="fav_first">Favorites First</option>
+            <option value="name_asc">Symbol (A–Z)</option>
+            <option value="pct_desc">% Change (High–Low)</option>
+            <option value="pct_asc">% Change (Low–High)</option>
+            <option value="cmp_desc">CMP (High–Low)</option>
+            <option value="pl_desc">Profit/Loss (High–Low)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filter Pills & Signal Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-filter="all" class="filter-pill px-2.5 py-1 rounded-lg font-bold bg-sky-700 text-white">All</button>
+          <button data-filter="gainers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Gainers</button>
+          <button data-filter="losers" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Losers</button>
+          <button data-filter="unchanged" class="filter-pill px-2.5 py-1 rounded-lg font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Unchanged / N/A</button>
+        </div>
+
+        <!-- Legend matching reference screenshot -->
+        <div class="flex items-center gap-2.5 text-[11px] font-bold">
+          <span><strong class="text-teal-600">B</strong> BUY</span>
+          <span><strong class="text-rose-600">S</strong> SELL</span>
+          <span><strong class="text-amber-600">H</strong> HOLD</span>
+          <span class="text-slate-400">N/A</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-8 text-center">
+      <div class="w-12 h-12 rounded-2xl bg-sky-50 dark:bg-sky-950 text-sky-600 mx-auto flex items-center justify-center text-2xl mb-3">
+        <i class="ph-bold ph-chart-line-up"></i>
+      </div>
+      <h3 class="text-base font-bold">No stocks match your watchlist filter</h3>
+      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto mt-1">
+        Search any NSE stock above or click <strong>+ Add Stock</strong> to start tracking prices and portfolio performance.
+      </p>
+    </div>
+
+    <!-- View 1: Compact Stock Tiles (Minimum 3 tiles per row side-by-side) -->
+    <section id="tilesContainer" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2 sm:gap-3"></section>
+
+    <!-- View 2: Responsive Table -->
+    <section id="tableContainer" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+      <div class="overflow-x-auto custom-scrollbar">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+            <tr>
+              <th class="py-3 px-3 text-center">#</th>
+              <th class="py-3 px-2 text-center">Fav</th>
+              <th class="py-3 px-3">Stock / Symbol</th>
+              <th class="py-3 px-3">Sector</th>
+              <th class="py-3 px-3 text-right">Added Price</th>
+              <th class="py-3 px-3 text-right">CMP (MCP)</th>
+              <th class="py-3 px-3 text-right">Abs Chg</th>
+              <th class="py-3 px-3 text-right">% Chg</th>
+              <th class="py-3 px-3 text-right">Qty</th>
+              <th class="py-3 px-3 text-right">Invested</th>
+              <th class="py-3 px-3 text-right">Cur. Value</th>
+              <th class="py-3 px-3 text-right">P&amp;L</th>
+              <th class="py-3 px-3 text-center">ST / LT</th>
+              <th class="py-3 px-3 text-center no-print">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- View 3: Detailed Cards -->
+    <section id="cardsContainer" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></section>
+
+    </div><!-- /#watchlistView -->
+
+    <!-- Nifty 50 View -->
+    <section id="niftyView" role="tabpanel" aria-labelledby="tabNifty" class="hidden space-y-4" aria-label="Nifty 50 overview">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">
+                <i class="ph-bold ph-chart-line-up"></i>
+              </span>
+              Nifty 50 — CMP, 52W Range &amp; Analyst Targets
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+              Live NSE quotes for all 50 constituents, distance from the 52-week high, and third-party analyst
+              consensus targets. Use the filters to find stocks near their highs or with the largest implied upside.
+            </p>
+          </div>
+          <button id="btnNiftyRefresh" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+            <i id="niftyRefreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+            <span>Refresh Nifty Data</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Constituents</div>
+            <div id="niftyCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">50</div>
+            <div id="niftyQuoteStatus" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Waiting to load quotes…</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Advancers / Decliners</div>
+            <div id="niftyAdvDec" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="niftyAdvDecNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Live day change</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Median Upside</div>
+            <div id="niftyMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="niftyMedianUpsideNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Analyst target vs CMP</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Avg. Below 52W High</div>
+            <div id="niftyAvgBelow" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="niftyAvgBelowNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Across available quotes</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="relative sm:col-span-2 xl:col-span-1">
+            <input id="niftySearch" type="text" autocomplete="off" placeholder="Search symbol / company..." class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <i class="ph ph-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
+          </div>
+          <select id="niftySector" aria-label="Filter by sector" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All sectors</option>
+          </select>
+          <select id="niftyRating" aria-label="Filter by analyst rating" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All ratings</option>
+            <option value="Strong Buy">Strong Buy</option>
+            <option value="Buy">Buy</option>
+            <option value="Hold">Hold</option>
+            <option value="Sell">Sell</option>
+            <option value="Strong Sell">Strong Sell</option>
+            <option value="none">No rating</option>
+          </select>
+          <select id="niftyBelow" aria-label="Filter by distance below 52-week high" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">Any 52W distance</option>
+            <option value="near">Within 5% of high</option>
+            <option value="mid">5–15% below high</option>
+            <option value="far">More than 15% below</option>
+            <option value="none">No 52W data</option>
+          </select>
+          <select id="niftyUpside" aria-label="Filter by analyst upside" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">Any upside</option>
+            <option value="positive">Upside &gt; 0%</option>
+            <option value="ten">Upside &gt; 10%</option>
+            <option value="twentyfive">Upside &gt; 25%</option>
+            <option value="negative">Downside / below CMP</option>
+            <option value="none">No target</option>
+          </select>
+          <select id="niftySort" aria-label="Sort Nifty 50 table" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="symbol_asc">Symbol (A–Z)</option>
+            <option value="cmp_desc">CMP (High–Low)</option>
+            <option value="change_desc">Day % (High–Low)</option>
+            <option value="change_asc">Day % (Low–High)</option>
+            <option value="below_desc">Most below 52W high</option>
+            <option value="below_asc">Closest to 52W high</option>
+            <option value="upside_desc">Upside (High–Low)</option>
+            <option value="upside_asc">Upside (Low–High)</option>
+            <option value="target_desc">Analyst target (High–Low)</option>
+          </select>
+          <button id="btnNiftyReset" type="button" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[10px]">
+          <span id="niftyQuoteMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-mono border border-emerald-200/60 dark:border-emerald-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Quotes: not loaded
+          </span>
+          <span id="niftyAnalystMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-mono border border-indigo-200/60 dark:border-indigo-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Targets: not loaded
+          </span>
+          <span id="niftyDataNote" class="hidden px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200/60 dark:border-amber-900"></span>
+        </div>
+      </div>
+
+      <div id="niftyTableWrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-xs text-left border-collapse min-w-[1180px]">
+            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3 px-3"><button type="button" data-nifty-sort="symbol" class="nifty-sort-btn">Company / Symbol <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2">Sector</th>
+                <th class="py-3 px-2 text-right"><button type="button" data-nifty-sort="cmp" class="nifty-sort-btn">CMP (₹) <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right"><button type="button" data-nifty-sort="change" class="nifty-sort-btn">Day % <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right">52W High</th>
+                <th class="py-3 px-2 text-right">52W Low</th>
+                <th class="py-3 px-2 text-right"><button type="button" data-nifty-sort="below" class="nifty-sort-btn">Below 52W High <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right"><button type="button" data-nifty-sort="target" class="nifty-sort-btn">Analyst Target <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right"><button type="button" data-nifty-sort="upside" class="nifty-sort-btn">Upside <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right">Target Range</th>
+                <th class="py-3 px-2">Consensus</th>
+                <th class="py-3 px-2">Target As Of</th>
+                <th class="py-3 px-2 text-center no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="niftyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr>
+                <td colspan="13" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
+                  <i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i>
+                  Loading Nifty 50 constituents…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="niftyTableFooter" class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 text-[10px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span id="niftyRowCount">Showing 50 of 50</span>
+          <span>
+            Analyst targets:
+            <a href="https://stockanalysis.com/quote/nse/RELIANCE/forecast/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">StockAnalysis.com</a>
+            (S&amp;P Global / TipRanks) · consensus updates hourly to every 3 days · NSE quotes may be delayed.
+            Third-party estimates — not investment advice.
+          </span>
+        </div>
+      </div>
+
+      <div id="niftyEmptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center">
+        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 mx-auto flex items-center justify-center text-xl mb-2">
+          <i class="ph-bold ph-funnel"></i>
+        </div>
+        <h3 class="text-sm font-bold">No Nifty 50 stocks match these filters</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Clear the search or reset the filters to see all 50 constituents.</p>
+      </div>
+    </section>
+
+    <!-- Stock Recommendations View -->
+    <section id="recsView" role="tabpanel" aria-labelledby="tabRecs" class="hidden space-y-4" aria-label="Stock recommendations">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 flex items-center justify-center">
+                <i class="ph-bold ph-lightbulb"></i>
+              </span>
+              Stock Recommendations — Broker Calls &amp; Targets
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
+              Aggregated from Trendlyne broker research and Google News brokerage headlines, including
+              Jefferies, Morgan Stanley, 5paisa, Angel One, Anand Rathi and other brokers. Open the linked
+              source to verify every call before acting on it.
+            </p>
+          </div>
+          <button id="btnRecsRefresh" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+            <i id="recsRefreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+            <span>Refresh Recommendations</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Recommendations</div>
+            <div id="recsCount" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="recsCountNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Waiting to load…</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Brokers / Sources</div>
+            <div id="recsBrokers" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="recsBrokersNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Distinct analysts</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Median Upside</div>
+            <div id="recsMedianUpside" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="recsMedianUpsideNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">Target vs CMP / report LTP</div>
+          </div>
+          <div class="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/40 p-3">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Latest Call</div>
+            <div id="recsLatest" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="recsLatestNote" class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Report date</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="relative sm:col-span-2 xl:col-span-1">
+            <input id="recsSearch" type="text" autocomplete="off" placeholder="Search stock, broker…" class="w-full pl-8 pr-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <i class="ph ph-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-sm"></i>
+          </div>
+          <select id="recsBroker" aria-label="Filter by broker" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All brokers</option>
+          </select>
+          <select id="recsRating" aria-label="Filter by recommendation" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All calls</option>
+            <option value="Buy">Buy / Outperform</option>
+            <option value="Hold">Hold / Neutral</option>
+            <option value="Sell">Sell / Reduce</option>
+            <option value="Other">Other / Mentioned</option>
+          </select>
+          <select id="recsSource" aria-label="Filter by source" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All sources</option>
+            <option value="Trendlyne">Trendlyne reports</option>
+            <option value="Google News">News headlines</option>
+          </select>
+          <select id="recsUniverse" aria-label="Filter by stock universe" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">All stocks</option>
+            <option value="nifty">Nifty 50 only</option>
+            <option value="watchlist">My watchlist</option>
+          </select>
+          <select id="recsUpside" aria-label="Filter by implied upside" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="all">Any upside</option>
+            <option value="positive">Upside &gt; 0%</option>
+            <option value="ten">Upside &gt; 10%</option>
+            <option value="twentyfive">Upside &gt; 25%</option>
+            <option value="negative">Downside / below CMP</option>
+            <option value="none">No CMP / target</option>
+          </select>
+          <select id="recsSort" aria-label="Sort recommendations" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-semibold">
+            <option value="date_desc">Newest first</option>
+            <option value="upside_desc">Upside (High–Low)</option>
+            <option value="upside_asc">Upside (Low–High)</option>
+            <option value="target_desc">Target (High–Low)</option>
+            <option value="symbol_asc">Stock (A–Z)</option>
+            <option value="broker_asc">Broker (A–Z)</option>
+          </select>
+          <button id="btnRecsReset" type="button" class="px-2.5 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 font-bold text-slate-600 dark:text-slate-300 flex items-center justify-center gap-1.5">
+            <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[10px]">
+          <span id="recsTrendlyneMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 font-mono border border-indigo-200/60 dark:border-indigo-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-indigo-500"></span> Trendlyne: not loaded
+          </span>
+          <span id="recsNewsMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-mono border border-amber-200/60 dark:border-amber-900">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> News: not loaded
+          </span>
+          <span id="recsDataNote" class="hidden px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 font-semibold border border-rose-200/60 dark:border-rose-900"></span>
+        </div>
+      </div>
+
+      <div id="recsTableWrap" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-xs text-left border-collapse min-w-[1120px]">
+            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3 px-3"><button type="button" data-recs-sort="symbol" class="nifty-sort-btn">Stock <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2"><button type="button" data-recs-sort="broker" class="nifty-sort-btn">Broker / Analyst <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2">Call</th>
+                <th class="py-3 px-2 text-right">CMP (₹)</th>
+                <th class="py-3 px-2 text-right"><button type="button" data-recs-sort="target" class="nifty-sort-btn">Target (₹) <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2 text-right"><button type="button" data-recs-sort="upside" class="nifty-sort-btn">Upside <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2"><button type="button" data-recs-sort="date" class="nifty-sort-btn">Report Date <i class="ph-bold ph-arrows-down-up text-[10px] opacity-50"></i></button></th>
+                <th class="py-3 px-2">Source</th>
+                <th class="py-3 px-2 text-center no-print">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recsTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr>
+                <td colspan="9" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
+                  <i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i>
+                  Open this tab to load broker recommendations…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="recsTableFooter" class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 text-[10px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span id="recsRowCount">Showing 0 recommendations</span>
+          <span>
+            Sources:
+            <a href="https://trendlyne.com/research-reports/" target="_blank" rel="noopener noreferrer" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">Trendlyne</a>
+            and
+            <a href="https://news.google.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-amber-600 dark:text-amber-400 hover:underline">Google News</a>
+            brokerage headlines · targets/ratings are third-party opinions, not investment advice.
+          </span>
+        </div>
+      </div>
+
+      <div id="recsEmptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950 text-amber-600 mx-auto flex items-center justify-center text-xl mb-2">
+          <i class="ph-bold ph-funnel"></i>
+        </div>
+        <h3 class="text-sm font-bold">No recommendations match these filters</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Clear the search or reset the filters. If the table is still empty, start <code>server.mjs</code> and refresh.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Disclaimer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 px-4 text-center text-[11px] text-slate-500 dark:text-slate-400 mt-8">
+    <p class="max-w-3xl mx-auto">
+      <strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v1.1) is for personal information and recordkeeping only and does not provide investment advice.
+    </p>
+  </footer>
+
+  <!-- Modal 1: Add / Edit Stock Modal -->
+  <div id="modalAddStock" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalStockTitle" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+        <h2 id="modalStockTitle" class="text-base font-extrabold">Add NSE Stock to Watchlist</h2>
+        <button type="button" data-action="close-add" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close add stock dialog">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+
+      <form id="stockForm" class="space-y-3 mt-3 text-xs">
+        <input type="hidden" id="editStockId" />
+
+        <!-- Quick Autocomplete Search -->
+        <div class="relative">
+          <label class="block font-bold text-sky-700 dark:text-sky-400 mb-1">Quick NSE Stock Search &amp; Auto-Fill</label>
+          <input type="text" id="modalQuickSearchInput" autocomplete="off" placeholder="Type symbol or company (e.g. RELIANCE, TATAMOTORS, HDFCBANK)..." class="w-full px-3 py-2 rounded-xl border border-sky-300 dark:border-sky-800 bg-sky-50/40 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          <div id="quickSearchSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-52 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="relative">
+            <label class="block font-bold mb-1">NSE Symbol <span class="text-rose-500">*</span></label>
+            <input type="text" id="formSymbol" required autocomplete="off" placeholder="e.g. RELIANCE" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono uppercase" />
+            <div id="symbolSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
+          </div>
+
+          <div class="relative">
+            <label class="block font-bold mb-1">Company Name <span class="text-rose-500">*</span></label>
+            <input type="text" id="formName" required autocomplete="off" placeholder="e.g. Reliance Industries Ltd" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+            <div id="stockSuggestionsList" class="hidden absolute left-0 right-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl z-50 max-h-48 overflow-y-auto custom-scrollbar"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">ISIN</label>
+            <input type="text" id="formIsin" placeholder="INE..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">Series</label>
+            <input type="text" id="formSeries" value="EQ" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-500 mb-1">Sector</label>
+            <input type="text" id="formSector" placeholder="Energy / IT" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-[11px]" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-bold mb-1">Date Added <span class="text-rose-500">*</span></label>
+            <input type="date" id="formDateAdded" required class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Added Price (₹) <span class="text-rose-500">*</span></label>
+            <input type="number" step="0.01" min="0.01" id="formAddedPrice" required placeholder="0.00" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Current CMP (₹)</label>
+            <input type="number" step="0.01" min="0" id="formCmp" placeholder="Auto from MCP" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block font-semibold mb-1">Quantity (Opt.)</label>
+            <input type="number" step="1" min="0" id="formQuantity" placeholder="0" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Buy Price (₹)</label>
+            <input type="number" step="0.01" min="0" id="formPurchasePrice" placeholder="0.00" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono" />
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Short-Term (ST)</label>
+            <select id="formRatingST" aria-label="Short-term rating" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <option value="AUTO">Auto</option>
+              <option value="B">B (Buy)</option>
+              <option value="H">H (Hold)</option>
+              <option value="S">S (Sell)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-1">Long-Term (LT)</label>
+            <select id="formRatingLT" aria-label="Long-term rating" class="w-full px-2 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-bold">
+              <option value="AUTO">Auto</option>
+              <option value="B">B (Buy)</option>
+              <option value="H">H (Hold)</option>
+              <option value="S">S (Sell)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold mb-1">Notes / Tags (Optional)</label>
+          <input type="text" id="formNotes" placeholder="e.g. Long-term core holding, Target ₹3200, SL reference ₹2650..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800" />
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+          <button type="button" data-action="close-add" class="px-4 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 rounded-xl shadow-sm">Save Stock</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Stock Details, MCP Fundamentals & Analyst Consensus Modal -->
+  <div id="modalStockDetails" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="detailSymbol" class="text-lg sm:text-xl font-black font-mono text-sky-700 dark:text-sky-400">RELIANCE</h2>
+            <span id="detailSeries" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 dark:bg-slate-800">EQ</span>
+            <span id="detailSector" class="px-2 py-0.5 text-[10px] font-semibold rounded bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300">Energy</span>
+          </div>
+          <p id="detailName" class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">Reliance Industries Limited</p>
+          <p id="detailIsin" class="text-[11px] font-mono text-slate-400">ISIN: INE002A01018</p>
+        </div>
+        <button type="button" data-action="close-details" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close stock details">
+          <i class="ph-bold ph-x text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Price Header -->
+      <div class="mt-4 flex flex-wrap items-baseline justify-between gap-2 bg-slate-50 dark:bg-slate-800/60 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800">
+        <div>
+          <div class="text-[11px] font-semibold text-slate-400 uppercase">Current Market Price (MCP)</div>
+          <div id="detailLtp" class="text-2xl sm:text-3xl font-black font-mono mt-0.5">N/A (MCP)</div>
+          <div id="detailDayChange" class="text-xs font-mono text-slate-500 mt-0.5">—</div>
+        </div>
+        <div class="text-right">
+          <div id="detailSourceTimestamp" class="text-[10px] font-mono text-slate-400">Source: NSE MCP</div>
+          <div class="mt-2 flex items-center justify-end gap-2">
+            <button id="btnDetailRefreshMcp" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg flex items-center gap-1">
+              <i class="ph-bold ph-arrows-clockwise"></i> Re-Fetch MCP
+            </button>
+            <button id="btnDetailAddWatchlist" class="px-3 py-1.5 text-xs font-bold bg-sky-700 hover:bg-sky-800 text-white rounded-lg">
+              + Add to Watchlist
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fundamentals Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Open</div>
+          <div id="detailOpen" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Prev Close</div>
+          <div id="detailPrevClose" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">Day High / Low</div>
+          <div id="detailDayRange" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800">
+          <div class="text-[10px] text-slate-400">VWAP / Volume</div>
+          <div id="detailVwapVol" class="font-bold font-mono mt-0.5">—</div>
+        </div>
+      </div>
+
+      <!-- 52-Week Range Bar -->
+      <div class="mt-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-100 dark:border-slate-800 text-xs">
+        <div class="flex justify-between text-[11px] font-mono mb-1">
+          <span>52W Low: <strong id="detail52Low">N/A</strong></span>
+          <span id="detail52PctText" class="text-slate-400">—</span>
+          <span>52W High: <strong id="detail52High">N/A</strong></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="detail52Bar" class="h-full bg-sky-600 rounded-full transition-all" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Analyst Signals & Notes -->
+      <div class="mt-4 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-700 dark:text-slate-200">Horizon Consensus &amp; Personal Notes</span>
+          <div id="detailSignalsBadge" class="font-mono font-bold"></div>
+        </div>
+        <p id="detailNotesText" class="text-slate-600 dark:text-slate-300 leading-relaxed">No notes recorded for this stock yet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Settings & NSE MCP Configuration -->
+  <div id="modalSettings" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+        <h2 class="text-base font-extrabold">Settings &amp; NSE MCP Configuration</h2>
+        <button type="button" data-action="close-settings" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close settings">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Data Source Mode</label>
+          <select id="cfgDataSourceMode" aria-label="Data source mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium">
+            <option value="nse_mcp">Official NSE MCP Only (mcp.nseindia.in)</option>
+            <option value="manual">Manual Entry Only</option>
+          </select>
+        </div>
+        <div id="mcpConfigSection" class="space-y-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Live Market MCP URL (Delayed 1-3 min)</label>
+            <input type="text" id="cfgMcpLiveUrl" value="https://mcp.nseindia.in/cmmkt/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">NSE Bhavcopy MCP URL (EOD &amp; 5-Yr History)</label>
+            <input type="text" id="cfgMcpBhavcopyUrl" value="https://mcp.nseindia.in/bhavcopy/cm/mcp" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono text-[11px]">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">CORS Proxy / MCP Bridge Mode</label>
+          <select id="cfgProxyMode" aria-label="Proxy mode" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-medium mb-2">
+            <option value="same_origin">Built-in Local Proxy (/mcp/live)</option>
+            <option value="custom">Custom Worker / Proxy URL</option>
+            <option value="direct">Direct Browser Call (No Proxy)</option>
+          </select>
+          <p id="proxyModeHint" class="text-[10px] text-slate-400 mb-2 leading-relaxed"></p>
+          <div id="customProxyWrapper" class="hidden">
+            <input type="text" id="cfgApiBaseUrl" placeholder="e.g. https://your-worker.workers.dev or http://localhost:3000/proxy" class="w-full px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 font-mono">
+          </div>
+          <div class="flex items-center justify-between mt-1">
+            <p class="text-[10px] text-slate-400">Relays JSON-RPC POST requests to <code class="text-sky-600">mcp.nseindia.in</code> across browser CORS.</p>
+            <button type="button" id="btnCopyWorkerCode" class="text-[10px] font-bold text-indigo-600 hover:underline flex-shrink-0 ml-2">Copy Worker Script</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-1">
+          <button type="button" id="btnTestMcpConnection" class="px-3 py-1.5 text-[11px] font-bold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition flex items-center gap-1.5">
+            <i class="ph-bold ph-plugs-connected"></i> Test NSE MCP Connection
+          </button>
+          <span id="mcpTestStatus" class="text-[11px] font-mono text-slate-500">Not tested</span>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">MCP Diagnostic Trace Log</label>
+          <pre id="mcpDiagnosticLog" class="p-2.5 rounded-xl bg-slate-950 text-emerald-400 font-mono text-[10px] max-h-36 overflow-y-auto whitespace-pre-wrap custom-scrollbar">Click "Test NSE MCP Connection" to inspect handshake, discovered tools, and CORS/network status...</pre>
+        </div>
+        <div class="p-3 bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900/50 rounded-xl text-sky-900 dark:text-sky-300 text-[11px] leading-relaxed">
+          <strong>MCP-only data:</strong> live prices come from NSE's public MCP servers. The built-in server proxies requests because NSE only allows its own origins. No server secrets are stored in this browser.
+        </div>
+      </div>
+
+      <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+        <button type="button" data-action="close-settings" class="px-4 py-2 text-xs font-semibold text-slate-600">Cancel</button>
+        <button type="button" data-action="save-settings" class="px-4 py-2 text-xs font-semibold text-white bg-sky-600 rounded-lg">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Import / Export CSV & JSON -->
+  <div id="modalDataTransfer" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-4">
+        <h2 class="text-base font-extrabold">Backup, Import &amp; Export Watchlist</h2>
+        <button type="button" data-action="close-data" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500" aria-label="Close import export dialog">
+          <i class="ph-bold ph-x text-base"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-action="export-csv" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
+            <i class="ph-bold ph-file-csv text-xl text-emerald-600"></i>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" data-action="export-json" class="p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold flex flex-col items-center gap-1">
+            <i class="ph-bold ph-file-code text-xl text-sky-600"></i>
+            <span>Export JSON Backup</span>
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <label class="block font-bold mb-1.5">Import from CSV or JSON File</label>
+          <input type="file" id="importFileInput" accept=".csv,.json" class="w-full text-xs file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Dialog -->
+  <div id="modalConfirm" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <h3 id="confirmTitle" class="text-base font-extrabold">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 dark:text-slate-300 mt-1.5"></p>
+      <div class="mt-4 flex justify-end gap-2">
+        <button type="button" id="btnConfirmCancel" class="px-3.5 py-1.5 text-xs font-semibold text-slate-600">Cancel</button>
+        <button type="button" id="btnConfirmExtra" class="hidden px-4 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg">Merge</button>
+        <button type="button" id="btnConfirmOk" class="px-4 py-1.5 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-lg">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
