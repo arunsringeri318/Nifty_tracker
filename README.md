@@ -1,4 +1,4 @@
-# NSE Stock Tracker v2.3
+# NSE Stock Tracker v3.0
 
 A private, installable NSE watchlist, portfolio tracker, Nifty 50 dashboard and
 broker-recommendation aggregator. It is a fixed copy of the original single-file
@@ -212,6 +212,19 @@ the fresh news headlines.
 On a static host the source pill reads **NSE MCP • Static snapshot** and the
 tables disclose the snapshot time. Live watchlist quotes and instant refreshes
 still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
+
+## What changed in v3.0
+
+- **Bright modern redesign.** Deep royal-blue header and navigation, colourful
+  green/orange/purple/teal/red dashboard cards with solid colour headers and
+  circular tinted icons, solid-blue active tabs and view toggles, tinted filter
+  pills, refreshed search card, modals, footer and empty states.
+- **Compact, readable tiles.** Tile text wraps and scales instead of being
+  clipped; prices stay legible at three tiles per row on phones.
+- **Single-line tabs.** Watchlist / Nifty 50 / Recommendations always stay on one
+  row, shrinking their labels, icons and count badges on narrow screens.
+- **Same behaviour.** No changes to the data logic, MCP integration, PWA or
+  stored watchlist format; the redesign is CSS and component styling only.
 
 ## What changed in v2.3
 

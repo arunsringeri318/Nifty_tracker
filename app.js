@@ -85,6 +85,7 @@ const niftyState = {
   constituents: NIFTY50_FALLBACK.map(item => ({ ...item })),
   quotes: {},
   analysts: {},
+  viewMode: 'tiles',
   quotesFetchedAt: null,
   analystsFetchedAt: null,
   quotesSource: '',
@@ -122,6 +123,7 @@ const recsState = {
   notes: [],
   liveQuotes: 0,
   lastLoadAt: 0,
+  viewMode: 'tiles',
   loadPromise: null,
   filters: {
     search: '',
@@ -411,7 +413,7 @@ async function initializeEndpoint(info) {
       params: {
         protocolVersion: '2024-11-05',
         capabilities: {},
-        clientInfo: { name: 'NSEStockTrackerPWA', version: '2.2.0' }
+        clientInfo: { name: 'NSEStockTrackerPWA', version: '3.0.0' }
       }
     });
     if (init?.error) throw new Error(init.error.message || 'MCP initialize failed');
@@ -1116,9 +1118,9 @@ function renderNiftySummary() {
 
   const advDecEl = $('niftyAdvDec');
   if (advDecEl) {
-    advDecEl.textContent = quotes.length ? `${advancers} ▲ / ${decliners} ▼` : '—';
-    advDecEl.classList.toggle('text-emerald-600', quotes.length > 0 && advancers >= decliners);
-    advDecEl.classList.toggle('text-rose-600', quotes.length > 0 && advancers < decliners);
+    advDecEl.innerHTML = quotes.length
+      ? `<span class="adv">${advancers}▲</span><span class="adv-sep"> / </span><span class="dec">${decliners}▼</span>`
+      : '—';
   }
   const advNote = $('niftyAdvDecNote');
   if (advNote) advNote.textContent = quotes.length ? `${quotes.length} live quotes` : 'Waiting for quotes…';
@@ -1140,7 +1142,7 @@ function renderNiftyTable() {
   const empty = $('niftyEmptyState');
   const wrap = $('niftyTableWrap');
   if (empty) empty.classList.toggle('hidden', rows.length > 0);
-  if (wrap) wrap.classList.toggle('hidden', rows.length === 0 && total > 0);
+  if (wrap) wrap.classList.toggle('hidden', niftyState.viewMode !== 'table' || (rows.length === 0 && total > 0));
 
   if (!rows.length) {
     body.innerHTML = '';
@@ -1157,7 +1159,7 @@ function renderNiftyTable() {
       const targetUrl = stockAnalysisForecastUrl(row.symbol);
       const targetCell = metrics.target === null
         ? '<span class="text-slate-400">—</span>'
-        : `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold font-mono text-indigo-700 dark:text-indigo-300 hover:underline" title="StockAnalysis analyst forecast">${formatINR(metrics.target)}</a>`;
+        : `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold font-mono text-emerald-700 dark:text-emerald-400 hover:underline" title="StockAnalysis analyst forecast">${formatINR(metrics.target)}</a>`;
       const rangeCell = analyst?.low !== undefined && analyst?.low !== null
         ? `${formatINR(analyst.low)} – ${formatINR(analyst.high)}`
         : '<span class="text-slate-400">—</span>';
@@ -1179,7 +1181,7 @@ function renderNiftyTable() {
         : `<button type="button" data-action="quick-add" data-symbol="${escapeHtml(row.symbol)}" class="inline-flex w-7 h-7 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900" title="Add ${escapeHtml(row.symbol)} to watchlist"><i class="ph-bold ph-plus"></i></button>`;
 
       return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition align-top">
-        <td class="py-2.5 px-3">
+        <td class="py-2.5 px-3 cursor-pointer" data-action="row-nifty" data-symbol="${escapeHtml(row.symbol)}" title="Open all details for ${escapeHtml(row.symbol)}">
           <div class="flex items-start gap-2">
             <span class="text-[10px] text-slate-400 font-mono pt-0.5 w-5 text-right">${index + 1}</span>
             <div class="min-w-0">
@@ -1191,8 +1193,8 @@ function renderNiftyTable() {
         <td class="py-2.5 px-2 text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(row.industry)}</td>
         <td class="py-2.5 px-2 text-right font-mono font-bold">${formatINR(metrics.cmp)}</td>
         <td class="py-2.5 px-2 text-right font-mono font-bold ${changeClass}">${quote ? formatPct(changePct) : '—'}</td>
-        <td class="py-2.5 px-2 text-right font-mono">${formatINR(metrics.high52)}</td>
-        <td class="py-2.5 px-2 text-right font-mono">${formatINR(metrics.low52)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-emerald-600 dark:text-emerald-400">${formatINR(metrics.high52)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-rose-600 dark:text-rose-400">${formatINR(metrics.low52)}</td>
         <td class="py-2.5 px-2 text-right">${belowCell}</td>
         <td class="py-2.5 px-2 text-right">${targetCell}</td>
         <td class="py-2.5 px-2 text-right font-mono font-bold ${upsideClass}">${upside === null ? '—' : formatPct(upside)}</td>
@@ -1214,6 +1216,75 @@ function renderNiftyTable() {
     rowCount.textContent = rows.length === total
       ? `Showing all ${total} constituents`
       : `Showing ${rows.length} of ${total} constituents`;
+  }
+
+  renderNiftyAltViews(rows);
+}
+
+function niftyTileHtml(row) {
+  const { quote, metrics } = row;
+  const changePct = toNumber(quote?.changePct);
+  const changeClass = changePct === null ? 'text-slate-400' : changePct > 0 ? 'text-emerald-600' : changePct < 0 ? 'text-rose-600' : 'text-slate-500';
+  const upside = metrics.upsidePct;
+  const upsideClass = upside === null ? 'text-slate-400' : upside > 0 ? 'text-emerald-600' : upside < 0 ? 'text-rose-600' : 'text-slate-500';
+  return `<div class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-xs hover:shadow-md transition" data-action="row-nifty" data-symbol="${escapeHtml(row.symbol)}" title="Open all details for ${escapeHtml(row.symbol)}">
+    <div class="flex items-start justify-between gap-1">
+      <div class="min-w-0">
+        <div class="font-extrabold font-mono text-[11px] truncate">${escapeHtml(row.symbol)}</div>
+        <div class="text-[9px] text-slate-400 truncate">${escapeHtml(row.industry)}</div>
+      </div>
+      <span class="text-[9px] font-mono font-bold ${changeClass} flex-shrink-0">${quote ? formatPct(changePct) : '—'}</span>
+    </div>
+    <div class="mt-1 font-mono font-bold text-xs">${formatINR(metrics.cmp)}</div>
+    <div class="flex items-center justify-between gap-1 text-[9px] font-mono mt-0.5">
+      <span class="text-emerald-600 dark:text-emerald-400">T ${formatINR(metrics.target)}</span>
+      <span class="${upsideClass}">${upside === null ? '—' : formatPct(upside)}</span>
+    </div>
+  </div>`;
+}
+
+function niftyCardHtml(row) {
+  const { quote, analyst, metrics } = row;
+  const changePct = toNumber(quote?.changePct);
+  const changeClass = changePct === null ? 'text-slate-400' : changePct > 0 ? 'text-emerald-600' : changePct < 0 ? 'text-rose-600' : 'text-slate-500';
+  const upside = metrics.upsidePct;
+  const upsideClass = upside === null ? 'text-slate-400' : upside > 0 ? 'text-emerald-600' : upside < 0 ? 'text-rose-600' : 'text-slate-500';
+  const consensus = analyst?.consensus;
+  return `<div class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-xs hover:shadow-md transition" data-action="row-nifty" data-symbol="${escapeHtml(row.symbol)}" title="Open all details for ${escapeHtml(row.symbol)}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-extrabold font-mono text-sm truncate">${escapeHtml(row.symbol)}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" title="${escapeHtml(row.name)}">${escapeHtml(row.name)}</div>
+      </div>
+      <div class="text-right flex-shrink-0">
+        <div class="font-mono font-bold text-sm">${formatINR(metrics.cmp)}</div>
+        <div class="text-[10px] font-mono font-bold ${changeClass}">${quote ? formatPct(changePct) : '—'}</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-x-3 gap-y-1 mt-2 text-[10px] font-mono">
+      <span class="text-slate-400">52W high</span><span class="text-right font-semibold text-emerald-600 dark:text-emerald-400">${formatINR(metrics.high52)}</span>
+      <span class="text-slate-400">52W low</span><span class="text-right font-semibold text-rose-600 dark:text-rose-400">${formatINR(metrics.low52)}</span>
+      <span class="text-slate-400">Below 52W high</span><span class="text-right font-semibold">${metrics.belowHighPct === null ? '—' : `${metrics.belowHighPct.toFixed(2)}%`}</span>
+      <span class="text-slate-400">Target range</span><span class="text-right font-semibold">${analyst?.low != null && analyst?.high != null ? `${formatINR(analyst.low)} – ${formatINR(analyst.high)}` : '—'}</span>
+    </div>
+    <div class="mt-2 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+      <span class="font-bold text-emerald-600 dark:text-emerald-400">Target ${formatINR(metrics.target)}</span>
+      <span class="font-mono font-bold ${upsideClass}">${upside === null ? 'No target' : `${formatPct(upside)} upside`}</span>
+    </div>
+    ${consensus ? `<div class="mt-1.5"><span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold ${niftyRatingClass(consensus)}">${escapeHtml(consensus)}</span></div>` : ''}
+  </div>`;
+}
+
+function renderNiftyAltViews(rows) {
+  const tiles = $('niftyTiles');
+  if (tiles) {
+    tiles.innerHTML = rows.map(niftyTileHtml).join('');
+    tiles.classList.toggle('hidden', niftyState.viewMode !== 'tiles' || rows.length === 0);
+  }
+  const cards = $('niftyCards');
+  if (cards) {
+    cards.innerHTML = rows.map(niftyCardHtml).join('');
+    cards.classList.toggle('hidden', niftyState.viewMode !== 'cards' || rows.length === 0);
   }
 }
 
@@ -1345,6 +1416,14 @@ function setupNiftyEvents() {
     loadNiftyData(true);
   });
 
+  $$('[data-nifty-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      niftyState.viewMode = button.dataset.niftyView;
+      $$('[data-nifty-view]').forEach(item => item.classList.toggle('sub-active', item === button));
+      renderNiftyTable();
+    });
+  });
+
   $('niftySearch')?.addEventListener('input', event => {
     niftyState.filters.search = event.target.value.slice(0, 100);
     renderNiftyTable();
@@ -1463,6 +1542,7 @@ function loadRecsCache() {
     recsState.liveQuotes = Number(parsed?.liveQuotes) || 0;
     populateRecsBrokers();
     renderRecommendations();
+    renderTopRecommendations();
   } catch {
     // Recommendations are a cache; unreadable data is ignored.
   }
@@ -1553,6 +1633,7 @@ async function loadRecommendations(force = false) {
       recsState.loading = false;
       recsState.lastLoadAt = Date.now();
       renderRecommendations();
+      renderTopRecommendations();
     }
   })();
 
@@ -1739,7 +1820,7 @@ function renderRecommendations() {
              ${live ? 'live NSE' : 'report LTP'}
            </div>`
         : '<span class="text-slate-400">—</span>';
-      const targetCell = `<a href="${escapeHtml(rec.url || '#')}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-amber-700 dark:text-amber-300 hover:underline" title="Open the source report or article">${formatINR(rec.target)}</a>`;
+      const targetCell = `<a href="${escapeHtml(rec.url || '#')}" target="_blank" rel="noopener noreferrer" class="font-mono font-bold text-emerald-700 dark:text-emerald-400 hover:underline" title="Open the source report or article">${formatINR(rec.target)}</a>`;
       const sourceCell = rec.url
         ? `<a href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold ${/trendlyne/i.test(rec.source) ? 'text-indigo-600 dark:text-indigo-400' : 'text-amber-600 dark:text-amber-400'} hover:underline">
              ${escapeHtml(rec.publisher || rec.source)}
@@ -1751,7 +1832,7 @@ function renderRecommendations() {
         : `<button type="button" data-action="quick-add" data-symbol="${escapeHtml(rec.symbol)}" class="inline-flex w-7 h-7 items-center justify-center rounded-lg bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 hover:bg-sky-100 dark:hover:bg-sky-900" title="Add ${escapeHtml(rec.symbol)} to watchlist"><i class="ph-bold ph-plus"></i></button>`;
 
       return `<tr class="hover:bg-amber-50/40 dark:hover:bg-slate-800/40 transition align-top">
-        <td class="py-2.5 px-3">
+        <td class="py-2.5 px-3 cursor-pointer" data-action="row-rec" data-rec-id="${escapeHtml(rec.id)}" title="Open all details for ${escapeHtml(rec.symbol)}">
           <div class="flex items-start gap-2">
             <span class="text-[10px] text-slate-400 font-mono pt-0.5 w-5 text-right">${index + 1}</span>
             <div class="min-w-0">
@@ -1784,8 +1865,9 @@ function renderRecommendations() {
   }
 
   if (empty) empty.classList.toggle('hidden', rows.length > 0 || total === 0 || (recsState.loading && !recsState.items.length));
-  if (wrap) wrap.classList.toggle('hidden', rows.length === 0 && total > 0);
+  if (wrap) wrap.classList.toggle('hidden', recsState.viewMode !== 'table' || (rows.length === 0 && total > 0));
 
+  renderRecsAltViews(rows);
   renderRecsSummary(rows);
   renderRecsStatus();
 
@@ -1796,6 +1878,63 @@ function renderRecommendations() {
         ? `Showing all ${total} recommendations`
         : `Showing ${rows.length} of ${total} recommendations`
       : 'Showing 0 recommendations';
+  }
+}
+
+function recsTileHtml(rec) {
+  const upside = rec.upsidePct;
+  const upsideClass = upside === null ? 'text-slate-400' : upside > 0 ? 'text-emerald-600' : upside < 0 ? 'text-rose-600' : 'text-slate-500';
+  return `<div class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2 shadow-xs hover:shadow-md transition" data-action="row-rec" data-rec-id="${escapeHtml(rec.id)}" title="Open all details for ${escapeHtml(rec.symbol)}">
+    <div class="flex items-start justify-between gap-1">
+      <span class="font-extrabold font-mono text-[11px] truncate">${escapeHtml(rec.symbol)}</span>
+      <span class="inline-block px-1.5 py-0.5 rounded text-[8px] font-bold ${recsRatingClass(rec.rating)} flex-shrink-0">${escapeHtml(rec.rating)}</span>
+    </div>
+    <div class="text-[9px] text-slate-400 truncate">${escapeHtml(rec.broker)}</div>
+    <div class="mt-1 flex items-center justify-between gap-1 text-[10px] font-mono">
+      <span>${rec.ltp ? formatINR(rec.ltp) : '—'}</span>
+      <span class="text-emerald-600 dark:text-emerald-400">T ${formatINR(rec.target)}</span>
+    </div>
+    <div class="text-[9px] font-mono font-bold ${upsideClass}">${upside === null ? 'No upside' : `${formatPct(upside)} upside`}</div>
+  </div>`;
+}
+
+function recsCardHtml(rec) {
+  const upside = rec.upsidePct;
+  const upsideClass = upside === null ? 'text-slate-400' : upside > 0 ? 'text-emerald-600' : upside < 0 ? 'text-rose-600' : 'text-slate-500';
+  return `<div class="cursor-pointer rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-xs hover:shadow-md transition" data-action="row-rec" data-rec-id="${escapeHtml(rec.id)}" title="Open all details for ${escapeHtml(rec.symbol)}">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-extrabold font-mono text-sm flex items-center gap-1.5">
+          ${escapeHtml(rec.symbol)}
+          ${rec.inNifty50 ? '<span class="px-1 py-0.5 rounded bg-sky-50 dark:bg-sky-950 text-sky-600 dark:text-sky-300 text-[8px] font-bold">N50</span>' : ''}
+        </div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate" title="${escapeHtml(rec.name)}">${escapeHtml(rec.name)}</div>
+      </div>
+      <span class="inline-block px-2 py-0.5 rounded-md text-[9px] font-bold ${recsRatingClass(rec.rating)} flex-shrink-0">${escapeHtml(rec.rating)}</span>
+    </div>
+    <div class="text-[10px] font-bold text-slate-600 dark:text-slate-300 mt-1 truncate">${escapeHtml(rec.broker)}</div>
+    <div class="grid grid-cols-3 gap-1 mt-2 text-center font-mono text-[10px]">
+      <div><div class="text-slate-400 text-[8px] uppercase">CMP</div><div class="font-bold">${rec.ltp ? formatINR(rec.ltp) : '—'}</div></div>
+      <div><div class="text-slate-400 text-[8px] uppercase">Target</div><div class="font-bold text-emerald-600 dark:text-emerald-400">${formatINR(rec.target)}</div></div>
+      <div><div class="text-slate-400 text-[8px] uppercase">Upside</div><div class="font-bold ${upsideClass}">${upside === null ? '—' : formatPct(upside)}</div></div>
+    </div>
+    <div class="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 text-[9px] text-slate-400 font-mono">
+      <span>Report ${rec.reportDate ? formatDateDDMMYYYY(rec.reportDate) : 'n/a'}</span>
+      <span class="truncate">${escapeHtml(rec.publisher || rec.source)}</span>
+    </div>
+  </div>`;
+}
+
+function renderRecsAltViews(rows) {
+  const tiles = $('recsTiles');
+  if (tiles) {
+    tiles.innerHTML = rows.map(recsTileHtml).join('');
+    tiles.classList.toggle('hidden', recsState.viewMode !== 'tiles' || rows.length === 0);
+  }
+  const cards = $('recsCards');
+  if (cards) {
+    cards.innerHTML = rows.map(recsCardHtml).join('');
+    cards.classList.toggle('hidden', recsState.viewMode !== 'cards' || rows.length === 0);
   }
 }
 
@@ -1826,6 +1965,14 @@ function resetRecsFilters() {
 }
 
 function setupRecsEvents() {
+  $$('[data-recs-view]').forEach(button => {
+    button.addEventListener('click', () => {
+      recsState.viewMode = button.dataset.recsView;
+      $$('[data-recs-view]').forEach(item => item.classList.toggle('sub-active', item === button));
+      renderRecommendations();
+    });
+  });
+
   $('btnRecsRefresh')?.addEventListener('click', async event => {
     const icon = $('recsRefreshIcon');
     icon?.classList.add('animate-spin');
@@ -2261,36 +2408,13 @@ function getFilteredAndSortedStocks() {
 }
 
 function renderSummaryCards() {
-  let gainers = 0;
-  let losers = 0;
-  let unchanged = 0;
   let totalInvested = 0;
   let totalCurrent = 0;
   let completeHoldings = 0;
   let partialHoldings = 0;
-  let bestSymbol = '—';
-  let bestPct = null;
-  let worstSymbol = '—';
-  let worstPct = null;
 
   for (const stock of appState.stocks) {
     const metrics = calculateMetrics(stock);
-    if (metrics.pctChange !== null) {
-      if (metrics.pctChange > 0.001) gainers++;
-      else if (metrics.pctChange < -0.001) losers++;
-      else unchanged++;
-      if (bestPct === null || metrics.pctChange > bestPct) {
-        bestPct = metrics.pctChange;
-        bestSymbol = stock.symbol;
-      }
-      if (worstPct === null || metrics.pctChange < worstPct) {
-        worstPct = metrics.pctChange;
-        worstSymbol = stock.symbol;
-      }
-    } else {
-      unchanged++;
-    }
-
     if (metrics.invested !== null && metrics.currentValue !== null) {
       totalInvested += metrics.invested;
       totalCurrent += metrics.currentValue;
@@ -2300,37 +2424,205 @@ function renderSummaryCards() {
     }
   }
 
-  $('sumTotalStocks').textContent = appState.stocks.length;
-  $('sumGainers').textContent = `${gainers}▲`;
-  $('sumLosers').textContent = `${losers}▼`;
-  $('sumUnchanged').textContent = `${unchanged}—`;
-
   const hasPortfolio = completeHoldings > 0;
-  $('sumInvested').textContent = hasPortfolio ? formatINR(totalInvested) : '—';
-  $('sumCurrentVal').textContent = hasPortfolio ? formatINR(totalCurrent) : '—';
-  $('sumInvested').title = partialHoldings ? `${partialHoldings} holding(s) missing quantity, buy price or CMP are excluded` : '';
-  $('sumCurrentVal').title = partialHoldings ? `${partialHoldings} holding(s) missing quantity, buy price or CMP are excluded` : '';
+  const investedEl = $('sumInvested');
+  const currentEl = $('sumCurrentVal');
+  if (investedEl) {
+    investedEl.textContent = hasPortfolio ? formatINR(totalInvested) : '—';
+    investedEl.title = partialHoldings ? `${partialHoldings} holding(s) missing quantity, buy price or CMP are excluded` : '';
+  }
+  if (currentEl) {
+    currentEl.textContent = hasPortfolio ? formatINR(totalCurrent) : '—';
+    currentEl.title = partialHoldings ? `${partialHoldings} holding(s) missing quantity, buy price or CMP are excluded` : '';
+  }
 
   const plEl = $('sumTotalPl');
   const plPctEl = $('sumTotalPlPct');
-  if (hasPortfolio) {
-    const net = totalCurrent - totalInvested;
-    const pct = totalInvested > 0 ? (net / totalInvested) * 100 : 0;
-    plEl.textContent = formatINR(net);
-    plEl.className = `text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-rose-600' : ''}`;
-    plPctEl.textContent = `${formatPct(pct)}${partialHoldings ? ` • ${partialHoldings} partial` : ''}`;
-    plPctEl.className = `text-[10px] font-mono mt-1 ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-rose-600' : 'text-slate-400'}`;
-  } else {
-    plEl.textContent = '—';
-    plEl.className = 'text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate';
-    plPctEl.textContent = partialHoldings ? `${partialHoldings} holding(s) need qty/buy price` : 'Add qty & buy price';
-    plPctEl.className = 'text-[10px] font-mono text-slate-400 mt-1';
+  if (plEl && plPctEl) {
+    if (hasPortfolio) {
+      const net = totalCurrent - totalInvested;
+      const pct = totalInvested > 0 ? (net / totalInvested) * 100 : 0;
+      plEl.textContent = formatINR(net);
+      plEl.className = `text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-rose-600' : ''}`;
+      plPctEl.textContent = `${formatPct(pct)}${partialHoldings ? ` • ${partialHoldings} partial` : ''}`;
+      plPctEl.className = `text-[10px] font-mono mt-1 ${net > 0 ? 'text-emerald-600' : net < 0 ? 'text-rose-600' : 'text-slate-400'}`;
+    } else {
+      plEl.textContent = '—';
+      plEl.className = 'text-base sm:text-lg font-extrabold font-mono mt-0.5 truncate';
+      plPctEl.textContent = partialHoldings ? `${partialHoldings} holding(s) need qty/buy price` : 'Add qty & buy price';
+      plPctEl.className = 'text-[10px] font-mono text-slate-400 mt-1';
+    }
   }
+}
 
-  $('sumBestStock').textContent = bestPct !== null ? bestSymbol : '—';
-  $('sumBestPct').textContent = bestPct !== null ? formatPct(bestPct) : 'Awaiting MCP prices';
-  $('sumWorstStock').textContent = worstPct !== null ? worstSymbol : '—';
-  $('sumWorstPct').textContent = worstPct !== null ? formatPct(worstPct) : 'Awaiting MCP prices';
+function topRecommendationRows(niftyOnly, limit = 5) {
+  const best = new Map();
+  for (const rec of recsState.items) {
+    if (niftyOnly && !rec.inNifty50) continue;
+    if (!Number.isFinite(rec.upsidePct)) continue;
+    const previous = best.get(rec.symbol);
+    if (!previous || rec.upsidePct > previous.upsidePct) best.set(rec.symbol, rec);
+  }
+  return [...best.values()]
+    .sort((a, b) => b.upsidePct - a.upsidePct)
+    .slice(0, limit);
+}
+
+function renderTopRecommendations() {
+  const paint = (id, niftyOnly) => {
+    const list = $(id);
+    if (!list) return;
+    const rows = topRecommendationRows(niftyOnly);
+    if (!rows.length) {
+      list.innerHTML = `<li class="dash-recs-empty">${recsState.loading ? 'Loading broker calls…' : 'Open Recommendations'}</li>`;
+      return;
+    }
+    list.innerHTML = rows.map(rec => {
+      const pct = `${rec.upsidePct > 0 ? '+' : ''}${rec.upsidePct.toFixed(1)}%`;
+      const title = [rec.symbol, rec.broker, rec.rating, rec.target > 0 ? `₹${rec.target}` : ''].filter(Boolean).join(' • ');
+      return `<li title="${escapeHtml(title)}"><span class="sym">${escapeHtml(rec.symbol)}</span><span class="${rec.upsidePct >= 0 ? 'up' : 'down'}">${pct}</span></li>`;
+    }).join('');
+  };
+  paint('sumTopRecs', false);
+  paint('sumTopNiftyRecs', true);
+  if (summaryModalKind) paintSummaryModal();
+}
+
+let summaryModalKind = null;
+
+function paintSummaryModal() {
+  if (!summaryModalKind) return;
+  const niftyOnly = summaryModalKind === 'nifty-recs';
+  const rows = topRecommendationRows(niftyOnly);
+  const title = $('summaryModalTitle');
+  const subtitle = $('summaryModalSubtitle');
+  const body = $('summaryModalBody');
+  if (title) title.textContent = niftyOnly ? 'Top 5 from Nifty 50' : 'Top 5 Recommendations';
+  if (subtitle) {
+    subtitle.textContent = niftyOnly
+      ? 'Highest implied upside among Nifty 50 broker calls'
+      : 'Highest implied upside across all broker calls';
+  }
+  if (!body) return;
+  if (!rows.length) {
+    body.innerHTML = `<div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+      ${recsState.loading ? 'Loading broker calls…' : 'No recommendations loaded yet. Open the Recommendations tab to fetch broker calls.'}
+    </div>`;
+    return;
+  }
+  body.innerHTML = rows.map((rec, index) => {
+    const upside = Number.isFinite(rec.upsidePct)
+      ? `${rec.upsidePct > 0 ? '+' : ''}${rec.upsidePct.toFixed(2)}%`
+      : '—';
+    const upsideClass = rec.upsidePct >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+    const meta = [
+      rec.broker,
+      rec.rating,
+      rec.target > 0 ? `Target ${formatINR(rec.target)}` : '',
+      rec.ltp > 0 ? `CMP ${formatINR(rec.ltp)}` : ''
+    ].filter(Boolean).join(' • ');
+    const link = rec.url
+      ? ` • <a href="${escapeHtml(rec.url)}" target="_blank" rel="noopener" class="text-blue-600 dark:text-blue-400 underline">Source</a>`
+      : '';
+    return `<div class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60">
+      <div class="flex items-center justify-between gap-2">
+        <strong class="font-mono text-blue-700 dark:text-blue-400">${index + 1}. ${escapeHtml(rec.symbol)}</strong>
+        <span class="font-mono font-bold ${upsideClass}">${upside}</span>
+      </div>
+      <div class="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${escapeHtml(meta)}</div>
+      <div class="text-[10px] text-slate-400 mt-0.5">${rec.reportDate ? `Report ${formatDateDDMMYYYY(rec.reportDate)}` : 'Report date n/a'}${link}</div>
+    </div>`;
+  }).join('');
+}
+
+function openSummaryModal(kind) {
+  summaryModalKind = kind;
+  paintSummaryModal();
+  openModal('modalSummary');
+}
+
+function closeSummaryModal() {
+  closeModal('modalSummary');
+  summaryModalKind = null;
+}
+
+function detailRow(label, value, valueClass = '') {
+  return `<div class="flex items-start justify-between gap-3 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+    <span class="text-[10px] uppercase tracking-wide font-bold text-slate-400 shrink-0">${escapeHtml(label)}</span>
+    <span class="text-right font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200 ${valueClass}">${value}</span>
+  </div>`;
+}
+
+function openRowDetails(title, subtitle) {
+  const titleEl = $('rowDetailsTitle');
+  const subtitleEl = $('rowDetailsSubtitle');
+  if (titleEl) titleEl.textContent = title;
+  if (subtitleEl) {
+    subtitleEl.textContent = subtitle;
+    subtitleEl.title = subtitle;
+  }
+  openModal('modalRowDetails');
+}
+
+function openNiftyRowDetails(symbol) {
+  const row = niftyRows().find(item => item.symbol === symbol);
+  if (!row) return;
+  const { quote, analyst, metrics } = row;
+  const targetUrl = stockAnalysisForecastUrl(row.symbol);
+  const body = $('rowDetailsBody');
+  if (!body) return;
+  body.innerHTML = [
+    detailRow('Company', escapeHtml(row.name)),
+    detailRow('Sector', escapeHtml(row.industry)),
+    detailRow('Series / ISIN', `${escapeHtml(row.series || 'EQ')} • ${escapeHtml(row.isin || '—')}`),
+    detailRow('CMP', formatINR(metrics.cmp), 'text-[13px] font-bold'),
+    detailRow('Day change', quote ? formatPct(quote.changePct) : '—'),
+    detailRow('Open / Prev close', `${formatINR(quote?.open)} / ${formatINR(quote?.prevClose)}`),
+    detailRow('Day high / low', `${formatINR(quote?.high)} / ${formatINR(quote?.low)}`),
+    detailRow('Volume', formatVolume(quote?.volume)),
+    detailRow('52-week high', formatINR(metrics.high52), 'text-emerald-600 dark:text-emerald-400'),
+    detailRow('52-week low', formatINR(metrics.low52), 'text-rose-600 dark:text-rose-400'),
+    detailRow('Below 52W high', metrics.belowHighPct === null ? '—' : `${metrics.belowHighPct.toFixed(2)}%`),
+    detailRow('Position in 52W range', metrics.rangePositionPct === null ? '—' : `${metrics.rangePositionPct.toFixed(1)}%`),
+    detailRow('Analyst target', metrics.target === null ? '—' : `<a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 dark:text-emerald-400 underline">${formatINR(metrics.target)}</a>`, 'text-emerald-600 dark:text-emerald-400'),
+    detailRow('Implied upside', metrics.upsidePct === null ? '—' : formatPct(metrics.upsidePct)),
+    detailRow('Target range', analyst?.low != null && analyst?.high != null ? `${formatINR(analyst.low)} – ${formatINR(analyst.high)}` : '—'),
+    detailRow('Consensus', analyst?.consensus ? escapeHtml(analyst.consensus) : 'No rating'),
+    detailRow('Analysts', analyst?.count ?? analyst?.targetCount ?? '—'),
+    detailRow('Rating split', analyst
+      ? `Strong Buy ${analyst.strongBuy ?? 0} • Buy ${analyst.buy ?? 0} • Hold ${analyst.hold ?? 0} • Sell ${analyst.sell ?? 0} • Strong Sell ${analyst.strongSell ?? 0}`
+      : '—'),
+    detailRow('Target as of', escapeHtml(formatAnalystUpdated(analyst?.updated))),
+    detailRow('Quote updated', quote?.updatedAt ? escapeHtml(String(quote.updatedAt)) : '—'),
+    detailRow('Quote source', escapeHtml(quote?.source || 'NSE MCP')),
+    detailRow('Target source', escapeHtml(analyst?.source || 'StockAnalysis / S&P Global'))
+  ].join('');
+  openRowDetails(row.symbol, `${row.name} • ${row.industry}`);
+}
+
+function openRecRowDetails(id) {
+  const rec = recsState.items.find(item => item.id === id);
+  if (!rec) return;
+  const body = $('rowDetailsBody');
+  if (!body) return;
+  const link = rec.url
+    ? `<a href="${escapeHtml(rec.url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 underline">Open source</a>`
+    : '—';
+  body.innerHTML = [
+    detailRow('Company', escapeHtml(rec.name)),
+    detailRow('Broker / Analyst', escapeHtml(rec.broker)),
+    detailRow('Call / Rating', escapeHtml(rec.rating)),
+    detailRow('CMP', rec.ltp ? `${formatINR(rec.ltp)} <span class="text-[9px] text-slate-400">(${escapeHtml(rec.ltpSource || 'report LTP')})</span>` : '—'),
+    detailRow('Target price', formatINR(rec.target), 'text-[13px] font-bold text-emerald-600 dark:text-emerald-400'),
+    detailRow('Implied upside', rec.upsidePct === null ? '—' : formatPct(rec.upsidePct)),
+    detailRow('Report date', rec.reportDate ? formatDateDDMMYYYY(rec.reportDate) : '—'),
+    detailRow('Nifty 50', rec.inNifty50 ? 'Yes' : 'No'),
+    detailRow('Source', escapeHtml(rec.source)),
+    detailRow('Publisher', escapeHtml(rec.publisher || rec.source)),
+    detailRow('Headline', escapeHtml(rec.title || '—')),
+    detailRow('Link', link)
+  ].join('');
+  openRowDetails(rec.symbol, `${rec.name} • ${rec.broker}`);
 }
 
 function renderTiles(stocks) {
@@ -2509,6 +2801,7 @@ function syncControls() {
 
 function renderAll() {
   renderSummaryCards();
+  renderTopRecommendations();
   const tabCount = $('tabWatchlistCount');
   if (tabCount) tabCount.textContent = String(appState.stocks.length);
   renderNiftyTable();
@@ -3539,9 +3832,26 @@ function initPwa() {
 function setupEventListeners() {
   $('btnOpenAddModal')?.addEventListener('click', () => openAddStockModal());
   $('btnOpenSettings')?.addEventListener('click', openSettingsModal);
+  $('btnOpenAbout')?.addEventListener('click', () => openModal('modalAbout'));
   $('btnOpenDataModal')?.addEventListener('click', () => openModal('modalDataTransfer'));
   $('stockForm')?.addEventListener('submit', handleSaveStock);
   $('btnRefreshAll')?.addEventListener('click', refreshAll);
+
+  const dashboardCards = $('dashboardCards');
+  if (dashboardCards) {
+    dashboardCards.addEventListener('click', event => {
+      const card = event.target.closest('[data-summary]');
+      if (card) openSummaryModal(card.dataset.summary);
+    });
+    dashboardCards.addEventListener('keydown', event => {
+      const card = event.target.closest('[data-summary]');
+      if (!card) return;
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        openSummaryModal(card.dataset.summary);
+      }
+    });
+  }
 
   $('btnThemeToggle')?.addEventListener('click', () => {
     applyTheme(appState.theme === 'dark' ? 'light' : 'dark');
@@ -3635,6 +3945,16 @@ function setupEventListeners() {
       closeModal('modalSettings');
     } else if (action === 'close-data') {
       closeModal('modalDataTransfer');
+    } else if (action === 'close-summary') {
+      closeSummaryModal();
+    } else if (action === 'row-nifty') {
+      openNiftyRowDetails(target.dataset.symbol);
+    } else if (action === 'row-rec') {
+      openRecRowDetails(target.dataset.recId);
+    } else if (action === 'close-row-details') {
+      closeModal('modalRowDetails');
+    } else if (action === 'close-about') {
+      closeModal('modalAbout');
     } else if (action === 'save-settings') {
       saveSettings();
     } else if (action === 'export-csv') {

@@ -1,6 +1,6 @@
 {
   "name": "nse-stock-tracker",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "Private NSE watchlist and portfolio tracker with live quotes from NSE MCP.",
