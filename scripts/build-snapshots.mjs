@@ -9,7 +9,7 @@
 // The GitHub Actions workflow .github/workflows/refresh-data.yml runs it on a
 // schedule and commits the refreshed files.
 
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseNiftyConstituentsCsv } from '../lib.js';
@@ -32,6 +32,54 @@ async function writeJson(name, payload) {
   const target = resolve(DATA_DIR, name);
   await writeFile(target, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
   console.log(`wrote data/${name} (${JSON.stringify(payload).length} bytes)`);
+}
+
+async function readExisting(name) {
+  try {
+    return JSON.parse(await readFile(resolve(DATA_DIR, name), 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+function recommendationKey(rec) {
+  return rec.id || [rec.source, rec.symbol, rec.broker, rec.reportDate || '', rec.target].join('|');
+}
+
+function mergeRecommendations(existing, fresh) {
+  if (!existing?.recommendations?.length) return fresh;
+  const freshCount = Number(fresh.sources?.trendlyne?.count) || 0;
+  const existingCount = Number(existing.sources?.trendlyne?.count) || 0;
+  // Trendlyne blocks scheduled runners (HTTP 405). Keep the last successful
+  // Trendlyne calls rather than silently dropping the whole source.
+  if (freshCount >= Math.max(3, existingCount * 0.5) || existingCount === 0) return fresh;
+
+  const byKey = new Map();
+  for (const rec of existing.recommendations) {
+    if (/trendlyne/i.test(rec.source || '')) byKey.set(recommendationKey(rec), rec);
+  }
+  for (const rec of fresh.recommendations || []) byKey.set(recommendationKey(rec), rec);
+
+  const recommendations = [...byKey.values()]
+    .sort((a, b) => String(b.reportDate || '').localeCompare(String(a.reportDate || '')) || (b.target || 0) - (a.target || 0))
+    .slice(0, 250);
+  const liveQuotes = recommendations.filter(rec => rec.ltpSource === 'NSE MCP live quote').length;
+
+  return {
+    ...fresh,
+    recommendations,
+    count: recommendations.length,
+    liveQuotes,
+    sources: {
+      ...fresh.sources,
+      trendlyne: {
+        ...(existing.sources?.trendlyne || {}),
+        stale: true,
+        note: 'Trendlyne was unreachable from the scheduled runner; keeping the last successful snapshot.'
+      }
+    },
+    note: `${fresh.note || ''} Trendlyne calls are from the last successful snapshot.`.trim()
+  };
 }
 
 async function buildNifty() {
@@ -111,8 +159,9 @@ async function main() {
   }
 
   try {
-    const recommendations = await getRecommendations(false);
-    await writeJson('recommendations.json', recommendations);
+    const fresh = await getRecommendations(false);
+    const merged = mergeRecommendations(await readExisting('recommendations.json'), fresh);
+    await writeJson('recommendations.json', merged);
     written++;
   } catch (error) {
     console.error(`recommendations.json skipped: ${error.message}`);
@@ -124,7 +173,11 @@ async function main() {
   }
 }
 
-main().catch(error => {
-  console.error(error);
-  process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
+}
+
+export { mergeRecommendations, recommendationKey, buildUniverseQuotes };

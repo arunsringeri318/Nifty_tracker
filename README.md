@@ -205,7 +205,9 @@ snapshots instead of `/api/nifty` and `/api/recommendations`:
 Generate them locally with `npm run snapshot`. The
 `.github/workflows/refresh-data.yml` workflow rebuilds them every 30 minutes
 during market hours and deploys the site through GitHub Pages artifacts, so the
-repository history is not bloated by data commits.
+repository history is not bloated by data commits. If Trendlyne blocks the
+scheduled runner (HTTP 405), the last successful Trendlyne calls are merged with
+the fresh news headlines.
 
 On a static host the source pill reads **NSE MCP • Static snapshot** and the
 tables disclose the snapshot time. Live watchlist quotes and instant refreshes
