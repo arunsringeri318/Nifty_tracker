@@ -392,6 +392,8 @@ function getAnalysts(force) {
   return cachedPayload('nifty:analysts', ANALYST_TTL_MS, loadAnalysts, { force });
 }
 
+export { getConstituents, getQuotes, getAnalysts, getRecommendations, fetchNseQuote, mapLimit };
+
 async function handleNiftyApi(response, url) {
   const force = flag(url.searchParams.get('refresh'));
   try {
@@ -842,11 +844,15 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
-server.listen(PORT, HOST, () => {
-  const label = HOST === '0.0.0.0' ? 'localhost' : HOST;
-  console.log(`NSE Stock Tracker running at http://${label}:${PORT}`);
-  console.log(`Proxy endpoints: /mcp/live and /mcp/bhavcopy`);
-  console.log(`Nifty 50 API: /api/nifty (quotes + analyst targets)`);
-  console.log(`Recommendations API: /api/recommendations (Trendlyne + broker headlines)`);
-  console.log('Press Ctrl+C to stop.');
-});
+const invokedDirectly = process.argv[1]
+  && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invokedDirectly) {
+  server.listen(PORT, HOST, () => {
+    const label = HOST === '0.0.0.0' ? 'localhost' : HOST;
+    console.log(`NSE Stock Tracker running at http://${label}:${PORT}`);
+    console.log(`Proxy endpoints: /mcp/live and /mcp/bhavcopy`);
+    console.log(`Nifty 50 API: /api/nifty (quotes + analyst targets)`);
+    console.log(`Recommendations API: /api/recommendations (Trendlyne + broker headlines)`);
+    console.log('Press Ctrl+C to stop.');
+  });
+}

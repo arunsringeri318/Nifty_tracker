@@ -1,0 +1,61 @@
+name: Refresh market data snapshots
+
+# GitHub Pages is static, so the app reads data/*.json instead of calling
+# /api/nifty and /api/recommendations. This workflow regenerates those files,
+# then deploys the site as a Pages artifact (no commits, no history bloat).
+# Times are UTC: 03:30-10:30 is 09:00-16:00 IST on weekdays.
+
+on:
+  schedule:
+    - cron: '*/30 3-10 * * 1-5'
+    - cron: '0 12 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run parser tests
+        run: npm test
+
+      - name: Build market snapshots
+        run: node scripts/build-snapshots.mjs
+
+      - name: Assemble static site
+        run: |
+          mkdir -p _site
+          cp index.html app.js lib.js sw.js manifest.webmanifest _site/
+          cp -r icons data _site/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

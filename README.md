@@ -1,4 +1,4 @@
-# NSE Stock Tracker v2.2
+# NSE Stock Tracker v2.3
 
 A private, installable NSE watchlist, portfolio tracker, Nifty 50 dashboard and
 broker-recommendation aggregator. It is a fixed copy of the original single-file
@@ -192,6 +192,36 @@ endpoints above, so it is not an open proxy.
 
 You can host the static files (HTML/JS/icons) anywhere; only the proxy needs to
 be reachable by the browser.
+
+## Static hosting / GitHub Pages
+
+GitHub Pages cannot run `server.mjs`, so the hosted app reads generated JSON
+snapshots instead of `/api/nifty` and `/api/recommendations`:
+
+- `data/nifty.json` — Nifty 50 constituents, quotes and analyst targets
+- `data/quotes.json` — Nifty 500 quote snapshot (also used for watchlist CMPs)
+- `data/recommendations.json` — Trendlyne + broker-headline recommendations
+
+Generate them locally with `npm run snapshot`. The
+`.github/workflows/refresh-data.yml` workflow rebuilds them every 30 minutes
+during market hours and deploys the site through GitHub Pages artifacts, so the
+repository history is not bloated by data commits.
+
+On a static host the source pill reads **NSE MCP • Static snapshot** and the
+tables disclose the snapshot time. Live watchlist quotes and instant refreshes
+still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
+
+## What changed in v2.3
+
+- **Works on GitHub Pages without a server.** Generated `data/*.json` snapshots
+  feed the Nifty 50, Recommendations and watchlist views; `/api/*` and `/mcp/*`
+  are no longer called from static hosting.
+- **Scheduled refresh workflow.** GitHub Actions rebuilds the snapshots during
+  market hours and deploys the site, with parser tests before every deploy.
+- **Clearer static-host states.** The source pill shows *Static snapshot*, and
+  missing snapshots show a snapshot-specific message rather than HTTP 404/405.
+- **No more raw 405 HTML.** Proxy errors explain that static hosts cannot run
+  `server.mjs` and point to the Custom Worker option.
 
 ## What changed in v2.2
 

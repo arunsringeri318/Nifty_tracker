@@ -250,6 +250,37 @@ function isStaticHosting() {
   return /\.(github\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|surge\.sh)$/.test(host);
 }
 
+// Static hosts cannot run server.mjs. The GitHub Actions workflow publishes
+// JSON snapshots under /data, which the hosted app reads instead of /api/*.
+const staticSnapshotCache = new Map();
+
+function fetchStaticSnapshot(file, force = false) {
+  if (force) staticSnapshotCache.delete(file);
+  if (!staticSnapshotCache.has(file)) {
+    const url = new URL(`./data/${file}`, window.location.href);
+    url.searchParams.set('v', String(Math.floor(Date.now() / 60000)));
+    const promise = fetch(url.href, { cache: 'no-store' })
+      .then(response => {
+        if (!response.ok) throw new Error(`snapshot HTTP ${response.status}`);
+        return response.json();
+      });
+    staticSnapshotCache.set(file, promise);
+  }
+  return staticSnapshotCache.get(file);
+}
+
+async function fetchNiftySnapshot(path, force = false) {
+  const data = await fetchStaticSnapshot('nifty.json', force);
+  if (path === 'constituents') return data?.constituents || { constituents: [] };
+  if (path === 'quotes') return data?.quotes || { quotes: {} };
+  if (path === 'analysts') return data?.analysts || { analysts: {} };
+  return data;
+}
+
+function useStaticQuotes(settings) {
+  return isStaticHosting() && settings.proxyMode !== 'custom';
+}
+
 function resolveEndpoint(kind, settings) {
   const target = kind === 'live'
     ? (settings.mcpLiveUrl || NSE_LIVE_URL)
@@ -543,6 +574,33 @@ async function fetchQuote(symbol, settings, { force = false } = {}) {
     return { ...baseQuote(normalized, 'Manual Mode'), name: master?.name || `${normalized} Equity` };
   }
 
+  if (useStaticQuotes(settings)) {
+    try {
+      const snapshot = await fetchStaticSnapshot('quotes.json');
+      const raw = snapshot?.quotes?.[normalized];
+      if (raw && Number(raw.ltp) > 0) {
+        return {
+          ...baseQuote(normalized, raw.source || 'NSE MCP static snapshot', true),
+          ...raw,
+          symbol: normalized,
+          name: master?.name || raw.name || `${normalized} Equity`,
+          source: raw.source || 'NSE MCP static snapshot',
+          mcpSuccess: true,
+          snapshotAsOf: snapshot.generatedAt || null
+        };
+      }
+      return {
+        ...baseQuote(normalized, 'Static snapshot has no quote'),
+        errors: [`${normalized} is not in the static quote snapshot. Add a Custom Worker proxy in Settings for live prices.`]
+      };
+    } catch (error) {
+      return {
+        ...baseQuote(normalized, 'Static snapshot unavailable'),
+        errors: [`Static quote snapshot unavailable (${error.message}). Add a Custom Worker proxy in Settings.`]
+      };
+    }
+  }
+
   const cacheKey = `${normalized}|${settings.proxyMode}|${settings.apiBaseUrl}|${settings.mcpLiveUrl}|${settings.mcpBhavcopyUrl}`;
   const cached = mcpState.cache.get(cacheKey);
   if (!force && cached && Date.now() - cached.time < CORE_QUOTE_TTL_MS) {
@@ -573,6 +631,31 @@ async function fetchQuote(symbol, settings, { force = false } = {}) {
   if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') {
     errors.push('Open the app through server.mjs or configure a proxy URL in Settings.');
   }
+
+  // A worker may be configured but temporarily unreachable; on static hosting
+  // fall back to the last published snapshot rather than showing no price.
+  if (isStaticHosting()) {
+    try {
+      const snapshot = await fetchStaticSnapshot('quotes.json');
+      const raw = snapshot?.quotes?.[normalized];
+      if (raw && Number(raw.ltp) > 0) {
+        const quote = {
+          ...baseQuote(normalized, raw.source || 'NSE MCP static snapshot', true),
+          ...raw,
+          symbol: normalized,
+          name: master?.name || raw.name || `${normalized} Equity`,
+          source: raw.source || 'NSE MCP static snapshot',
+          mcpSuccess: true,
+          snapshotAsOf: snapshot.generatedAt || null
+        };
+        mcpState.cache.set(cacheKey, { quote, time: Date.now() });
+        return quote;
+      }
+    } catch {
+      // Fall through to the normal unavailable result.
+    }
+  }
+
   const source = errors.length ? 'MCP unavailable' : 'No matching quote';
   return { ...baseQuote(normalized, source), errors };
 }
@@ -719,19 +802,29 @@ function niftyApiUrl(path, force) {
 }
 
 async function fetchNiftyApi(path, force) {
+  if (isStaticHosting()) return fetchNiftySnapshot(path, force);
   const url = niftyApiUrl(path, force);
   if (!url) throw new Error('Nifty batch API requires the local server.');
-  const response = await fetch(url, { cache: 'no-store' });
-  let payload = null;
   try {
-    payload = await response.json();
-  } catch {
-    // Fall through to the status error.
+    const response = await fetch(url, { cache: 'no-store' });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // Fall through to the status error.
+    }
+    if (!response.ok) {
+      throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
+    }
+    return payload;
+  } catch (error) {
+    // Static hosts without server.mjs return HTML 404/405. Fall back to the
+    // committed snapshots so the tabs still work.
+    if (/HTTP (404|405)/.test(error.message)) {
+      return fetchNiftySnapshot(path, force);
+    }
+    throw error;
   }
-  if (!response.ok) {
-    throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
-  }
-  return payload;
 }
 
 async function loadNiftyConstituents(force) {
@@ -813,12 +906,17 @@ async function loadNiftyQuotes(force = false) {
     niftyState.quotes = sanitizeQuoteMap(data?.quotes);
     niftyState.quotesFetchedAt = typeof data?.fetchedAt === 'string' ? data.fetchedAt : new Date().toISOString();
     niftyState.quotesSource = typeof data?.source === 'string' ? data.source : '';
+    if (isStaticHosting() && niftyState.quotesSource) niftyState.quotesSource += ' (static snapshot)';
     niftyState.quotesWarnings = Array.isArray(data?.errors) ? data.errors.slice(0, 60) : [];
     if (data?.stale) niftyState.quotesWarnings.push({ error: 'Server returned a cached snapshot.' });
   } catch (error) {
     niftyState.quotesError = `Batch quotes unavailable: ${error.message}`;
     const ok = await loadNiftyQuotesFallback();
-    if (!ok) niftyState.quotesError = `${niftyState.quotesError} Start server.mjs or use the direct MCP fallback.`;
+    if (!ok) {
+      niftyState.quotesError = isStaticHosting()
+        ? 'No static quote snapshot is published yet. Run the Refresh data workflow (or add a Custom Worker proxy) for live prices.'
+        : `${niftyState.quotesError} Start server.mjs or use the direct MCP fallback.`;
+    }
   } finally {
     niftyState.loadingQuotes = false;
     niftyState.quotesFallbackProgress = null;
@@ -843,10 +941,13 @@ async function loadNiftyAnalysts(force = false) {
     niftyState.analysts = sanitizeAnalystMap(data?.analysts);
     niftyState.analystsFetchedAt = typeof data?.fetchedAt === 'string' ? data.fetchedAt : new Date().toISOString();
     niftyState.analystsSource = typeof data?.source === 'string' ? data.source : '';
+    if (isStaticHosting() && niftyState.analystsSource) niftyState.analystsSource += ' (static snapshot)';
     niftyState.analystsWarnings = Array.isArray(data?.errors) ? data.errors.slice(0, 60) : [];
     if (data?.stale) niftyState.analystsWarnings.push({ error: 'Server returned cached targets.' });
   } catch (error) {
-    niftyState.analystsError = 'Analyst targets need the local server because StockAnalysis blocks direct browser requests. Start server.mjs and refresh.';
+    niftyState.analystsError = isStaticHosting()
+      ? 'Analyst targets are not in the static snapshot yet. Run the Refresh data workflow or open Settings to add a proxy.'
+      : 'Analyst targets need the local server because StockAnalysis blocks direct browser requests. Start server.mjs and refresh.';
   } finally {
     niftyState.loadingAnalysts = false;
     updateNiftyStatus();
@@ -1387,19 +1488,33 @@ function recsApiUrl(force) {
 }
 
 async function fetchRecsApi(force) {
+  if (isStaticHosting()) {
+    const data = await fetchStaticSnapshot('recommendations.json', force);
+    if (!data || !Array.isArray(data.recommendations)) {
+      throw new Error('Recommendations snapshot is not available yet.');
+    }
+    return data;
+  }
   const url = recsApiUrl(force);
   if (!url) throw new Error('Recommendations need the local server.');
-  const response = await fetch(url, { cache: 'no-store' });
-  let payload = null;
   try {
-    payload = await response.json();
-  } catch {
-    // Fall through to the status error.
+    const response = await fetch(url, { cache: 'no-store' });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // Fall through to the status error.
+    }
+    if (!response.ok) {
+      throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
+    }
+    return payload;
+  } catch (error) {
+    if (/HTTP (404|405)/.test(error.message)) {
+      return fetchStaticSnapshot('recommendations.json', force);
+    }
+    throw error;
   }
-  if (!response.ok) {
-    throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
-  }
-  return payload;
 }
 
 async function loadRecommendations(force = false) {
@@ -1427,10 +1542,13 @@ async function loadRecommendations(force = false) {
       recsState.notes = Array.isArray(data?.quoteErrors) && data.quoteErrors.length
         ? [`${data.quoteErrors.length} symbol(s) had no live quote; report LTP is shown instead.`]
         : [];
+      if (isStaticHosting()) recsState.notes.push('Static snapshot — refreshed by the scheduled data workflow.');
       populateRecsBrokers();
       saveRecsCache();
     } catch (error) {
-      recsState.error = `${error.message} Start server.mjs, then refresh.`;
+      recsState.error = isStaticHosting()
+        ? 'No recommendations snapshot is published yet. Run the Refresh data workflow or add a Custom Worker proxy in Settings.'
+        : `${error.message} Start server.mjs, then refresh.`;
     } finally {
       recsState.loading = false;
       recsState.lastLoadAt = Date.now();
@@ -2377,7 +2495,7 @@ function syncControls() {
       if (!window.location.protocol.startsWith('http')) {
         badge.textContent = 'NSE MCP • Start server.mjs';
       } else if (isStaticHosting()) {
-        badge.textContent = 'NSE MCP • Worker needed';
+        badge.textContent = 'NSE MCP • Static snapshot';
       } else {
         badge.textContent = 'NSE MCP • Local proxy';
       }
@@ -2989,9 +3107,10 @@ async function refreshAll() {
   if (button) button.disabled = false;
 
   if (updated > 0) {
-    showToast(`Updated ${updated} stock(s)${failed ? `, ${failed} failed` : ''}.`, failed ? 'warning' : 'success');
-  } else if (appState.settings.proxyMode === 'same_origin' && isStaticHosting()) {
-    showToast('This static site cannot run the NSE proxy. Deploy worker.js and set a Custom Worker URL in Settings.', 'warning');
+    const prefix = useStaticQuotes(appState.settings) ? 'Updated from static snapshot:' : 'Updated';
+    showToast(`${prefix} ${updated} stock(s)${failed ? `, ${failed} failed` : ''}.`, failed ? 'warning' : 'success');
+  } else if (useStaticQuotes(appState.settings)) {
+    showToast('No snapshot quotes matched your watchlist. Run the Refresh data workflow, or add a Custom Worker proxy in Settings.', 'warning');
   } else {
     showToast('No live quotes were returned. Check the proxy in Settings.', 'warning');
   }
@@ -3123,7 +3242,7 @@ function updateProxyModeUI() {
       if (!window.location.protocol.startsWith('http')) {
         hint.textContent = 'Same-origin proxy needs the app to be opened through server.mjs. Add a worker URL instead.';
       } else if (isStaticHosting()) {
-        hint.textContent = 'This site is static, so /mcp/live cannot run here (HTTP 405). Deploy worker.js and choose Custom Worker / Proxy URL.';
+        hint.textContent = 'Static hosting reads data/nifty.json, data/quotes.json and data/recommendations.json. For live prices, deploy worker.js and choose Custom Worker / Proxy URL.';
       } else {
         hint.textContent = `Using this app's own server at ${window.location.origin}/mcp/live. Start it with "node server.mjs".`;
       }
