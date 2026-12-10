@@ -170,6 +170,13 @@ Limitations to keep in mind:
 - **Direct Browser Call** — no proxy. Useful only in unusual environments; NSE
   will normally reject it with a CORS error.
 
+> **GitHub Pages / Netlify / Vercel note:** these are static hosts, so
+> `/mcp/live` returns **HTTP 405** — they cannot run `server.mjs`. The app
+> detects this and recommends a worker. Deploy `worker.js` (below), then choose
+> **Custom Worker / Proxy URL**. Live prices, Nifty 50 quotes/analyst targets and
+> recommendations all need that proxy; the watchlist, manual entries, theming and
+> offline cache still work without live data.
+
 ## Deploying the proxy to Cloudflare Workers
 
 `worker.js` is a ready-to-deploy Worker. It only forwards to the two NSE MCP

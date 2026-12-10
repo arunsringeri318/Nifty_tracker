@@ -161,17 +161,18 @@
     .dark .sub-bar { background: rgba(30,41,59,0.6); border-top-color: var(--line); }
     .btn-add-stock {
       background: var(--brand); color: #fff; border: none;
-      border-radius: 9999px; padding: 0.7rem 1.55rem; font-size: 0.95rem; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 0.55rem; box-shadow: 0 4px 10px -2px rgba(30,58,138,0.4);
+      border-radius: 9999px; padding: 0.5rem 1.05rem; font-size: 0.82rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 0.4rem; box-shadow: 0 3px 8px -2px rgba(30,58,138,0.35);
     }
-    .btn-add-stock:hover { background: var(--brand-600); box-shadow: 0 6px 12px -2px rgba(30,58,138,0.5); }
-    .dark .btn-add-stock { background: var(--brand-600); box-shadow: 0 4px 10px -2px rgba(59,130,246,0.4); }
+    .btn-add-stock:hover { background: var(--brand-600); box-shadow: 0 5px 10px -2px rgba(30,58,138,0.45); }
+    .dark .btn-add-stock { background: var(--brand-600); box-shadow: 0 3px 8px -2px rgba(59,130,246,0.35); }
     .dark .btn-add-stock:hover { background: #2563eb; }
     .source-pill {
-      display: inline-flex; align-items: center; gap: 0.5rem;
+      display: inline-flex; align-items: center; gap: 0.4rem;
       background: #fff; border: 1px solid #bfdbfe; color: var(--brand);
-      border-radius: 9999px; padding: 0.5rem 1rem; font-size: 12px; font-weight: 800;
+      border-radius: 9999px; padding: 0.35rem 0.75rem; font-size: 11px; font-weight: 800;
     }
+    .source-pill i { font-size: 9px; }
     .dark .source-pill { background: var(--card); border-color: var(--line); color: #60a5fa; }
     .source-dot { width: 7px; height: 7px; border-radius: 50%; background: #1d4ed8; }
     .dark .source-dot { background: #60a5fa; }
@@ -179,8 +180,8 @@
     /* --- Search card --- */
     .search-card { background: #e8f1ff; border: 1px solid #bfdbfe; }
     .dark .search-card { background: #0f1d3a; border-color: #1e3a8a; }
-    .search-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 10px -2px rgba(29,78,216,0.5); }
-    .search-title { color: #0f2557; font-weight: 900; font-size: 15px; line-height: 1.25; }
+    .search-icon { width: 36px; height: 36px; min-width: 36px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; box-shadow: 0 3px 8px -2px rgba(29,78,216,0.45); }
+    .search-title { color: #0f2557; font-weight: 900; font-size: 14px; line-height: 1.25; }
     .search-title-sub { color: #1e3a8a; font-weight: 700; font-size: 12px; }
     .dark .search-title { color: #dbeafe; }
     .dark .search-title-sub { color: #93c5fd; }
@@ -478,7 +479,7 @@
 
     <!-- Global NSE Stock Explorer Search Box -->
     <section class="relative no-print">
-      <div class="search-card rounded-2xl p-3 sm:p-4 shadow-sm border border-blue-200/60 dark:border-blue-900/30">
+      <div class="search-card rounded-2xl p-2.5 sm:p-3 shadow-sm border border-blue-200/60 dark:border-blue-900/30">
         <div class="flex items-start gap-3">
           <div class="search-icon"><i class="ph-bold ph-magnifying-glass"></i></div>
           <div class="min-w-0 flex-1">
@@ -496,9 +497,9 @@
             id="globalStockSearch"
             autocomplete="off"
             placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
-            class="search-input w-full pl-10 pr-4 py-2.5 text-base focus:ring-2 focus:outline-none"
+            class="search-input w-full pl-10 pr-4 py-2 text-base focus:ring-2 focus:outline-none"
           />
-          <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-blue-400 text-base"></i>
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-2.5 text-blue-400 text-base"></i>
           <button id="btnClearGlobalSearch" class="hidden absolute right-3 top-2.5 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-blue-900 dark:hover:text-white">Clear</button>
         </div>
         <!-- Global Explorer Results Dropdown -->

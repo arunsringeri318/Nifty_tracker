@@ -1,4 +1,4 @@
-const VERSION = 'nse-tracker-v2.2.0';
+const VERSION = 'nse-tracker-v2.2.1';
 const CORE_CACHE = `${VERSION}-core`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 

@@ -241,6 +241,15 @@ function resetMcpConnection() {
   mcpState.cache.clear();
 }
 
+// GitHub Pages, Netlify, Vercel and similar static hosts cannot run server.mjs,
+// so /mcp/live returns an HTML 404/405 instead of an MCP response.
+function isStaticHosting() {
+  if (!window.location.protocol.startsWith('http')) return false;
+  const host = window.location.hostname.toLowerCase();
+  if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') return false;
+  return /\.(github\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|surge\.sh)$/.test(host);
+}
+
 function resolveEndpoint(kind, settings) {
   const target = kind === 'live'
     ? (settings.mcpLiveUrl || NSE_LIVE_URL)
@@ -312,7 +321,14 @@ async function rpcRequest(info, body, { timeout = REQUEST_TIMEOUT_MS } = {}) {
 
     const text = await response.text();
     if (!response.ok) {
-      const detail = text.replace(/\s+/g, ' ').slice(0, 220);
+      const looksHtml = /^\s*</.test(text);
+      const detail = looksHtml ? '' : text.replace(/\s+/g, ' ').slice(0, 220);
+      if (info.mode === 'same_origin' && (response.status === 404 || response.status === 405)) {
+        throw new Error(
+          `HTTP ${response.status} — /mcp/${info.kind} is not available on this host. ` +
+          'Static hosting (e.g. GitHub Pages) cannot run server.mjs; add a Custom Worker proxy in Settings.'
+        );
+      }
       throw new Error(`HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
     }
     const parsed = parseRpcText(text);
@@ -2358,9 +2374,13 @@ function syncControls() {
     if (appState.settings.dataSourceMode === 'manual') {
       badge.textContent = 'Manual Entry';
     } else if (appState.settings.proxyMode === 'same_origin') {
-      badge.textContent = window.location.protocol.startsWith('http')
-        ? 'NSE MCP • Local proxy'
-        : 'NSE MCP • Start server.mjs';
+      if (!window.location.protocol.startsWith('http')) {
+        badge.textContent = 'NSE MCP • Start server.mjs';
+      } else if (isStaticHosting()) {
+        badge.textContent = 'NSE MCP • Worker needed';
+      } else {
+        badge.textContent = 'NSE MCP • Local proxy';
+      }
     } else if (appState.settings.proxyMode === 'custom') {
       badge.textContent = 'NSE MCP • Custom proxy';
     } else {
@@ -2970,6 +2990,8 @@ async function refreshAll() {
 
   if (updated > 0) {
     showToast(`Updated ${updated} stock(s)${failed ? `, ${failed} failed` : ''}.`, failed ? 'warning' : 'success');
+  } else if (appState.settings.proxyMode === 'same_origin' && isStaticHosting()) {
+    showToast('This static site cannot run the NSE proxy. Deploy worker.js and set a Custom Worker URL in Settings.', 'warning');
   } else {
     showToast('No live quotes were returned. Check the proxy in Settings.', 'warning');
   }
@@ -3098,9 +3120,13 @@ function updateProxyModeUI() {
   const hint = $('proxyModeHint');
   if (hint) {
     if (mode === 'same_origin') {
-      hint.textContent = window.location.protocol.startsWith('http')
-        ? `Using this app's own server at ${window.location.origin}/mcp/live. Start it with "node server.mjs".`
-        : 'Same-origin proxy needs the app to be opened through server.mjs. Add a worker URL instead.';
+      if (!window.location.protocol.startsWith('http')) {
+        hint.textContent = 'Same-origin proxy needs the app to be opened through server.mjs. Add a worker URL instead.';
+      } else if (isStaticHosting()) {
+        hint.textContent = 'This site is static, so /mcp/live cannot run here (HTTP 405). Deploy worker.js and choose Custom Worker / Proxy URL.';
+      } else {
+        hint.textContent = `Using this app's own server at ${window.location.origin}/mcp/live. Start it with "node server.mjs".`;
+      }
     } else if (mode === 'custom') {
       hint.textContent = 'Use a Cloudflare Worker or another proxy that accepts ?url=… and forwards POST requests.';
     } else {
