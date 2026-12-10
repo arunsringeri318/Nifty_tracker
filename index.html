@@ -48,7 +48,7 @@
       --ink: #0f172a;
       --muted: #64748b;
       --line: #e2e8f0;
-      --bg: #f8fafc;
+      --bg: #eef4ff;
       --card: #ffffff;
       --green: #15803d;
       --green-light: #dcfce7;
@@ -128,21 +128,30 @@
       font-size: 1.125rem; font-weight: 900; box-shadow: 0 4px 6px -1px rgba(37,99,235,0.35);
     }
     .dark .brand-mark { background: var(--brand-600); color: #fff; box-shadow: 0 4px 6px -1px rgba(59,130,246,0.45); }
+    .brand-mark i { font-size: 1.35rem; }
     .app-title { color: #fff !important; font-weight: 900; letter-spacing: -0.01em; }
     .app-title-sm { color: rgba(255,255,255,0.8); font-size: 11px; }
     .badge-v22 { background: rgba(255,255,255,0.16); color: #bfdbfe; border: 1px solid rgba(255,255,255,0.3); }
 
-    /* --- Market status bar: light green --- */
+    /* --- Market status strip: light green rounded bar --- */
     .market-bar {
-      background: var(--green-light);
-      border-bottom: 1px solid rgba(34,197,94,0.25);
+      background: transparent !important;
+      border: none !important;
       color: #14532d;
+      padding: 0.5rem 0.75rem 0;
     }
-    .dark .market-bar { background: var(--green-light); color: #86efac; border-bottom-color: rgba(74,222,128,0.25); }
-    .market-bar .text-slate-500, .market-bar .text-slate-400,
-    .dark .market-bar .dark\\:text-slate-500, .dark .market-bar .dark\\:text-slate-400 { color: #15803d !important; }
-    .dark .market-bar .text-slate-500, .dark .market-bar .text-slate-400 { color: #4ade80 !important; }
-    .market-dot { width: 8px; height: 8px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 2px rgba(255,255,255,0.6); }
+    .market-strip {
+      background: var(--green-light);
+      border: 1px solid rgba(34,197,94,0.28);
+      border-radius: 14px;
+      color: #14532d;
+      padding: 0.5rem 0.85rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    }
+    .dark .market-strip { background: var(--green-light); color: #86efac; border-color: rgba(74,222,128,0.25); }
+    .market-strip .text-slate-500, .market-strip .text-slate-400 { color: #15803d !important; }
+    .dark .market-strip .text-slate-500, .dark .market-strip .text-slate-400 { color: #4ade80 !important; }
+    .market-dot { width: 9px; height: 9px; border-radius: 50%; background: #15803d; box-shadow: 0 0 0 2px rgba(255,255,255,0.65); }
     .dark .market-dot { background: #4ade80; box-shadow: 0 0 0 2px rgba(15,23,42,0.6); }
     .market-text { font-weight: 800; font-size: 12px; }
     .ist-clock { font-variant-numeric: tabular-nums; letter-spacing: 0.02em; font-weight: 800; }
@@ -152,34 +161,38 @@
     .dark .sub-bar { background: rgba(30,41,59,0.6); border-top-color: var(--line); }
     .btn-add-stock {
       background: var(--brand); color: #fff; border: none;
-      border-radius: 16px; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 800;
-      display: inline-flex; align-items: center; gap: 0.6rem; box-shadow: 0 4px 6px -1px rgba(30,58,138,0.35);
+      border-radius: 9999px; padding: 0.7rem 1.55rem; font-size: 0.95rem; font-weight: 800;
+      display: inline-flex; align-items: center; gap: 0.55rem; box-shadow: 0 4px 10px -2px rgba(30,58,138,0.4);
     }
-    .btn-add-stock:hover { background: var(--brand-600); box-shadow: 0 6px 8px -1px rgba(30,58,138,0.45); }
-    .dark .btn-add-stock { background: var(--brand-600); box-shadow: 0 4px 6px -1px rgba(59,130,246,0.35); }
+    .btn-add-stock:hover { background: var(--brand-600); box-shadow: 0 6px 12px -2px rgba(30,58,138,0.5); }
+    .dark .btn-add-stock { background: var(--brand-600); box-shadow: 0 4px 10px -2px rgba(59,130,246,0.4); }
     .dark .btn-add-stock:hover { background: #2563eb; }
     .source-pill {
       display: inline-flex; align-items: center; gap: 0.5rem;
-      background: #fff; border: 1px solid var(--line); color: var(--brand);
-      border-radius: 12px; padding: 0.45rem 0.85rem 0.45rem 0.75rem; font-size: 12px; font-weight: 800;
+      background: #fff; border: 1px solid #bfdbfe; color: var(--brand);
+      border-radius: 9999px; padding: 0.5rem 1rem; font-size: 12px; font-weight: 800;
     }
     .dark .source-pill { background: var(--card); border-color: var(--line); color: #60a5fa; }
     .source-dot { width: 7px; height: 7px; border-radius: 50%; background: #1d4ed8; }
     .dark .source-dot { background: #60a5fa; }
 
     /* --- Search card --- */
-    .search-card { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); }
-    .dark .search-card { background: var(--brand-light); border-color: rgba(59,130,246,0.25); }
-    .search-title { color: var(--brand); font-weight: 800; font-size: 14px; }
-    .search-title .ph-magnifying-glass { color: #2563eb; }
+    .search-card { background: #e8f1ff; border: 1px solid #bfdbfe; }
+    .dark .search-card { background: #0f1d3a; border-color: #1e3a8a; }
+    .search-icon { width: 46px; height: 46px; min-width: 46px; border-radius: 50%; background: #1d4ed8; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 10px -2px rgba(29,78,216,0.5); }
+    .search-title { color: #0f2557; font-weight: 900; font-size: 15px; line-height: 1.25; }
+    .search-title-sub { color: #1e3a8a; font-weight: 700; font-size: 12px; }
+    .dark .search-title { color: #dbeafe; }
+    .dark .search-title-sub { color: #93c5fd; }
     .search-helper { color: #1d4ed8; font-size: 10px; }
-    .search-input { background: #fff; border: 1px solid #93c5fd; color: var(--brand); }
-    .search-input::placeholder { color: #93c5fd; }
+    .search-input { background: #fff; border: 1px solid #93c5fd; color: #0f2557; border-radius: 9999px; }
+    .search-input::placeholder { color: #93a7c4; }
     .search-input:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); outline: none; }
-    .dark .search-input { background: var(--card); border-color: #1e3a8a; color: #93c5fd; }
-    .dark .search-input::placeholder { color: #3b82f6; }
+    .dark .search-input { background: var(--card); border-color: #1e3a8a; color: #dbeafe; }
+    .dark .search-input::placeholder { color: #64748b; }
     .dark .search-input:focus { border-color: #60a5fa; box-shadow: 0 0 0 3px rgba(96,165,250,0.2); outline: none; }
-    .search-side { color: #1d4ed8; font-size: 10px; font-weight: 700; text-align: right; }
+    .search-side { color: #1d4ed8; font-size: 11px; font-weight: 700; line-height: 1.4; text-align: left; }
+    .dark .search-side { color: #93c5fd; }
 
     /* --- Tabs ---
        app.js toggles the Tailwind state classes on .tab-btn at runtime, so the
@@ -191,31 +204,48 @@
     .dark .tab-btn { color: #93c5fd; }
     .dark .tab-btn:hover { color: #bfdbfe; background: rgba(255,255,255,0.06); }
     .tab-btn.active-tab:not(.text-slate-600),
-    .tab-btn.text-sky-700 { background: #fff !important; color: var(--brand) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.06) !important; }
+    .tab-btn.text-sky-700 { background: #1d4ed8 !important; color: #fff !important; box-shadow: 0 3px 8px -2px rgba(29,78,216,0.55) !important; }
     .dark .tab-btn.active-tab:not(.text-slate-600),
-    .dark .tab-btn.text-sky-700 { background: #1e293b !important; color: #bfdbfe !important; }
+    .dark .tab-btn.text-sky-700 { background: #2563eb !important; color: #fff !important; }
     .tab-btn.text-slate-600 { background: transparent !important; color: #1d4ed8 !important; box-shadow: none !important; }
     .dark .tab-btn.text-slate-600 { color: #93c5fd !important; }
     .tab-badge { font-size: 10px; font-family: ui-monospace, SFMono-Regular, monospace; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 8px; background: rgba(255,255,255,0.55); color: #1d4ed8; }
     .tab-btn.active-tab:not(.text-slate-600) .tab-badge,
-    .tab-btn.text-sky-700 .tab-badge { background: var(--brand-light); color: var(--brand); }
+    .tab-btn.text-sky-700 .tab-badge { background: rgba(255,255,255,0.22); color: #fff; }
     .dark .tab-badge { background: rgba(30,58,138,0.35); color: #93c5fd; }
-    .dark .tab-btn.text-sky-700 .tab-badge { background: #1e3a8a; color: #bfdbfe; }
+    .dark .tab-btn.text-sky-700 .tab-badge { background: rgba(255,255,255,0.2); color: #fff; }
 
-    /* --- Dashboard cards --- */
-    .dash-card { border-radius: 16px; color: #fff; padding: 1rem; display: flex; flex-direction: column; justify-content: space-between; min-height: 130px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06); }
-    .dash-card .dash-title { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.92; margin-bottom: 0.55rem; display: flex; align-items: center; justify-content: space-between; }
-    .dash-card .dash-number { font-size: 2rem; font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin-bottom: 0.35rem; line-height: 1.1; }
-    .dash-card .dash-sub { font-size: 10px; opacity: 0.85; margin-top: auto; }
-    .dash-icon { width: 32px; height: 32px; border-radius: 10px; background: rgba(255,255,255,0.2); display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-left: 0.5rem; }
-    .dash-green { background: var(--green); }
-    .dash-orange { background: var(--orange); }
-    .dash-purple { background: var(--purple); }
-    .dash-teal { background: var(--teal); }
-    .dash-emerald { background: #166534; }
-    .dash-red { background: var(--red); }
-    .dash-number.pl-positive { color: #dcfce7; }
-    .dash-number.pl-negative { color: #fee2e2; }
+    /* --- Dashboard cards: solid colour header + light body --- */
+    .dash-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 3px 8px -2px rgba(15,23,42,0.10); color: var(--ink); }
+    .dash-head { background: var(--dash); color: #fff; padding: 0.55rem 0.8rem; display: flex; align-items: center; gap: 0.45rem; font-size: 12px; font-weight: 800; letter-spacing: 0.01em; }
+    .dash-head i { font-size: 15px; }
+    .dash-body { padding: 0.6rem 0.8rem 0.7rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex: 1; min-width: 0; }
+    .dash-main { min-width: 0; }
+    .dash-number, #sumTotalPl { font-size: 1.55rem; font-weight: 900; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; line-height: 1.05; margin: 0; }
+    .dash-number { color: var(--ink); }
+    .dash-meta { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.3rem; font-size: 11px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .dash-meta .up { color: #16a34a; }
+    .dash-meta .down { color: #dc2626; }
+    .dash-meta .flat { color: var(--muted); }
+    .dash-sub { font-size: 10px; color: var(--muted); margin-top: 0.3rem; line-height: 1.3; }
+    #sumTotalPlPct { font-size: 10px; margin-top: 0.3rem; line-height: 1.3; }
+    .dash-badge { width: 46px; height: 46px; min-width: 46px; border-radius: 50%; background: var(--dash-tint); color: var(--dash); display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; }
+    .dash-green { --dash: #16a34a; --dash-tint: #dcfce7; }
+    .dash-orange { --dash: #ea580c; --dash-tint: #ffedd5; }
+    .dash-purple { --dash: #7c3aed; --dash-tint: #f3e8ff; }
+    .dash-teal { --dash: #0d9488; --dash-tint: #ccfbf1; }
+    .dash-emerald { --dash: #166534; --dash-tint: #dcfce7; }
+    .dash-red { --dash: #dc2626; --dash-tint: #fee2e2; }
+    .dash-emerald .dash-sub { color: var(--green); }
+    .dash-red .dash-sub { color: var(--red); }
+    .dark .dash-card { background: var(--card); }
+    .dark .dash-number { color: var(--ink); }
+    .dark .dash-green { --dash: #22c55e; --dash-tint: rgba(34,197,94,0.18); }
+    .dark .dash-orange { --dash: #fb923c; --dash-tint: rgba(251,146,60,0.18); }
+    .dark .dash-purple { --dash: #a855f7; --dash-tint: rgba(168,85,247,0.18); }
+    .dark .dash-teal { --dash: #2dd4bf; --dash-tint: rgba(45,212,191,0.18); }
+    .dark .dash-emerald { --dash: #22c55e; --dash-tint: rgba(34,197,94,0.18); }
+    .dark .dash-red { --dash: #f87171; --dash-tint: rgba(248,113,113,0.18); }
 
     /* --- Watchlist toolbar (state classes are rewritten by app.js) --- */
     .view-toggle { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); border-radius: 14px; display: inline-flex; padding: 4px; }
@@ -225,36 +255,46 @@
     .dark .view-toggle-btn { color: #93c5fd; }
     .dark .view-toggle-btn:hover { color: #bfdbfe; background: rgba(255,255,255,0.06); }
     .view-toggle-btn.active-view:not(.text-slate-600),
-    .view-toggle-btn.text-sky-700 { background: #fff !important; color: var(--brand) !important; box-shadow: 0 1px 2px rgba(0,0,0,0.07) !important; }
+    .view-toggle-btn.text-sky-700 { background: #1d4ed8 !important; color: #fff !important; box-shadow: 0 3px 8px -2px rgba(29,78,216,0.55) !important; }
     .dark .view-toggle-btn.active-view:not(.text-slate-600),
-    .dark .view-toggle-btn.text-sky-700 { background: #1e293b !important; color: #bfdbfe !important; }
+    .dark .view-toggle-btn.text-sky-700 { background: #2563eb !important; color: #fff !important; }
     .view-toggle-btn.text-slate-600 { background: transparent !important; color: #1d4ed8 !important; box-shadow: none !important; }
     .dark .view-toggle-btn.text-slate-600 { color: #93c5fd !important; }
 
     .filter-pill { border: 1px solid transparent; transition: all 0.15s; }
     .filter-pill.active-pill:not(.text-slate-600),
-    .filter-pill.bg-sky-700 { background: var(--brand) !important; color: #fff !important; border-color: var(--brand) !important; }
+    .filter-pill.bg-sky-700 { background: #1d4ed8 !important; color: #fff !important; border-color: #1d4ed8 !important; }
     .filter-pill.text-slate-600 { background: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
     .dark .filter-pill.text-slate-600 { background: var(--card) !important; color: #94a3b8 !important; border-color: var(--line) !important; }
-    .filter-pill:hover:not(.bg-sky-700):not(.active-pill) { background: #e2e8f0 !important; color: var(--brand) !important; }
-    .dark .filter-pill:hover:not(.bg-sky-700):not(.active-pill) { background: #334155 !important; color: #60a5fa !important; }
+    .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="gainers"] { background: #dcfce7 !important; color: #15803d !important; border-color: #bbf7d0 !important; }
+    .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="losers"] { background: #fee2e2 !important; color: #dc2626 !important; border-color: #fecaca !important; }
+    .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="unchanged"] { background: #e2e8f0 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+    .filter-pill:hover:not(.bg-sky-700):not(.active-pill)[data-filter="all"] { background: #dbeafe !important; color: #1d4ed8 !important; }
+    .filter-pill:hover:not(.bg-sky-700):not(.active-pill)[data-filter="gainers"] { background: #bbf7d0 !important; color: #15803d !important; }
+    .filter-pill:hover:not(.bg-sky-700):not(.active-pill)[data-filter="losers"] { background: #fecaca !important; color: #b91c1c !important; }
+    .filter-pill:hover:not(.bg-sky-700):not(.active-pill)[data-filter="unchanged"] { background: #cbd5e1 !important; color: #334155 !important; }
+    .dark .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="gainers"] { background: rgba(34,197,94,0.16) !important; color: #4ade80 !important; border-color: rgba(34,197,94,0.28) !important; }
+    .dark .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="losers"] { background: rgba(248,113,113,0.16) !important; color: #f87171 !important; border-color: rgba(248,113,113,0.28) !important; }
+    .dark .filter-pill:not(.active-pill):not(.bg-sky-700)[data-filter="unchanged"] { background: rgba(148,163,184,0.16) !important; color: #94a3b8 !important; border-color: rgba(148,163,184,0.28) !important; }
 
-    .sig-buy { color: var(--brand); font-weight: 800; }
-    .sig-sell { color: var(--red); font-weight: 800; }
-    .sig-hold { color: var(--orange); font-weight: 800; }
+    .sig-buy, .sig-sell, .sig-hold { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%; font-size: 10px; font-weight: 900; color: #fff; }
+    .sig-buy { background: #16a34a; }
+    .sig-sell { background: #dc2626; }
+    .sig-hold { background: #f59e0b; }
     .sig-na { color: var(--muted); font-weight: 800; }
 
     /* --- Stock tiles --- */
     #tilesContainer > div {
-      border-radius: 16px !important; padding: 1rem !important;
-      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06) !important;
-      border-width: 1px !important;
+      border-radius: 14px !important; padding: 0.65rem !important;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.08) !important;
+      border-width: 1px !important; border-bottom-width: 1px !important;
+      border-bottom-color: var(--line) !important;
     }
-    #tilesContainer > div .text-xs.sm\\:text-sm.font-extrabold { font-size: 1rem !important; font-weight: 900 !important; color: var(--ink) !important; }
-    #tilesContainer > div .text-sm.sm\\:text-base { font-size: 1.25rem !important; font-weight: 900 !important; letter-spacing: -0.02em; }
-    #tilesContainer > div .text-\\[9px\\].text-slate-400 { font-size: 10px !important; color: var(--muted) !important; }
-    #tilesContainer > div .text-\\[10px\\].font-mono { font-size: 11px !important; }
-    #tilesContainer > div [data-action="toggle-favorite"] i { font-size: 1.35rem; }
+    #tilesContainer > div .text-xs.sm\\:text-sm.font-extrabold { font-size: 0.82rem !important; font-weight: 900 !important; color: var(--ink) !important; }
+    #tilesContainer > div .text-sm.sm\\:text-base { font-size: 1.05rem !important; font-weight: 900 !important; letter-spacing: -0.01em; }
+    #tilesContainer > div .text-\\[9px\\].text-slate-400 { font-size: 9px !important; color: var(--muted) !important; }
+    #tilesContainer > div .text-\\[10px\\].font-mono { font-size: 10px !important; }
+    #tilesContainer > div [data-action="toggle-favorite"] i { font-size: 1.15rem; }
 
     /* --- Tables (watchlist / nifty / recs) --- */
     .data-table thead { background: var(--brand-light) !important; color: var(--brand) !important; }
@@ -337,7 +377,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2">
       <!-- Brand -->
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="brand-mark flex-shrink-0">₹</div>
+        <div class="brand-mark flex-shrink-0"><i class="ph-bold ph-chart-line-up"></i></div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="app-title text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
@@ -385,32 +425,36 @@
   </header>
 
   <!-- Market status bar: light green -->
-  <div class="market-bar no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 text-xs font-semibold">
-      <div class="flex items-center gap-2">
-        <span id="marketStatusDot" class="market-dot"></span>
-        <span id="marketStatusText" class="market-text">Market Closed</span>
-      </div>
-      <div class="flex items-center gap-3 px-3 py-0.5 rounded-xl bg-white/60 dark:bg-white/10">
-        <span class="text-xs">IST <strong id="headerClock" class="ist-clock">--:--:--</strong></span>
-        <span class="text-[10px] opacity-70">|</span>
-        <span class="text-xs">Updated: <strong id="lastUpdatedHeader" class="ist-clock">—</strong></span>
+  <div class="market-bar no-print hidden md:block">
+    <div class="max-w-7xl mx-auto">
+      <div class="market-strip text-xs font-semibold">
+        <div class="flex items-center gap-2">
+          <span id="marketStatusDot" class="market-dot"></span>
+          <span id="marketStatusText" class="market-text">Market Closed</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs">IST <strong id="headerClock" class="ist-clock">--:--:--</strong></span>
+          <span class="text-[10px] opacity-70">|</span>
+          <span class="text-xs">Upd <strong id="lastUpdatedHeader" class="ist-clock">—</strong></span>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- Mobile status bar: light green -->
-  <div class="md:hidden market-bar px-3 py-1.5 border-b border-green-200/60 dark:border-green-900/30 flex items-center justify-between text-[11px] font-semibold">
-    <div class="flex items-center gap-1.5">
-      <span id="marketStatusDotMob" class="market-dot"></span>
-      <span id="marketStatusTextMob" class="market-text">Market Closed</span>
+  <div class="md:hidden market-bar">
+    <div class="market-strip text-[11px] font-semibold">
+      <div class="flex items-center gap-1.5">
+        <span id="marketStatusDotMob" class="market-dot"></span>
+        <span id="marketStatusTextMob" class="market-text">Market Closed</span>
+      </div>
+      <span class="text-xs opacity-80" title="Live IST clock · last successful data refresh">IST <strong id="headerClockMob" class="ist-clock">--:--:--</strong> <span class="opacity-60">·</span> Upd <strong id="lastUpdatedHeaderMob" class="ist-clock">—</strong></span>
     </div>
-    <span class="text-xs opacity-80" title="Live IST clock · last successful data refresh">IST <strong id="headerClockMob" class="ist-clock">--:--:--</strong> <span class="opacity-60">·</span> Upd <strong id="lastUpdatedHeaderMob" class="ist-clock">—</strong></span>
   </div>
 
   <!-- Sub-bar with + Add Stock button -->
   <div class="sub-bar no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <button id="btnOpenAddModal" class="btn-add-stock flex-shrink-0">
         <i class="ph-bold ph-plus-circle"></i>
         <span>Add Stock</span>
@@ -430,29 +474,32 @@
   </div>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-4">
 
     <!-- Global NSE Stock Explorer Search Box -->
     <section class="relative no-print">
       <div class="search-card rounded-2xl p-3 sm:p-4 shadow-sm border border-blue-200/60 dark:border-blue-900/30">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div>
-            <label for="globalStockSearch" class="block text-xs font-bold text-blue-900 dark:text-blue-300 mb-1.5 flex items-center gap-1.5">
-              <span><i class="ph-bold ph-magnifying-glass"></i> Explore All NSE Stocks (Fetch MCP Quotes, Details &amp; Analyst Consensus)</span>
+        <div class="flex items-start gap-3">
+          <div class="search-icon"><i class="ph-bold ph-magnifying-glass"></i></div>
+          <div class="min-w-0 flex-1">
+            <label for="globalStockSearch" class="search-title block cursor-pointer">
+              Explore All NSE Stocks
+              <span class="search-title-sub block">(Fetch MCP Quotes) &middot; Details &amp; Analyst Consensus</span>
             </label>
-            <span class="search-helper">Type Symbol, Company Name, ISIN, or Sector</span>
           </div>
-          <div class="relative w-full lg:w-96">
-            <input
-              type="text"
-              id="globalStockSearch"
-              autocomplete="off"
-              placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
-              class="search-input w-full pl-10 pr-4 py-2.5 text-base rounded-xl focus:ring-2 focus:outline-none"
-            />
-            <i class="ph ph-magnifying-glass absolute left-3 top-3 text-blue-400 text-base"></i>
-            <button id="btnClearGlobalSearch" class="hidden absolute right-3 top-3 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-blue-900 dark:hover:text-white">Clear</button>
-          </div>
+          <div class="hidden sm:block w-px self-stretch bg-blue-200/70 dark:bg-blue-800/60"></div>
+          <label for="globalStockSearch" class="search-side hidden sm:block cursor-pointer">Type Symbol,<br>Company Name,<br>ISIN, or Sector</label>
+        </div>
+        <div class="relative mt-2.5">
+          <input
+            type="text"
+            id="globalStockSearch"
+            autocomplete="off"
+            placeholder="Search e.g. RELIANCE, TCS, TATAMOTORS, HDFCBANK, INFOSYS, ZOMATO, HAL..."
+            class="search-input w-full pl-10 pr-4 py-2.5 text-base focus:ring-2 focus:outline-none"
+          />
+          <i class="ph ph-magnifying-glass absolute left-3.5 top-3 text-blue-400 text-base"></i>
+          <button id="btnClearGlobalSearch" class="hidden absolute right-3 top-2.5 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-blue-900 dark:hover:text-white">Clear</button>
         </div>
         <!-- Global Explorer Results Dropdown -->
         <div id="globalSearchDropdown" class="hidden absolute left-0 right-0 mt-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-xl z-40 max-h-80 overflow-y-auto custom-scrollbar"></div>
@@ -481,53 +528,83 @@
     </nav>
 
     <!-- Watchlist view (existing functionality) -->
-    <div id="watchlistView" role="tabpanel" aria-labelledby="tabWatchlist" class="space-y-5">
+    <div id="watchlistView" role="tabpanel" aria-labelledby="tabWatchlist" class="space-y-4">
 
     <!-- Summary Cards -->
     <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
       <div class="dash-card dash-green">
-        <div class="dash-title">Stocks Tracked <i class="ph-bold ph-chart-line-up dash-icon text-xs opacity-90">📈</i></div>
-        <div id="sumTotalStocks" class="dash-number">0</div>
-        <div class="text-[10px] mt-1 flex items-center gap-1.5 font-mono opacity-90">
-          <span class="text-green-200 font-bold" id="sumGainers">0▲</span>
-          <span class="text-red-200 font-bold" id="sumLosers">0▼</span>
-          <span class="opacity-75" id="sumUnchanged">0—</span>
+        <div class="dash-head"><i class="ph-bold ph-chart-bar"></i><span>Stocks Tracked</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumTotalStocks" class="dash-number">0</div>
+            <div class="dash-meta">
+              <span class="up" id="sumGainers">0▲</span>
+              <span class="down" id="sumLosers">0▼</span>
+              <span class="flat" id="sumUnchanged">0—</span>
+            </div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-trend-up"></i></div>
         </div>
       </div>
 
       <div class="dash-card dash-orange">
-        <div class="dash-title">Total Invested <i class="ph-bold ph-coins dash-icon text-xs opacity-90">🪙</i></div>
-        <div id="sumInvested" class="dash-number truncate">—</div>
-        <div class="dash-sub">Qty &times; Purchase Price</div>
+        <div class="dash-head"><i class="ph-bold ph-coins"></i><span>Total Invested</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumInvested" class="dash-number truncate">—</div>
+            <div class="dash-sub">Qty &times; Purchase Price</div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-currency-inr"></i></div>
+        </div>
       </div>
 
       <div class="dash-card dash-purple">
-        <div class="dash-title">Current Value <i class="ph-bold ph-arrow-trending-up dash-icon text-xs opacity-90">📊</i></div>
-        <div id="sumCurrentVal" class="dash-number truncate">—</div>
-        <div class="dash-sub">Qty &times; MCP CMP</div>
+        <div class="dash-head"><i class="ph-bold ph-trend-up"></i><span>Current Value</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumCurrentVal" class="dash-number truncate">—</div>
+            <div class="dash-sub">Qty &times; MCP CMP</div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-chart-bar"></i></div>
+        </div>
       </div>
 
       <div class="dash-card dash-teal">
-        <div class="dash-title">Total P&amp;L <i class="ph-bold ph-percent dash-icon text-xs opacity-90">%</i></div>
-        <div id="sumTotalPl" class="dash-number truncate">—</div>
-        <div id="sumTotalPlPct" class="dash-sub">—</div>
+        <div class="dash-head"><i class="ph-bold ph-percent"></i><span>Total P&amp;L</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumTotalPl" class="dash-number truncate">—</div>
+            <div id="sumTotalPlPct" class="dash-sub">—</div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-percent"></i></div>
+        </div>
       </div>
 
       <div class="dash-card dash-emerald">
-        <div class="dash-title">Best Performer <i class="ph-bold ph-trophy dash-icon text-xs opacity-90">🏆</i></div>
-        <div id="sumBestStock" class="dash-number truncate">—</div>
-        <div id="sumBestPct" class="dash-sub">From added price</div>
+        <div class="dash-head"><i class="ph-bold ph-trophy"></i><span>Best Performer</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumBestStock" class="dash-number truncate">—</div>
+            <div id="sumBestPct" class="dash-sub">From added price</div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-trophy"></i></div>
+        </div>
       </div>
 
       <div class="dash-card dash-red">
-        <div class="dash-title">Worst Performer <i class="ph-bold ph-trending-down dash-icon text-xs opacity-90">📉</i></div>
-        <div id="sumWorstStock" class="dash-number truncate">—</div>
-        <div id="sumWorstPct" class="dash-sub">From added price</div>
+        <div class="dash-head"><i class="ph-bold ph-trend-down"></i><span>Worst Performer</span></div>
+        <div class="dash-body">
+          <div class="dash-main">
+            <div id="sumWorstStock" class="dash-number truncate">—</div>
+            <div id="sumWorstPct" class="dash-sub">From added price</div>
+          </div>
+          <div class="dash-badge"><i class="ph-bold ph-trend-down"></i></div>
+        </div>
       </div>
     </section>
 
     <!-- Watchlist Toolbar: Filter, Sort, Search & 3-Way View Toggle -->
-    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-xs space-y-3 no-print">
+    <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xs space-y-2.5 no-print">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <!-- View Toggle (Tiles / Table / Details) -->
         <div class="view-toggle">
@@ -627,7 +704,7 @@
 
     <!-- Nifty 50 View -->
     <section id="niftyView" role="tabpanel" aria-labelledby="tabNifty" class="hidden space-y-4" aria-label="Nifty 50 overview">
-      <div class="bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/30 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-900/30 rounded-2xl p-2.5 sm:p-3.5 shadow-xs space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 section-head">
@@ -781,7 +858,7 @@
 
     <!-- Stock Recommendations View -->
     <section id="recsView" role="tabpanel" aria-labelledby="tabRecs" class="hidden space-y-4" aria-label="Stock recommendations">
-      <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/30 rounded-2xl p-3 sm:p-4 shadow-xs space-y-4">
+      <div class="bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-900/30 rounded-2xl p-2.5 sm:p-3.5 shadow-xs space-y-3">
         <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
           <div>
             <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 section-head">
@@ -934,7 +1011,7 @@
   <!-- Footer Disclaimer -->
   <footer class="app-footer no-print py-5 px-4 text-center text-[11px] mt-8">
     <p class="max-w-3xl mx-auto leading-relaxed">
-      <strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v2.2) is for personal information and recordkeeping only and does not provide investment advice.
+      <i class="ph-bold ph-info mr-1"></i><strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v2.2) is for personal information and recordkeeping only and does not provide investment advice.
     </p>
     <p class="app-footer-meta max-w-3xl mx-auto mt-1.5">
       Quotes: NSE MCP &bull; Analyst targets: StockAnalysis.com (S&amp;P Global / TipRanks) &bull; Broker calls: Trendlyne &amp; public news headlines.
