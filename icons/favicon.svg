@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Nifty Tracker bull and chart icon">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#031c3d"/>
+      <stop offset="1" stop-color="#000b2a"/>
+    </linearGradient>
+    <linearGradient id="head" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe066"/>
+      <stop offset="1" stop-color="#fdcf03"/>
+    </linearGradient>
+    <linearGradient id="chart" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="28" fill="none" stroke="#0369a1" stroke-opacity=".45" stroke-width="1.5"/>
+
+  <!-- rising chart behind the bull -->
+  <path d="M8 55 L21 44 L30 49 L56 17" fill="none" stroke="url(#chart)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M45 18 H56 V29" fill="none" stroke="url(#chart)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- bull head -->
+  <path d="M19 29 C19 23 24 19 32 19 C40 19 45 23 45 29 L45 39 C45 48 39 54 32 56 C25 54 19 48 19 39 Z" fill="url(#head)"/>
+  <!-- horns -->
+  <path d="M21 25 C15 24 10 19 11 10 C19 12 24 18 25 23 Z" fill="#7dd3fc"/>
+  <path d="M43 25 C49 24 54 19 53 10 C45 12 40 18 39 23 Z" fill="#7dd3fc"/>
+  <!-- ears -->
+  <path d="M20 32 C14 31 10 34 10 38 C15 39 19 37 21 34 Z" fill="#7dd3fc"/>
+  <path d="M44 32 C50 31 54 34 54 38 C49 39 45 37 43 34 Z" fill="#7dd3fc"/>
+  <!-- face -->
+  <circle cx="26" cy="35" r="2.6" fill="#00102e"/>
+  <circle cx="38" cy="35" r="2.6" fill="#00102e"/>
+  <rect x="26" y="43" width="12" height="6.5" rx="3.25" fill="#00102e"/>
+  <circle cx="29.6" cy="46.2" r="1.1" fill="#ffe066"/>
+  <circle cx="34.4" cy="46.2" r="1.1" fill="#ffe066"/>
+</svg>

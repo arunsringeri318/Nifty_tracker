@@ -1,9 +1,13 @@
-# NSE Stock Tracker v3.1
+<div align="center">
+  <img src="assets/nifty-tracker-logo.png" width="220" alt="Nifty Tracker bull and chart logo" />
+  <h1>Nifty Tracker</h1>
+  <p><strong>Track • Analyze • Invest</strong></p>
+</div>
 
-A private, installable NSE watchlist, portfolio tracker, Nifty 50 dashboard, broker
-recommendation aggregator and IPO tracker. It is a fixed copy of the original
-single-file **NSE Stock Tracker v1.1** upload — the upload itself is kept
-unchanged as `index.original.html` for reference.
+**NSE Stock Tracker v3.1** is a private, installable NSE watchlist, portfolio
+tracker, Nifty 50 dashboard, broker recommendation aggregator and IPO tracker.
+It is a fixed copy of the original single-file **NSE Stock Tracker v1.1** upload
+— the upload itself is kept unchanged as `index.original.html` for reference.
 
 Prices come from NSE's public MCP servers, Nifty 50 analyst targets come from a
 third-party aggregator (StockAnalysis.com / S&P Global), broker calls are
@@ -403,10 +407,28 @@ still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
 | `worker.js` | Cloudflare Worker version of the proxy |
 | `manifest.webmanifest` | PWA manifest |
 | `sw.js` | Offline app-shell / asset cache |
-| `icons/` | PNG app icons (regular, maskable, Apple touch) |
+| `icons/` | App icons, favicons and maskable icon |
+| `assets/` | README logo and GitHub social preview banner |
 | `tests/parser.test.mjs` | Parser, import, CSV, metrics and Nifty tests |
 | `tests/ipo.test.mjs` | IPO parsers, listing estimate, status and scoring-threshold tests |
 | `index.original.html` | Untouched v1.1 upload, for reference |
+
+## Branding
+
+All artwork derives from one master logo so GitHub, the PWA home screen and the
+browser tab stay in sync.
+
+| Asset | File | Used for |
+| --- | --- | --- |
+| Logo | `assets/nifty-tracker-logo.png` | README header and promotions |
+| Social preview | `assets/social-preview.png` | GitHub repository social preview (1280 × 640) |
+| PWA icons | `icons/icon-192.png`, `icons/icon-512.png` | Installable app / home screen |
+| Maskable icon | `icons/icon-maskable-512.png` | Android adaptive icon |
+| Apple touch icon | `icons/apple-touch-icon.png` | iOS home screen |
+| Favicon | `icons/favicon.svg`, `icons/favicon-32.png` | Browser tab |
+
+Upload `assets/social-preview.png` in **GitHub → Settings → Social preview** to
+control how the repository is shared.
 
 ## Tests
 

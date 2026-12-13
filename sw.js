@@ -1,4 +1,4 @@
-const VERSION = 'nse-tracker-v3.1.0';
+const VERSION = 'nse-tracker-v3.1.0-branding';
 const CORE_CACHE = `${VERSION}-core`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -11,7 +11,10 @@ const CORE_ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/favicon.svg',
+  './icons/favicon-32.png',
+  './icons/favicon-64.png'
 ];
 
 const CDN_ASSETS = [
