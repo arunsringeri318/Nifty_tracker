@@ -7,7 +7,7 @@
 //   node scripts/build-snapshots.mjs
 //
 // The GitHub Actions workflow .github/workflows/refresh-data.yml runs it on a
-// schedule and commits the refreshed files.
+// schedule and deploys the refreshed files with the site.
 
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -18,6 +18,8 @@ import {
   getQuotes,
   getAnalysts,
   getRecommendations,
+  getIpoList,
+  getIpoDetail,
   fetchNseQuote,
   mapLimit
 } from '../server.mjs';
@@ -139,6 +141,57 @@ async function buildUniverseQuotes(niftyQuotes) {
   };
 }
 
+async function buildIpos() {
+  const list = await getIpoList(false);
+  const targets = (list.ipos || []).filter(item => item.status === 'open' || item.status === 'upcoming');
+  const existing = await readExisting('ipos.json');
+  const existingDetails = existing?.details || {};
+  const details = {};
+  const errors = [];
+
+  const results = await mapLimit(targets, 3, async item => {
+    try {
+      return { id: item.id, detail: await getIpoDetail(item.id, false) };
+    } catch (error) {
+      return {
+        id: item.id,
+        error: String(error.message || error),
+        stale: existingDetails[item.id] || null
+      };
+    }
+  });
+
+  for (const result of results) {
+    if (!result) continue;
+    if (result.detail) {
+      details[result.id] = result.detail;
+      continue;
+    }
+    // Keep the last successful analysis when a provider blocks the runner or
+    // times out, instead of dropping the score from the hosted app.
+    if (result.stale) {
+      details[result.id] = {
+        ...result.stale,
+        stale: true,
+        detailErrors: [
+          ...(Array.isArray(result.stale.detailErrors) ? result.stale.detailErrors : []),
+          { source: 'Snapshot refresh', error: result.error }
+        ]
+      };
+    } else {
+      errors.push({ id: result.id, error: result.error });
+    }
+  }
+
+  return {
+    ...list,
+    generatedAt: new Date().toISOString(),
+    details,
+    detailErrors: errors,
+    note: `${list.note || ''} Scores are precomputed for current and upcoming issues; older analyses are reused when a source is unavailable.`.trim()
+  };
+}
+
 async function main() {
   await mkdir(DATA_DIR, { recursive: true });
   let written = 0;
@@ -167,6 +220,14 @@ async function main() {
     console.error(`recommendations.json skipped: ${error.message}`);
   }
 
+  try {
+    const ipos = await buildIpos();
+    await writeJson('ipos.json', ipos);
+    written++;
+  } catch (error) {
+    console.error(`ipos.json skipped: ${error.message}`);
+  }
+
   if (!written) {
     console.error('No snapshot files were written.');
     process.exitCode = 1;
@@ -180,4 +241,4 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   });
 }
 
-export { mergeRecommendations, recommendationKey, buildUniverseQuotes };
+export { mergeRecommendations, recommendationKey, buildUniverseQuotes, buildIpos };

@@ -7,6 +7,14 @@ export const STORAGE_KEY = 'nse_stock_tracker_v2';
 export const LEGACY_STORAGE_KEY = 'nse_stock_tracker_v1.1_master';
 export const SCHEMA_VERSION = 2;
 
+// Default IPO verdict thresholds. scoreIpo() accepts an optional
+// `thresholds` input so a build can change these without touching the logic.
+export const IPO_SCORE_THRESHOLDS = Object.freeze({
+  apply: 75,
+  neutral: 50,
+  minConfidenceForApply: 0.6
+});
+
 export const NSE_MASTER = {
   RELIANCE: { symbol: 'RELIANCE', name: 'Reliance Industries Limited', isin: 'INE002A01018', series: 'EQ', sector: 'Energy', industry: 'Refineries & Marketing', marketCap: '₹19.8L Cr' },
   TCS: { symbol: 'TCS', name: 'Tata Consultancy Services Limited', isin: 'INE467B01029', series: 'EQ', sector: 'Technology', industry: 'IT Consulting & Software', marketCap: '₹14.9L Cr' },
@@ -902,6 +910,14 @@ function decodeHtmlEntities(text) {
     .replace(/&quot;/gi, '"')
     .replace(/&amp;/gi, '&')
     .replace(/&nbsp;/gi, ' ')
+    .replace(/&mdash;/gi, '—')
+    .replace(/&ndash;/gi, '–')
+    .replace(/&lsquo;/gi, '‘')
+    .replace(/&rsquo;/gi, '’')
+    .replace(/&ldquo;/gi, '“')
+    .replace(/&rdquo;/gi, '”')
+    .replace(/&hellip;/gi, '…')
+    .replace(/&bull;/gi, '•')
     .replace(/&#(\d+);/g, (_, code) => {
       const value = Number(code);
       return Number.isFinite(value) ? String.fromCodePoint(value) : _;
@@ -1269,4 +1285,617 @@ export function recommendationUpside(cmp, target) {
   const goal = toNumber(target);
   if (!(price > 0) || !(goal > 0)) return null;
   return ((goal - price) / price) * 100;
+}
+
+// ---------------------------------------------------------------------------
+// IPO Tracker
+// ---------------------------------------------------------------------------
+
+const IPO_MONTHS = {
+  jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5,
+  jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11
+};
+
+export function normalizeIpoName(value) {
+  return decodeHtmlEntities(String(value ?? ''))
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/\b(ipo|limited|ltd|pvt|private|invit)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function parseIpoInr(value) {
+  const text = decodeHtmlEntities(String(value ?? '')).replace(/,/g, '');
+  const match = text.match(/-?\d+(?:\.\d+)?/);
+  if (!match) return null;
+  const number = Number(match[0]);
+  return Number.isFinite(number) ? number : null;
+}
+
+export function parseIpoCr(value) {
+  const text = decodeHtmlEntities(String(value ?? '')).replace(/,/g, '');
+  const crore = text.match(/(\d+(?:\.\d+)?)\s*(?:cr|crore)\b/i);
+  if (crore) return Number(crore[1]);
+  const lakh = text.match(/(\d+(?:\.\d+)?)\s*lakh/i);
+  if (lakh) return Number(lakh[1]) / 100;
+  const number = text.match(/-?\d+(?:\.\d+)?/);
+  if (!number) return null;
+  const parsed = Number(number[0]);
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
+export function parseIpoLongDate(value) {
+  const text = String(value ?? '');
+  let day = null;
+  let monthName = '';
+  let year = '';
+  const monthFirst = text.match(/([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})/);
+  if (monthFirst) {
+    monthName = monthFirst[1];
+    day = monthFirst[2];
+    year = monthFirst[3];
+  } else {
+    const dayFirst = text.match(/(\d{1,2})[\s-]([A-Za-z]{3,9})[,\s-]+(\d{4})/);
+    if (dayFirst) {
+      day = dayFirst[1];
+      monthName = dayFirst[2];
+      year = dayFirst[3];
+    }
+  }
+  const month = IPO_MONTHS[String(monthName).slice(0, 3).toLowerCase()];
+  if (month === undefined || !day) return '';
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+export function parseIpoShortDate(value, reference = new Date()) {
+  const text = String(value ?? '');
+  const match = text.match(/(\d{1,2})-([A-Za-z]{3})/);
+  if (!match) return '';
+  const month = IPO_MONTHS[match[2].toLowerCase()];
+  if (month === undefined) return '';
+  const day = Number(match[1]);
+  const refYear = reference.getUTCFullYear();
+  for (const year of [refYear, refYear + 1, refYear - 1]) {
+    const candidate = Date.UTC(year, month, day);
+    const diff = candidate - reference.getTime();
+    if (diff > -90 * 86400000 && diff < 300 * 86400000) {
+      return new Date(candidate).toISOString().slice(0, 10);
+    }
+  }
+  return new Date(Date.UTC(refYear, month, day)).toISOString().slice(0, 10);
+}
+
+export function parseGmpCell(value) {
+  const text = decodeHtmlEntities(String(value ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const match = text.match(/₹\s*(-?\d+(?:\.\d+)?)\s*\(([-+]?\d+(?:\.\d+)?)%\)/);
+  const down = text.match(/([\d.]+)\s*↓/);
+  const up = text.match(/([\d.]+)\s*↑/);
+  if (!match) return { gmp: null, gmpPct: null, down: null, up: null };
+  return {
+    gmp: Number(match[1]),
+    gmpPct: Number(match[2]),
+    down: down ? Number(down[1]) : null,
+    up: up ? Number(up[1]) : null
+  };
+}
+
+export function parseInvestorGainIpoList(html) {
+  const tableMatch = String(html ?? '').match(/<table[^>]*id="reportTable"[\s\S]*?<\/table>/i);
+  if (!tableMatch) return [];
+  const rows = [];
+  const trs = tableMatch[0].match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+  for (const tr of trs) {
+    const tds = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(match => match[1]);
+    if (tds.length < 12) continue;
+    const cell = index => tds[index] ?? '';
+    const anchor = cell(0).match(/<a[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/i);
+    if (!anchor) continue;
+    const name = decodeHtmlEntities(anchor[2].replace(/<[^>]+>/g, '')).trim();
+    if (!name) continue;
+    const badges = [...cell(0).matchAll(/<span class="badge[^"]*">([\s\S]*?)<\/span>/gi)]
+      .map(match => decodeHtmlEntities(match[1].replace(/<[^>]+>/g, '')).trim());
+    const statusCode = badges.find(badge => /^[UOCL]$/.test(badge)) || '';
+    const segment = badges.find(badge => /sme|mainboard/i.test(badge)) || '';
+    const gmp = parseGmpCell(cell(1));
+    const rating = (decodeHtmlEntities(cell(2)).match(/🔥/g) || []).length;
+    const subText = decodeHtmlEntities(cell(3).replace(/<[^>]+>/g, '')).trim();
+    const subMatch = subText.match(/([\d.]+)\s*x/i);
+    const priceText = decodeHtmlEntities(cell(4).replace(/<[^>]+>/g, '')).trim();
+    const sizeText = decodeHtmlEntities(cell(5).replace(/<[^>]+>/g, '')).trim();
+    const lotText = decodeHtmlEntities(cell(6).replace(/<[^>]+>/g, '')).trim();
+    const updatedText = decodeHtmlEntities(cell(11).replace(/<[^>]+>/g, '')).trim();
+    rows.push({
+      name,
+      gmpUrl: anchor[1],
+      statusCode,
+      segment,
+      gmp: gmp.gmp,
+      gmpPct: gmp.gmpPct,
+      gmpDown: gmp.down,
+      gmpUp: gmp.up,
+      rating,
+      subscription: subMatch ? Number(subMatch[1]) : null,
+      price: parseIpoInr(priceText) || null,
+      issueSizeCr: parseIpoCr(sizeText),
+      lotSize: parseIpoInr(lotText),
+      openDate: parseIpoShortDate(cell(7)),
+      closeDate: parseIpoShortDate(cell(8)),
+      boaDate: parseIpoShortDate(cell(9)),
+      listingDate: parseIpoShortDate(cell(10)),
+      updatedOn: updatedText,
+      anchor: /✅/.test(decodeHtmlEntities(cell(12)))
+    });
+  }
+  return rows;
+}
+
+export function parseNseIpoIssues(json) {
+  const list = Array.isArray(json) ? json : [];
+  return list.map(item => {
+    if (!item || typeof item !== 'object') return null;
+    const priceText = String(item.issuePrice || '').replace(/,/g, '');
+    const band = priceText.match(/(\d+(?:\.\d+)?)\s*to\s*(?:Rs\.?\s*)?(\d+(?:\.\d+)?)/i);
+    const symbol = normalizeSymbol(item.symbol);
+    return {
+      name: cleanString(decodeHtmlEntities(item.companyName), 160, 'IPO'),
+      symbol,
+      series: String(item.series || '').toUpperCase(),
+      type: /sme/i.test(String(item.series || '')) ? 'SME' : 'Mainboard',
+      openDate: parseIpoLongDate(item.issueStartDate),
+      closeDate: parseIpoLongDate(item.issueEndDate),
+      priceLow: band ? Number(band[1]) : null,
+      priceHigh: band ? Number(band[2]) : null,
+      issueSizeShares: parseIpoInr(item.issueSize),
+      issueType: cleanString(item.issueType, 80, ''),
+      statusText: cleanString(item.status, 40, '')
+    };
+  }).filter(Boolean);
+}
+
+export function parseNseIpoSubscription(json) {
+  const rows = Array.isArray(json?.bidDetails) ? json.bidDetails : [];
+  const pick = name => rows.find(row => String(row.category || '').trim() === name) || null;
+  const times = row => {
+    const value = toNumber(row?.noOfTime);
+    return value !== null && value >= 0 ? value : null;
+  };
+  const shareholderRow = rows.find(row => /share\s*holders?/i.test(String(row.category || '')));
+  const employeeRow = pick('Employees') || rows.find(row => /^employees?/i.test(String(row.category || '')));
+  return {
+    qib: times(pick('Qualified Institutional Buyers(QIBs)')),
+    nii: times(pick('Non Institutional Investors')),
+    retail: times(pick('Retail Individual Investors(RIIs)')),
+    employee: times(employeeRow),
+    shareholder: times(shareholderRow),
+    total: times(pick('Total'))
+  };
+}
+
+export function parseGmpHistory(html) {
+  const rows = [];
+  const seen = new Set();
+  const trs = String(html ?? '').match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+  for (const tr of trs) {
+    const tds = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)]
+      .map(match => decodeHtmlEntities(match[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim());
+    if (tds.length < 3) continue;
+    const time = tds.find(cell => /\d{1,2}:\d{2}/.test(cell));
+    const gmpCell = tds.find(cell => /₹/.test(cell) && /\d/.test(cell));
+    if (!time || !gmpCell) continue;
+    const gmp = parseIpoInr(gmpCell);
+    if (gmp === null || seen.has(`${time}|${gmp}`)) continue;
+    seen.add(`${time}|${gmp}`);
+    const trendText = tds[tds.length - 1] || '';
+    rows.push({
+      gmp,
+      time,
+      trend: /up/i.test(trendText) ? 'Up' : /down/i.test(trendText) ? 'Down' : 'Stable'
+    });
+  }
+  return rows.slice(0, 40);
+}
+
+function htmlTableRows(html) {
+  const tables = String(html ?? '').match(/<table[^>]*>[\s\S]*?<\/table>/gi) || [];
+  const rows = [];
+  for (const table of tables) {
+    const trs = table.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+    for (const tr of trs) {
+      const cells = [...tr.matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+        .map(match => decodeHtmlEntities(match[1].replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim());
+      if (cells.length) rows.push(cells);
+    }
+  }
+  return rows;
+}
+
+export function parseChittorgarhIpoDetail(html) {
+  const source = String(html ?? '');
+  const plain = decodeHtmlEntities(
+    source.replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+  ).replace(/\s+/g, ' ');
+  const rows = htmlTableRows(source);
+  const rowFor = label => rows.find(row => row[0] && row[0].toLowerCase().startsWith(label.toLowerCase()));
+  const grab = regex => {
+    const match = plain.match(regex);
+    return match ? match[1].trim() : '';
+  };
+
+  const bandRow = rowFor('Price Band');
+  const bandMatch = bandRow ? bandRow.join(' ').match(/(\d[\d,.]*)\s*to\s*₹?\s*(\d[\d,.]*)/) : null;
+  const lotRow = rowFor('Lot Size');
+  const issueRow = rowFor('Total Issue Size');
+  const freshRow = rowFor('Fresh Issue');
+  const ofsRow = rowFor('Offer for Sale');
+  const openClose = grab(/IPO Open\s+([A-Za-z]{3},?\s+\d{1,2},?\s+\d{4})\s+IPO Close\s+([A-Za-z]{3},?\s+\d{1,2},?\s+\d{4})/);
+  const openMatch = plain.match(/IPO Open\s+(?:[A-Za-z]{3},?\s+)?([A-Za-z]{3}\s+\d{1,2},\s+\d{4})/);
+  const closeMatch = plain.match(/IPO Close\s+(?:[A-Za-z]{3},?\s+)?([A-Za-z]{3}\s+\d{1,2},\s+\d{4})/);
+  const listingMatch = plain.match(/Listing Date\s+(?:[A-Za-z]{3},?\s+)?([A-Za-z]{3}\s+\d{1,2},\s+\d{4})/);
+  const marketCapMatch = plain.match(/Market Cap[^₹]*₹\s*([\d,.]+)\s*Cr/i);
+  const titleMatch = source.match(/<title>\s*(.+?)\s*<\/title>/i);
+  const companyName = titleMatch
+    ? decodeHtmlEntities(titleMatch[1]).replace(/\s+IPO.*$/i, '').trim()
+    : '';
+  const registrar = grab(/IPO Registrar\s+(.+?)\s+(?:\d{2,}|Visit Website)/);
+  const leadManagers = grab(/IPO Lead Manager\(s\)\s+(.+?)\s+Lead Manager Reports/);
+  const promoters = grab(/Company Promoters:\s*(.+?)\.\s/);
+
+  const cleanText = value => decodeHtmlEntities(String(value || '').replace(/<[^>]+>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .trim();
+  const textFromHtml = (fragment, separator = ' ') => [...String(fragment || '')
+    .matchAll(/<(p|li)[^>]*>([\s\S]*?)<\/\1>/gi)]
+    .map(match => cleanText(match[2]))
+    .filter(Boolean)
+    .join(separator);
+
+  // Chittorgarh renders the company profile in a React card. Take the section
+  // between the "About ..." heading and the next heading, then keep its
+  // paragraphs and list items.
+  let aboutBusiness = '';
+  const aboutIndex = source.search(/id="about-company-section"/i);
+  if (aboutIndex >= 0) {
+    const after = source.slice(aboutIndex);
+    const firstHeading = after.search(/<h2/i);
+    const nextHeading = firstHeading >= 0 ? after.slice(firstHeading + 4).search(/<h2/i) : -1;
+    const scoped = nextHeading >= 0
+      ? after.slice(0, firstHeading + 4 + nextHeading)
+      : after.slice(0, 30000);
+    aboutBusiness = textFromHtml(scoped);
+  }
+  const business = aboutBusiness
+    || grab(/Business Model\s+(.+?)\s+(?:Objects of the Issue|Key Performance|IPO Details)/);
+
+  const objectiveTable = (source.match(/<table[^>]*id=['"]ObjectiveIssue['"][\s\S]*?<\/table>/i) || [])[0] || '';
+  const objectiveRows = [...objectiveTable.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)]
+    .map(row => [...row[1].matchAll(/<t[dh][^>]*>([\s\S]*?)<\/t[dh]>/gi)]
+      .map(cell => cleanText(cell[1])))
+    .filter(cells => cells.length >= 3 && cells[1] && !/^(#|Issue Objects|Total)$/i.test(cells[1]));
+  const objectiveIntro = (source.match(/id="ipo-objectives-section"[^>]*>\s*<p[^>]*>([\s\S]*?)<\/p>/i) || [])[1];
+  const objectiveLines = objectiveRows.map(cells => {
+    const amount = cells[2] ? parseIpoCr(cells[2]) : null;
+    return amount === null ? cells[1] : `${cells[1]} — ₹${amount} Cr`;
+  });
+  const objects = [objectiveIntro ? cleanText(objectiveIntro) : '', ...objectiveLines]
+    .filter(Boolean).join('\n')
+    || grab(/Objects of the Issue\s+(.+?)\s+Key Performance Indicator/);
+  const shareholdingMatch = plain.match(/Promoter and Promoter Group\s+([\d.]+%)\s+([\d.]+%)\s+Public\s+([\d.]+%)/);
+  const issueType = grab(/Issue Type\s+(\w+)/);
+  const saleType = grab(/Sale Type\s+(.+?)\s+Issue Type/);
+  const listingAt = grab(/Listing At\s+([A-Za-z ]+?)\s+\|/);
+
+  const financialRow = rows.find(row => row[0] === 'Period Ended');
+  const financials = [];
+  if (financialRow) {
+    const periods = financialRow.slice(1).filter(Boolean);
+    const get = label => (rows.find(row => row[0] === label) || []).slice(1);
+    const income = get('Total Income');
+    const profit = get('Profit After Tax');
+    const ebitda = get('EBITDA');
+    const assets = get('Assets');
+    const netWorth = get('NET Worth');
+    const borrowings = get('Total Borrowing');
+    periods.forEach((period, index) => {
+      financials.push({
+        period,
+        revenue: parseIpoCr(income[index]),
+        pat: parseIpoCr(profit[index]),
+        ebitda: parseIpoCr(ebitda[index]),
+        assets: parseIpoCr(assets[index]),
+        netWorth: parseIpoCr(netWorth[index]),
+        borrowings: parseIpoCr(borrowings[index])
+      });
+    });
+  }
+
+  const peers = [];
+  const peerHeader = rows.find(row => row[0] === 'Company' && row.some(cell => /PE Ratio/i.test(cell)));
+  if (peerHeader) {
+    const start = rows.indexOf(peerHeader);
+    for (const row of rows.slice(start + 1)) {
+      if (!row[0] || row[0] === 'Company' || row[0] === '#') break;
+      if (!row[3] && !row[4]) continue;
+      peers.push({
+        name: row[0],
+        issueType: row[1] || '',
+        issueSize: row[2] || '',
+        issuePrice: parseIpoInr(row[3]),
+        pe: parseIpoInr(row[4]),
+        listingGainPct: row[6] ? parseIpoInr(row[6]) : null
+      });
+    }
+  }
+
+  return {
+    companyName,
+    priceLow: bandMatch ? Number(bandMatch[1].replace(/,/g, '')) : null,
+    priceHigh: bandMatch ? Number(bandMatch[2].replace(/,/g, '')) : null,
+    lotSize: lotRow ? parseIpoInr(lotRow[1]) : null,
+    openDate: openMatch ? parseIpoLongDate(openMatch[1]) : '',
+    closeDate: closeMatch ? parseIpoLongDate(closeMatch[1]) : '',
+    listingDate: listingMatch ? parseIpoLongDate(listingMatch[1]) : '',
+    issueSizeCr: issueRow ? parseIpoCr(issueRow[1]) : null,
+    freshIssueCr: freshRow ? parseIpoCr(freshRow[1]) : null,
+    ofsCr: ofsRow ? parseIpoCr(ofsRow[1]) : null,
+    marketCapCr: marketCapMatch ? Number(marketCapMatch[1].replace(/,/g, '')) : null,
+    registrar,
+    leadManagers,
+    promoters,
+    businessOverview: business,
+    objectives: objects,
+    issueType,
+    saleType,
+    listingAt,
+    shareholding: shareholdingMatch
+      ? { promoterPre: shareholdingMatch[1], promoterPost: shareholdingMatch[2], publicPost: shareholdingMatch[3] }
+      : null,
+    financials,
+    peers
+  };
+}
+
+export function estimateIpoListing(priceHigh, gmp) {
+  const price = toNumber(priceHigh);
+  const premium = toNumber(gmp);
+  if (!(price > 0) || premium === null) return { price: null, gainPct: null };
+  const listing = price + premium;
+  return { price: listing, gainPct: (premium / price) * 100 };
+}
+
+export function classifyIpoStatus(ipo, todayIso) {
+  const open = ipo?.openDate || '';
+  const close = ipo?.closeDate || '';
+  const today = todayIso || todayIST();
+  if (open && today < open) return 'upcoming';
+  if (open && close && today >= open && today <= close) return 'open';
+  if (close && today > close) return ipo?.listingDate && today >= ipo.listingDate ? 'listed' : 'closed';
+  if (ipo?.statusCode === 'U') return 'upcoming';
+  if (ipo?.statusCode === 'O') return 'open';
+  if (ipo?.statusCode === 'L') return 'listed';
+  if (ipo?.statusCode === 'C') return 'closed';
+  return open ? 'upcoming' : 'unknown';
+}
+
+export function mergeIpoSources(primary, secondary, { prefer = [] } = {}) {
+  const merged = { ...(secondary || {}), ...(primary || {}) };
+  const list = secondary || {};
+  for (const [key, value] of Object.entries(list)) {
+    const mine = merged[key];
+    const empty = mine === null || mine === undefined || mine === '' || (Array.isArray(mine) && !mine.length);
+    if (empty && value !== null && value !== undefined) merged[key] = value;
+  }
+  for (const key of prefer) {
+    if (primary?.[key] !== null && primary?.[key] !== undefined && primary?.[key] !== '') merged[key] = primary[key];
+  }
+  return merged;
+}
+
+export function scoreIpo(input = {}) {
+  const categories = [];
+  const reason = (type, text) => ({ type, text });
+
+  const add = (key, label, max, ratio, reasons = []) => {
+    const available = ratio !== null && Number.isFinite(ratio);
+    const score = available ? Math.round(Math.max(0, Math.min(1, ratio)) * max * 10) / 10 : null;
+    categories.push({ key, label, max, score, available, reasons });
+  };
+
+  const periodTime = text => {
+    const match = String(text || '').match(/(\d{1,2})?\s*([A-Za-z]{3,9})\s+(\d{4})/);
+    if (!match) return 0;
+    const month = IPO_MONTHS[match[2].slice(0, 3).toLowerCase()];
+    return month === undefined ? 0 : Date.UTC(Number(match[3]), month, Number(match[1] || 1));
+  };
+  const allFinancials = (Array.isArray(input.financials) ? input.financials : [])
+    .filter(item => item && (toNumber(item.revenue) !== null || toNumber(item.pat) !== null))
+    .slice()
+    .sort((a, b) => periodTime(a.period) - periodTime(b.period));
+  const annualFinancials = allFinancials.filter(item => /mar/i.test(String(item.period || '')));
+  const financials = annualFinancials.length >= 2 ? annualFinancials : allFinancials;
+  const latest = financials[financials.length - 1] || null;
+  const previous = financials[financials.length - 2] || null;
+  const latestRevenue = toNumber(latest?.revenue);
+  const previousRevenue = toNumber(previous?.revenue);
+  const latestPat = toNumber(latest?.pat);
+  const previousPat = toNumber(previous?.pat);
+  const revenueGrowth = latestRevenue > 0 && previousRevenue > 0
+    ? ((latestRevenue - previousRevenue) / previousRevenue) * 100
+    : null;
+  const profitGrowth = latestPat !== null && previousPat !== null && previousPat !== 0
+    ? ((latestPat - previousPat) / Math.abs(previousPat)) * 100
+    : null;
+  const patMargin = latestRevenue > 0 && latestPat !== null ? (latestPat / latestRevenue) * 100 : null;
+  const debtToEquity = input.borrowings > 0 && input.netWorth > 0 ? input.borrowings / input.netWorth : null;
+
+  const finReasons = [];
+  let finPoints = 0;
+  let finMax = 0;
+  if (revenueGrowth !== null) {
+    finMax += 35;
+    finPoints += revenueGrowth >= 25 ? 35 : revenueGrowth >= 10 ? 26 : revenueGrowth >= 0 ? 17 : 6;
+    finReasons.push(reason(revenueGrowth >= 10 ? 'positive' : revenueGrowth < 0 ? 'negative' : 'neutral',
+      `Revenue ${revenueGrowth >= 0 ? 'grew' : 'fell'} ${Math.abs(revenueGrowth).toFixed(1)}% year on year`));
+  }
+  if (profitGrowth !== null) {
+    finMax += 35;
+    finPoints += profitGrowth >= 25 ? 35 : profitGrowth >= 10 ? 26 : profitGrowth >= 0 ? 17 : 6;
+    finReasons.push(reason(profitGrowth >= 10 ? 'positive' : profitGrowth < 0 ? 'negative' : 'neutral',
+      `Profit ${profitGrowth >= 0 ? 'grew' : 'fell'} ${Math.abs(profitGrowth).toFixed(1)}% year on year`));
+  }
+  if (patMargin !== null) {
+    finMax += 20;
+    finPoints += patMargin >= 15 ? 20 : patMargin >= 8 ? 14 : patMargin >= 0 ? 8 : 2;
+    finReasons.push(reason(patMargin >= 8 ? 'positive' : patMargin < 0 ? 'negative' : 'neutral',
+      `Net profit margin ${patMargin.toFixed(1)}%`));
+  }
+  if (debtToEquity !== null) {
+    finMax += 10;
+    finPoints += debtToEquity <= 0.3 ? 10 : debtToEquity <= 1 ? 7 : debtToEquity <= 2 ? 4 : 1;
+    finReasons.push(reason(debtToEquity <= 1 ? 'positive' : 'negative',
+      `Borrowings are ${debtToEquity.toFixed(2)}× net worth`));
+  }
+  add('financial', 'Financial performance', 25, finMax ? finPoints / finMax : null, finReasons);
+
+  // Fundamentals
+  const fundReasons = [];
+  let fundPoints = 0;
+  let fundMax = 0;
+  if (latest) {
+    fundMax += 40;
+    fundPoints += latestPat > 0 ? 40 : latestPat === 0 ? 12 : 0;
+    fundReasons.push(reason(latestPat > 0 ? 'positive' : 'negative',
+      latestPat > 0 ? 'Company is profitable' : latestPat === 0 ? 'Company is at break-even' : 'Company reported a loss'));
+  }
+  if (debtToEquity !== null) {
+    fundMax += 25;
+    fundPoints += debtToEquity <= 0.5 ? 25 : debtToEquity <= 1.5 ? 16 : 6;
+  }
+  if (input.netWorth > 0) {
+    fundMax += 20;
+    fundPoints += 20;
+    fundReasons.push(reason('positive', 'Positive net worth'));
+  }
+  if (input.establishedYear) {
+    const age = new Date().getFullYear() - Number(input.establishedYear);
+    if (age > 0) {
+      fundMax += 15;
+      fundPoints += age >= 10 ? 15 : age >= 5 ? 10 : 5;
+    }
+  }
+  add('fundamentals', 'Company fundamentals', 20, fundMax ? fundPoints / fundMax : null, fundReasons);
+
+  // Valuation
+  const pe = toNumber(input.peRatio);
+  const peerPe = toNumber(input.peerMedianPe);
+  let valuationRatio = null;
+  const valReasons = [];
+  if (pe > 0 && peerPe > 0) {
+    valuationRatio = pe <= peerPe * 0.7 ? 1 : pe <= peerPe ? 0.75 : pe <= peerPe * 1.4 ? 0.45 : 0.15;
+    valReasons.push(reason(pe <= peerPe ? 'positive' : 'negative',
+      `P/E ${pe.toFixed(1)}× vs peer median ${peerPe.toFixed(1)}×`));
+  } else if (pe > 0) {
+    valuationRatio = 0.5;
+    valReasons.push(reason('neutral', `P/E ${pe.toFixed(1)}× (no peer comparison available)`));
+  }
+  add('valuation', 'Valuation', 20, valuationRatio, valReasons);
+
+  // Industry outlook: peer listing momentum when available.
+  const peerGains = (Array.isArray(input.peers) ? input.peers : [])
+    .map(peer => toNumber(peer.listingGainPct)).filter(value => value !== null);
+  let industryRatio = null;
+  const indReasons = [];
+  if (peerGains.length) {
+    const median = peerGains.slice().sort((a, b) => a - b)[Math.floor(peerGains.length / 2)];
+    industryRatio = median >= 25 ? 1 : median >= 10 ? 0.75 : median >= 0 ? 0.5 : 0.25;
+    indReasons.push(reason(median >= 10 ? 'positive' : median < 0 ? 'negative' : 'neutral',
+      `Peer median listing gain ${median.toFixed(1)}% (${peerGains.length} peers)`));
+  }
+  add('industry', 'Industry outlook', 10, industryRatio, indReasons);
+
+  // Subscription demand
+  const totalSub = toNumber(input.subscription?.total);
+  const qibSub = toNumber(input.subscription?.qib);
+  let subRatio = null;
+  const subReasons = [];
+  if (totalSub !== null) {
+    subRatio = totalSub >= 25 ? 1 : totalSub >= 10 ? 0.8 : totalSub >= 3 ? 0.6 : totalSub >= 1 ? 0.4 : 0.2;
+    subReasons.push(reason(totalSub >= 1 ? 'positive' : 'negative', `Overall subscription ${totalSub.toFixed(2)}×`));
+  }
+  if (qibSub !== null && totalSub !== null) {
+    subRatio = Math.min(1, (subRatio + (qibSub >= 1 ? 0.9 : qibSub >= 0.3 ? 0.6 : 0.3)) / 2);
+    subReasons.push(reason(qibSub >= 1 ? 'positive' : 'neutral', `QIB ${qibSub.toFixed(2)}×`));
+  }
+  add('subscription', 'Subscription demand', 10, subRatio, subReasons);
+
+  // GMP trend
+  const gmpPct = toNumber(input.gmpPct);
+  const gmpTrend = String(input.gmpTrend || '').toLowerCase();
+  let gmpRatio = null;
+  const gmpReasons = [];
+  if (gmpPct !== null) {
+    let base = gmpPct >= 25 ? 0.9 : gmpPct >= 10 ? 0.7 : gmpPct >= 0 ? 0.5 : 0.2;
+    if (gmpTrend.includes('up') || gmpTrend.includes('increas')) base = Math.min(1, base + 0.1);
+    if (gmpTrend.includes('down') || gmpTrend.includes('decreas')) base = Math.max(0, base - 0.15);
+    gmpRatio = base;
+    gmpReasons.push(reason(gmpPct >= 0 ? 'positive' : 'negative', `GMP ${gmpPct.toFixed(1)}% (${gmpTrend || 'trend n/a'})`));
+  }
+  add('gmp', 'GMP trend', 10, gmpRatio, gmpReasons);
+
+  // Promoter / management
+  const promoterReasons = [];
+  let promoterPoints = 0;
+  let promoterMax = 0;
+  if (input.promoters) {
+    promoterMax += 3;
+    promoterPoints += 3;
+    promoterReasons.push(reason('positive', 'Promoter details published'));
+  }
+  if (Array.isArray(input.leadManagers) ? input.leadManagers.length : input.leadManagers) {
+    promoterMax += 2;
+    promoterPoints += 2;
+    promoterReasons.push(reason('positive', 'Lead managers identified'));
+  }
+  add('promoter', 'Promoter & management', 5, promoterMax ? promoterPoints / promoterMax : null, promoterReasons);
+
+  const availableMax = categories.filter(cat => cat.available).reduce((sum, cat) => sum + cat.max, 0);
+  const earned = categories.filter(cat => cat.available).reduce((sum, cat) => sum + cat.score, 0);
+  const confidence = availableMax / 100;
+  const score = availableMax >= 30 ? Math.round((earned / availableMax) * 100) : null;
+
+  const hasCore = ['financial', 'fundamentals', 'valuation'].some(key =>
+    categories.find(cat => cat.key === key)?.available);
+  const hasFinancials = categories.find(cat => cat.key === 'financial')?.available === true;
+  const thresholds = { ...IPO_SCORE_THRESHOLDS, ...(input.thresholds || {}) };
+  let verdict = score === null
+    ? 'NEUTRAL'
+    : score >= thresholds.apply
+      ? 'APPLY'
+      : score >= thresholds.neutral ? 'NEUTRAL' : 'AVOID';
+  // An APPLY verdict needs actual financial statements and most of the score
+  // weight. Otherwise a single strong ratio could look like a full analysis.
+  if (verdict === 'APPLY' && (!hasFinancials || confidence < thresholds.minConfidenceForApply)) verdict = 'NEUTRAL';
+
+  const positives = categories.flatMap(cat => cat.reasons.filter(item => item.type === 'positive').map(item => item.text));
+  const negatives = categories.flatMap(cat => cat.reasons.filter(item => item.type === 'negative').map(item => item.text));
+  const risks = [];
+  if (!hasCore) risks.push('No financial, fundamental or valuation data, so the verdict is low confidence.');
+  if (!hasFinancials) risks.push('Financial statements are missing, so an APPLY verdict is blocked.');
+  if (!categories.find(cat => cat.key === 'valuation')?.available) risks.push('Valuation could not be compared with listed peers.');
+  if (!categories.find(cat => cat.key === 'industry')?.available) risks.push('Industry outlook is not scored (no peer data).');
+  if (input.gmpOnly) risks.push('GMP is speculative and is not a guarantee of listing gains.');
+
+  return {
+    score,
+    verdict,
+    confidence: Math.round(confidence * 100) / 100,
+    lowConfidence: confidence < 0.6,
+    categories,
+    positives: [...new Set(positives)],
+    negatives: [...new Set(negatives)],
+    risks: [...new Set(risks)]
+  };
 }

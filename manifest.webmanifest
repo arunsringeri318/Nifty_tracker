@@ -1,7 +1,7 @@
 {
   "name": "NSE Stock Tracker",
   "short_name": "NSE Tracker",
-  "description": "Private NSE watchlist and portfolio tracker with live quotes from the NSE MCP server.",
+  "description": "Private NSE watchlist, Nifty 50 and IPO tracker with live quotes from the NSE MCP server.",
   "id": "./",
   "start_url": "./",
   "scope": "./",

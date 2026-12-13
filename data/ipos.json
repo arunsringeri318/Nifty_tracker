@@ -1,0 +1,5644 @@
+{
+  "ipos": [
+    {
+      "name": "Lalbaba Engineering",
+      "gmpUrl": "/gmp/lalbaba-engineering-ipo/1929/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 83,
+      "gmpPct": 19.67,
+      "gmpDown": 29,
+      "gmpUp": 83,
+      "rating": 3,
+      "subscription": 1.59,
+      "price": 422,
+      "issueSizeCr": 967,
+      "lotSize": 35,
+      "openDate": "2026-12-10",
+      "closeDate": "2026-12-14",
+      "boaDate": "2026-12-15",
+      "listingDate": "2026-12-17",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "lalbaba-engineering",
+      "type": "Mainboard",
+      "priceHigh": 422,
+      "symbol": "LALBABA",
+      "series": "EQ",
+      "priceLow": 400,
+      "issueSizeShares": 16922502,
+      "issueType": "Offer for Sale + Fresh Issue",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/lalbaba-engineering-ipo/2660/",
+      "status": "open",
+      "estimatedListingPrice": 505,
+      "estimatedGainPct": 19.66824644549763
+    },
+    {
+      "name": "Social Worth Technologies",
+      "gmpUrl": "/gmp/social-worth-technologies-ipo/2319/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 4.5,
+      "gmpPct": 2.51,
+      "gmpDown": 2,
+      "gmpUp": 8,
+      "rating": 1,
+      "subscription": 0.39,
+      "price": 179,
+      "issueSizeCr": 1418.39,
+      "lotSize": 83,
+      "openDate": "2026-12-10",
+      "closeDate": "2026-12-14",
+      "boaDate": "2026-12-15",
+      "listingDate": "2026-12-17",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "social-worth-technologies",
+      "type": "Mainboard",
+      "priceHigh": 179,
+      "symbol": "FIBE",
+      "series": "EQ",
+      "priceLow": 170,
+      "issueSizeShares": 56524311,
+      "issueType": "Offer for Sale + Fresh Issue",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/social-worth-technologies-ipo/3164/",
+      "status": "open",
+      "estimatedListingPrice": 183.5,
+      "estimatedGainPct": 2.5139664804469275
+    },
+    {
+      "name": "Atomberg Technologies",
+      "gmpUrl": "/gmp/atomberg-technologies-ipo/2381/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 60,
+      "gmpPct": 47.24,
+      "gmpDown": 25.5,
+      "gmpUp": 60,
+      "rating": 4,
+      "subscription": 2.42,
+      "price": 127,
+      "issueSizeCr": 1329.57,
+      "lotSize": 118,
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "atomberg-technologies",
+      "type": "Mainboard",
+      "priceHigh": 127,
+      "symbol": "ATOMBERG",
+      "series": "EQ",
+      "priceLow": 120,
+      "issueSizeShares": 57736392,
+      "issueType": "Offer for Sale + Fresh Issue",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/atomberg-technologies-ipo/3227/",
+      "status": "open",
+      "estimatedListingPrice": 187,
+      "estimatedGainPct": 47.24409448818898
+    },
+    {
+      "name": "Govindah Nutrition",
+      "gmpUrl": "/gmp/govindah-nutrition-ipo/2002/",
+      "statusCode": "O",
+      "segment": "BSE SME",
+      "gmp": 20,
+      "gmpPct": 11.24,
+      "gmpDown": 10,
+      "gmpUp": 20,
+      "rating": 3,
+      "subscription": 0.3,
+      "price": 178,
+      "issueSizeCr": 72.08,
+      "lotSize": 800,
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": false,
+      "id": "govindah-nutrition",
+      "type": "SME",
+      "priceHigh": 178,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/govindah-nutrition-ipo/2744/",
+      "status": "open",
+      "estimatedListingPrice": 198,
+      "estimatedGainPct": 11.235955056179774
+    },
+    {
+      "name": "Oravel Stays Limited",
+      "symbol": "PRISMOYO",
+      "series": "EQ",
+      "type": "Mainboard",
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "priceLow": 12,
+      "priceHigh": 13,
+      "issueSizeShares": 1535867422,
+      "issueType": "Fresh Issue",
+      "statusText": "Active",
+      "id": "oyo",
+      "gmpUrl": "/gmp/oyo-ipo/2095/",
+      "updatedOn": "13-Dec 8:57",
+      "gmp": 0.55,
+      "gmpPct": 4.23,
+      "subscription": 0.44,
+      "rating": 1,
+      "anchor": true,
+      "statusCode": "O",
+      "segment": "",
+      "gmpDown": 0.55,
+      "gmpUp": 0.55,
+      "price": 13,
+      "issueSizeCr": 3350,
+      "lotSize": 1153,
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
+      "status": "open",
+      "estimatedListingPrice": 13.55,
+      "estimatedGainPct": 4.230769230769231
+    },
+    {
+      "name": "Alps Digital Devices",
+      "gmpUrl": "/gmp/alps-digital-devices-ipo/2514/",
+      "statusCode": "U",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 118,
+      "issueSizeCr": 56.75,
+      "lotSize": 1200,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:58",
+      "anchor": true,
+      "id": "alps-digital-devices",
+      "type": "SME",
+      "priceHigh": 118,
+      "symbol": "ADD",
+      "series": "SME",
+      "priceLow": 112,
+      "issueSizeShares": 4809600,
+      "issueType": "Fresh Issue",
+      "statusText": "Forthcoming",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/alps-digital-devices-ipo/3362/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Dasra Healthcare",
+      "gmpUrl": "/gmp/dasra-healthcare-ipo/1680/",
+      "statusCode": "U",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 194,
+      "issueSizeCr": 72.75,
+      "lotSize": 600,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:59",
+      "anchor": false,
+      "id": "dasra-healthcare",
+      "type": "SME",
+      "priceHigh": 194,
+      "symbol": "DASRA",
+      "series": "SME",
+      "priceLow": 184,
+      "issueSizeShares": 3750000,
+      "issueType": "Fresh Issue",
+      "statusText": "Forthcoming",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/dasra-healthcare-ipo/2185/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Meta Tech Ventures",
+      "gmpUrl": "/gmp/meta-tech-ventures-ipo/2363/",
+      "statusCode": "U",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 77,
+      "issueSizeCr": 16.18,
+      "lotSize": 1600,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:59",
+      "anchor": false,
+      "id": "meta-tech-ventures",
+      "type": "SME",
+      "priceHigh": 77,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/meta-tech-ventures-ipo/3209/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Paptech Corp",
+      "gmpUrl": "/gmp/paptech-corp-ipo/2404/",
+      "statusCode": "U",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 100,
+      "issueSizeCr": 39.96,
+      "lotSize": 1200,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 9:00",
+      "anchor": true,
+      "id": "paptech-corp",
+      "type": "SME",
+      "priceHigh": 100,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Sillverton Industries",
+      "gmpUrl": "/gmp/sillverton-industries-ipo/1814/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 7,
+      "gmpPct": 9.72,
+      "gmpDown": 7,
+      "gmpUp": 10,
+      "rating": 2,
+      "subscription": null,
+      "price": 72,
+      "issueSizeCr": 425,
+      "lotSize": 208,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "boaDate": "2026-12-21",
+      "listingDate": "2026-12-23",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "sillverton-industries",
+      "type": "Mainboard",
+      "priceHigh": 72,
+      "status": "upcoming",
+      "estimatedListingPrice": 79,
+      "estimatedGainPct": 9.722222222222223
+    },
+    {
+      "name": "Svatantra Microfin",
+      "gmpUrl": "/gmp/svatantra-microfin-ipo/2374/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 5,
+      "gmpPct": 4.55,
+      "gmpDown": 5,
+      "gmpUp": 6,
+      "rating": 1,
+      "subscription": null,
+      "price": 110,
+      "issueSizeCr": 2116.21,
+      "lotSize": 136,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "boaDate": "2026-12-21",
+      "listingDate": "2026-12-23",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "svatantra-microfin",
+      "type": "Mainboard",
+      "priceHigh": 110,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/svatantra-microfin-ipo/3220/",
+      "status": "upcoming",
+      "estimatedListingPrice": 115,
+      "estimatedGainPct": 4.545454545454546
+    },
+    {
+      "name": "Appl Containers",
+      "gmpUrl": "/gmp/appl-containers-ipo/1913/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 18,
+      "gmpPct": 2.2,
+      "gmpDown": 18,
+      "gmpUp": 18,
+      "rating": 1,
+      "subscription": null,
+      "price": 819,
+      "issueSizeCr": 306.72,
+      "lotSize": 18,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "appl-containers",
+      "type": "Mainboard",
+      "priceHigh": 819,
+      "status": "upcoming",
+      "estimatedListingPrice": 837,
+      "estimatedGainPct": 2.197802197802198
+    },
+    {
+      "name": "Carlsberg India",
+      "gmpUrl": "/gmp/carlsberg-india-ipo/2343/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "carlsberg-india",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Hotel Polo Towers",
+      "gmpUrl": "/gmp/hotel-polo-towers-ipo/1918/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "hotel-polo-towers",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Ujin Pharma",
+      "gmpUrl": "/gmp/ujin-pharma-ipo/2308/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "ujin-pharma",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Anjali Labtech",
+      "gmpUrl": "/gmp/anjali-labtech-ipo/2040/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": 1225,
+      "lotSize": null,
+      "openDate": "2026-12-18",
+      "closeDate": "2026-12-22",
+      "boaDate": "2026-12-23",
+      "listingDate": "2026-12-28",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "anjali-labtech",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "NDR InvIT Trust InvIT",
+      "gmpUrl": "/gmp/ndr-invit-trust-invit/2390/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": 750,
+      "lotSize": null,
+      "openDate": "2026-12-18",
+      "closeDate": "2026-12-22",
+      "boaDate": "2026-12-23",
+      "listingDate": "2026-12-28",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": false,
+      "id": "ndr-trust",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Foodlink F&B Holdings",
+      "gmpUrl": "/gmp/foodlink-fb-ipo/1810/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 1.5,
+      "gmpPct": 0.79,
+      "gmpDown": 1,
+      "gmpUp": 21,
+      "rating": 1,
+      "subscription": 3.1,
+      "price": 191,
+      "issueSizeCr": 360.76,
+      "lotSize": 78,
+      "openDate": "2026-11-26",
+      "closeDate": "2026-11-30",
+      "boaDate": "2026-12-01",
+      "listingDate": "2026-12-03",
+      "updatedOn": "3-Dec 9:37",
+      "anchor": true,
+      "id": "foodlink-f-and-b-holdings",
+      "type": "Mainboard",
+      "priceHigh": 191,
+      "status": "listed",
+      "estimatedListingPrice": 192.5,
+      "estimatedGainPct": 0.7853403141361256
+    },
+    {
+      "name": "Airpro Technology",
+      "gmpUrl": "/gmp/airpro-technology-ipo/2316/",
+      "statusCode": "",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 1.8,
+      "price": 99,
+      "issueSizeCr": 35.64,
+      "lotSize": 1200,
+      "openDate": "2026-11-27",
+      "closeDate": "2026-12-01",
+      "boaDate": "2026-12-02",
+      "listingDate": "2026-12-04",
+      "updatedOn": "4-Dec 9:37",
+      "anchor": false,
+      "id": "airpro-technology",
+      "type": "SME",
+      "priceHigh": 99,
+      "status": "listed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "A J Packaging",
+      "gmpUrl": "/gmp/a-j-packaging-ipo/2247/",
+      "statusCode": "",
+      "segment": "NSE SME",
+      "gmp": 13,
+      "gmpPct": 7.22,
+      "gmpDown": 8,
+      "gmpUp": 26,
+      "rating": 2,
+      "subscription": 28.56,
+      "price": 180,
+      "issueSizeCr": 54,
+      "lotSize": 800,
+      "openDate": "2026-12-01",
+      "closeDate": "2026-12-03",
+      "boaDate": "2026-12-04",
+      "listingDate": "2026-12-08",
+      "updatedOn": "8-Dec 9:41",
+      "anchor": true,
+      "id": "a-j-packaging",
+      "type": "SME",
+      "priceHigh": 180,
+      "status": "listed",
+      "estimatedListingPrice": 193,
+      "estimatedGainPct": 7.222222222222221
+    },
+    {
+      "name": "Matangi Rubber",
+      "gmpUrl": "/gmp/matangi-rubber-ipo/2290/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 13,
+      "gmpPct": 7.56,
+      "gmpDown": 12,
+      "gmpUp": 38,
+      "rating": 2,
+      "subscription": 218.26,
+      "price": 172,
+      "issueSizeCr": 125.16,
+      "lotSize": 87,
+      "openDate": "2026-12-01",
+      "closeDate": "2026-12-03",
+      "boaDate": "2026-12-04",
+      "listingDate": "2026-12-08",
+      "updatedOn": "8-Dec 9:41",
+      "anchor": true,
+      "id": "matangi-rubber",
+      "type": "Mainboard",
+      "priceHigh": 172,
+      "status": "listed",
+      "estimatedListingPrice": 185,
+      "estimatedGainPct": 7.55813953488372
+    },
+    {
+      "name": "Monomark Engineering",
+      "gmpUrl": "/gmp/monomark-engineering-ipo/2232/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 12.75,
+      "gmpPct": 19.62,
+      "gmpDown": 10,
+      "gmpUp": 24,
+      "rating": 3,
+      "subscription": 139.82,
+      "price": 65,
+      "issueSizeCr": 175.5,
+      "lotSize": 225,
+      "openDate": "2026-12-02",
+      "closeDate": "2026-12-04",
+      "boaDate": "2026-12-07",
+      "listingDate": "2026-12-09",
+      "updatedOn": "9-Dec 9:37",
+      "anchor": true,
+      "id": "monomark-engineering",
+      "type": "Mainboard",
+      "priceHigh": 65,
+      "status": "listed",
+      "estimatedListingPrice": 77.75,
+      "estimatedGainPct": 19.615384615384617
+    },
+    {
+      "name": "Swara Baby Products",
+      "gmpUrl": "/gmp/swara-baby-products-ipo/2340/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 1.3,
+      "gmpPct": 1.17,
+      "gmpDown": 0.2,
+      "gmpUp": 3,
+      "rating": 1,
+      "subscription": 0.7,
+      "price": 111,
+      "issueSizeCr": 631.69,
+      "lotSize": 135,
+      "openDate": "2026-12-02",
+      "closeDate": "2026-12-04",
+      "boaDate": "2026-12-07",
+      "listingDate": "2026-12-09",
+      "updatedOn": "9-Dec 9:37",
+      "anchor": true,
+      "id": "swara-baby-products",
+      "type": "Mainboard",
+      "priceHigh": 111,
+      "status": "listed",
+      "estimatedListingPrice": 112.3,
+      "estimatedGainPct": 1.1711711711711712
+    },
+    {
+      "name": "Encube Ethicals",
+      "gmpUrl": "/gmp/encube-ethicals-ipo/2365/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 213,
+      "gmpPct": 32.42,
+      "gmpDown": 166,
+      "gmpUp": 239,
+      "rating": 4,
+      "subscription": 85.96,
+      "price": 657,
+      "issueSizeCr": 2830.79,
+      "lotSize": 22,
+      "openDate": "2026-12-03",
+      "closeDate": "2026-12-07",
+      "boaDate": "2026-12-08",
+      "listingDate": "2026-12-10",
+      "updatedOn": "10-Dec 9:37",
+      "anchor": true,
+      "id": "encube-ethicals",
+      "type": "Mainboard",
+      "priceHigh": 657,
+      "status": "listed",
+      "estimatedListingPrice": 870,
+      "estimatedGainPct": 32.42009132420091
+    },
+    {
+      "name": "Vishwas Refoils & Consumer",
+      "gmpUrl": "/gmp/vishwas-refoils-consumer-ipo/2384/",
+      "statusCode": "",
+      "segment": "BSE SME",
+      "gmp": 2.5,
+      "gmpPct": 2.78,
+      "gmpDown": 1,
+      "gmpUp": 5,
+      "rating": 1,
+      "subscription": 9.65,
+      "price": 90,
+      "issueSizeCr": 25.78,
+      "lotSize": 1600,
+      "openDate": "2026-12-03",
+      "closeDate": "2026-12-07",
+      "boaDate": "2026-12-08",
+      "listingDate": "2026-12-10",
+      "updatedOn": "10-Dec 9:37",
+      "anchor": true,
+      "id": "vishwas-refoils-and-consumer",
+      "type": "SME",
+      "priceHigh": 90,
+      "status": "listed",
+      "estimatedListingPrice": 92.5,
+      "estimatedGainPct": 2.7777777777777777
+    },
+    {
+      "name": "Integris Medtech",
+      "gmpUrl": "/gmp/integris-medtech-ipo/2029/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 12,
+      "gmpPct": 2.54,
+      "gmpDown": 3.75,
+      "gmpUp": 45,
+      "rating": 1,
+      "subscription": 1.97,
+      "price": 473,
+      "issueSizeCr": 1112.6,
+      "lotSize": 31,
+      "openDate": "2026-12-04",
+      "closeDate": "2026-12-08",
+      "boaDate": "2026-12-09",
+      "listingDate": "2026-12-11",
+      "updatedOn": "11-Dec 9:37",
+      "anchor": true,
+      "id": "integris-medtech",
+      "type": "Mainboard",
+      "priceHigh": 473,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/integris-medtech-ipo/2774/",
+      "status": "listed",
+      "estimatedListingPrice": 485,
+      "estimatedGainPct": 2.536997885835095
+    },
+    {
+      "name": "Shree Balajee Tapes & Packaging",
+      "gmpUrl": "/gmp/shree-balajee-tapes-packaging-ipo/2386/",
+      "statusCode": "",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 2.61,
+      "price": 114,
+      "issueSizeCr": 16.54,
+      "lotSize": 1200,
+      "openDate": "2026-12-04",
+      "closeDate": "2026-12-08",
+      "boaDate": "2026-12-09",
+      "listingDate": "2026-12-11",
+      "updatedOn": "11-Dec 9:34",
+      "anchor": false,
+      "id": "shree-balajee-tapes-and-packaging",
+      "type": "SME",
+      "priceHigh": 114,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/shree-balajee-tapes-packaging-ipo/3232/",
+      "status": "listed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Tmc Transformers (India)",
+      "gmpUrl": "/gmp/tmc-transformers-india-ipo/2332/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": 14,
+      "gmpPct": 2.18,
+      "gmpDown": 5,
+      "gmpUp": 80,
+      "rating": 1,
+      "subscription": 3.5,
+      "price": 642,
+      "issueSizeCr": 550,
+      "lotSize": 23,
+      "openDate": "2026-12-04",
+      "closeDate": "2026-12-08",
+      "boaDate": "2026-12-09",
+      "listingDate": "2026-12-11",
+      "updatedOn": "11-Dec 9:37",
+      "anchor": true,
+      "id": "tmc-transformers-india",
+      "type": "Mainboard",
+      "priceHigh": 642,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/tmc-transformers-india-ipo/3177/",
+      "status": "listed",
+      "estimatedListingPrice": 656,
+      "estimatedGainPct": 2.1806853582554515
+    },
+    {
+      "name": "Travelstack Tech",
+      "gmpUrl": "/gmp/travelstack-tech-ipo/2065/",
+      "statusCode": "",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 0.96,
+      "price": 175,
+      "issueSizeCr": 662.65,
+      "lotSize": 85,
+      "openDate": "2026-12-04",
+      "closeDate": "2026-12-08",
+      "boaDate": "2026-12-09",
+      "listingDate": "2026-12-11",
+      "updatedOn": "11-Dec 9:37",
+      "anchor": true,
+      "id": "travelstack-tech",
+      "type": "Mainboard",
+      "priceHigh": 175,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/travelstack-tech-ipo/2811/",
+      "status": "listed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Cloud Interiors",
+      "gmpUrl": "/gmp/cloud-interiors-ipo/2300/",
+      "statusCode": "C",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 21.14,
+      "price": 66,
+      "issueSizeCr": 43.03,
+      "lotSize": 2000,
+      "openDate": "2026-12-07",
+      "closeDate": "2026-12-09",
+      "boaDate": "2026-12-10",
+      "listingDate": "2026-12-14",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": false,
+      "id": "cloud-interiors",
+      "type": "SME",
+      "priceHigh": 66,
+      "status": "closed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Gujarat Victory Forging",
+      "gmpUrl": "/gmp/gujarat-victory-forging-ipo/2237/",
+      "statusCode": "C",
+      "segment": "",
+      "gmp": 0.5,
+      "gmpPct": 0.33,
+      "gmpDown": 0.5,
+      "gmpUp": 19,
+      "rating": 1,
+      "subscription": 2.98,
+      "price": 152,
+      "issueSizeCr": 281.2,
+      "lotSize": 98,
+      "openDate": "2026-12-07",
+      "closeDate": "2026-12-09",
+      "boaDate": "2026-12-10",
+      "listingDate": "2026-12-14",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "gujarat-victory-forging",
+      "type": "Mainboard",
+      "priceHigh": 152,
+      "status": "closed",
+      "estimatedListingPrice": 152.5,
+      "estimatedGainPct": 0.3289473684210526
+    },
+    {
+      "name": "Shreyas Fabtech",
+      "gmpUrl": "/gmp/shreyas-fabtech-ipo/1797/",
+      "statusCode": "C",
+      "segment": "NSE SME",
+      "gmp": 3,
+      "gmpPct": 4.29,
+      "gmpDown": 2,
+      "gmpUp": 3,
+      "rating": 1,
+      "subscription": 7.69,
+      "price": 70,
+      "issueSizeCr": 40.4,
+      "lotSize": 2000,
+      "openDate": "2026-12-07",
+      "closeDate": "2026-12-09",
+      "boaDate": "2026-12-10",
+      "listingDate": "2026-12-14",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "shreyas-fabtech",
+      "type": "SME",
+      "priceHigh": 70,
+      "status": "closed",
+      "estimatedListingPrice": 73,
+      "estimatedGainPct": 4.285714285714286
+    },
+    {
+      "name": "Yogiraj Powertech",
+      "gmpUrl": "/gmp/yogiraj-powertech-ipo/2258/",
+      "statusCode": "C",
+      "segment": "NSE SME",
+      "gmp": 1,
+      "gmpPct": 1.23,
+      "gmpDown": 1,
+      "gmpUp": 15,
+      "rating": 1,
+      "subscription": 1.75,
+      "price": 81,
+      "issueSizeCr": 52.73,
+      "lotSize": 1600,
+      "openDate": "2026-12-07",
+      "closeDate": "2026-12-09",
+      "boaDate": "2026-12-10",
+      "listingDate": "2026-12-14",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": false,
+      "id": "yogiraj-powertech",
+      "type": "SME",
+      "priceHigh": 81,
+      "status": "closed",
+      "estimatedListingPrice": 82,
+      "estimatedGainPct": 1.2345679012345678
+    },
+    {
+      "name": "Mehta Hitech",
+      "gmpUrl": "/gmp/mehta-hitech-ipo/2086/",
+      "statusCode": "C",
+      "segment": "",
+      "gmp": 25,
+      "gmpPct": 10.42,
+      "gmpDown": 21,
+      "gmpUp": 30,
+      "rating": 3,
+      "subscription": 83.03,
+      "price": 240,
+      "issueSizeCr": 153.24,
+      "lotSize": 60,
+      "openDate": "2026-12-08",
+      "closeDate": "2026-12-10",
+      "boaDate": "2026-12-11",
+      "listingDate": "2026-12-15",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "mehta-hitech",
+      "type": "Mainboard",
+      "priceHigh": 240,
+      "status": "closed",
+      "estimatedListingPrice": 265,
+      "estimatedGainPct": 10.416666666666668
+    },
+    {
+      "name": "Milestone Gears",
+      "gmpUrl": "/gmp/milestone-gears-ipo/2053/",
+      "statusCode": "C",
+      "segment": "",
+      "gmp": 2,
+      "gmpPct": 0.9,
+      "gmpDown": 0.5,
+      "gmpUp": 20,
+      "rating": 1,
+      "subscription": 1.06,
+      "price": 222,
+      "issueSizeCr": 975,
+      "lotSize": 67,
+      "openDate": "2026-12-08",
+      "closeDate": "2026-12-10",
+      "boaDate": "2026-12-11",
+      "listingDate": "2026-12-15",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "milestone-gears",
+      "type": "Mainboard",
+      "priceHigh": 222,
+      "status": "closed",
+      "estimatedListingPrice": 224,
+      "estimatedGainPct": 0.9009009009009009
+    },
+    {
+      "name": "Mother Agri Food",
+      "gmpUrl": "/gmp/mother-agri-food-ipo/2068/",
+      "statusCode": "C",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 3.79,
+      "price": 42,
+      "issueSizeCr": 26.57,
+      "lotSize": 3000,
+      "openDate": "2026-12-08",
+      "closeDate": "2026-12-10",
+      "boaDate": "2026-12-11",
+      "listingDate": "2026-12-15",
+      "updatedOn": "13-Dec 8:53",
+      "anchor": true,
+      "id": "mother-agri-food",
+      "type": "SME",
+      "priceHigh": 42,
+      "status": "closed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    },
+    {
+      "name": "Aditya Creative Ornaments",
+      "gmpUrl": "/gmp/aditya-creative-ornaments-ipo/2391/",
+      "statusCode": "C",
+      "segment": "NSE SME",
+      "gmp": 0.5,
+      "gmpPct": 0.47,
+      "gmpDown": 0.5,
+      "gmpUp": 2,
+      "rating": 1,
+      "subscription": 1.43,
+      "price": 106,
+      "issueSizeCr": 55.08,
+      "lotSize": 1200,
+      "openDate": "2026-12-09",
+      "closeDate": "2026-12-11",
+      "boaDate": "2026-12-14",
+      "listingDate": "2026-12-16",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "aditya-creative-ornaments",
+      "type": "SME",
+      "priceHigh": 106,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/aditya-creative-ornaments-ipo/3237/",
+      "status": "closed",
+      "estimatedListingPrice": 106.5,
+      "estimatedGainPct": 0.4716981132075472
+    },
+    {
+      "name": "InCred Holdings",
+      "gmpUrl": "/gmp/incred-holdings-ipo/2051/",
+      "statusCode": "C",
+      "segment": "",
+      "gmp": 0.75,
+      "gmpPct": 0.58,
+      "gmpDown": 0.75,
+      "gmpUp": 4,
+      "rating": 1,
+      "subscription": 4.5,
+      "price": 130,
+      "issueSizeCr": 1494.05,
+      "lotSize": 115,
+      "openDate": "2026-12-09",
+      "closeDate": "2026-12-11",
+      "boaDate": "2026-12-14",
+      "listingDate": "2026-12-16",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "incred-holdings",
+      "type": "Mainboard",
+      "priceHigh": 130,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/incred-holdings-ipo/2797/",
+      "status": "closed",
+      "estimatedListingPrice": 130.75,
+      "estimatedGainPct": 0.576923076923077
+    },
+    {
+      "name": "Sobo Films Holdings",
+      "gmpUrl": "/gmp/sobo-films-holdings-ipo/1976/",
+      "statusCode": "C",
+      "segment": "BSE SME",
+      "gmp": 1,
+      "gmpPct": 1.23,
+      "gmpDown": 1,
+      "gmpUp": 11,
+      "rating": 1,
+      "subscription": 1.44,
+      "price": 81,
+      "issueSizeCr": 27.8,
+      "lotSize": 1600,
+      "openDate": "2026-12-09",
+      "closeDate": "2026-12-11",
+      "boaDate": "2026-12-14",
+      "listingDate": "2026-12-16",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": false,
+      "id": "sobo-films-holdings",
+      "type": "SME",
+      "priceHigh": 81,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/sobo-films-holdings-ipo/2717/",
+      "status": "closed",
+      "estimatedListingPrice": 82,
+      "estimatedGainPct": 1.2345679012345678
+    },
+    {
+      "name": "Veritas Finance",
+      "gmpUrl": "/gmp/veritas-finance-ipo/1614/",
+      "statusCode": "C",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": 1.1,
+      "price": 351,
+      "issueSizeCr": 1183.57,
+      "lotSize": 42,
+      "openDate": "2026-12-09",
+      "closeDate": "2026-12-11",
+      "boaDate": "2026-12-14",
+      "listingDate": "2026-12-16",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "veritas-finance",
+      "type": "Mainboard",
+      "priceHigh": 351,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/veritas-finance-ipo/2006/",
+      "status": "closed",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null
+    }
+  ],
+  "counts": {
+    "open": 5,
+    "upcoming": 12,
+    "closed": 23,
+    "total": 40
+  },
+  "sources": {
+    "investorgain": {
+      "ok": true,
+      "url": "https://www.investorgain.com/report/ipo/331/ipo/",
+      "rows": 40
+    },
+    "nse": {
+      "ok": true,
+      "url": "https://www.nseindia.com/api/ipo-current-issue",
+      "rows": 6
+    },
+    "chittorgarh": {
+      "ok": true,
+      "url": "https://www.chittorgarh.com/ipo/ipo_list.asp",
+      "rows": 20
+    }
+  },
+  "errors": [],
+  "note": "IPO data is aggregated from public sources. GMP is unofficial and speculative; it is not a guarantee of listing gains. Scores are precomputed for current and upcoming issues; older analyses are reused when a source is unavailable.",
+  "fetchedAt": "2026-12-13T04:29:50.787Z",
+  "generatedAt": "2026-12-13T04:30:03.864Z",
+  "details": {
+    "lalbaba-engineering": {
+      "name": "Lalbaba Engineering",
+      "gmpUrl": "/gmp/lalbaba-engineering-ipo/1929/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 83,
+      "gmpPct": 19.67,
+      "gmpDown": 29,
+      "gmpUp": 83,
+      "rating": 3,
+      "subscription": 1.59,
+      "price": 422,
+      "issueSizeCr": 967,
+      "lotSize": 35,
+      "openDate": "2026-12-10",
+      "closeDate": "2026-12-14",
+      "boaDate": "2026-12-15",
+      "listingDate": "2026-12-17",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "lalbaba-engineering",
+      "type": "Mainboard",
+      "priceHigh": 422,
+      "symbol": "LALBABA",
+      "series": "EQ",
+      "priceLow": 400,
+      "issueSizeShares": 16922502,
+      "issueType": "Bookbuilding",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/lalbaba-engineering-ipo/2660/",
+      "status": "open",
+      "estimatedListingPrice": 505,
+      "estimatedGainPct": 19.66824644549763,
+      "companyName": "Lalbaba Engineering",
+      "freshIssueCr": 680,
+      "ofsCr": 287,
+      "marketCapCr": 5000.63,
+      "registrar": "MUFG Intime India Pvt.Ltd.",
+      "leadManagers": "IIFL Capital Services Ltd. Motilal Oswal Investment Advisors Ltd. Nuvama Wealth Management Ltd.",
+      "promoters": "LBIC Engineering Pvt.Ltd., Kishan Dhanuka, Amit Dhanuka, Nikunj Dhanuka and Nishit Dhanuka",
+      "businessOverview": "Incorporated in 2006, Lalbaba engineering is an engineering solutions company, specializing in high-performance seamless tubes, precision forgings, and integrated rail systems. Its strength lies in combining advanced metallurgy, precision manufacturing, and end-to-end solutions to serve critical industries like railways, automotive, energy, and industrial infrastructure. As of June 30, 2026, it is India’s largest manufacturer of cold-finished seamless tubes and Second-largest overall for cold-finished steel tubes by installed capacity, as per CRISIL report. Business Structure Tubular Solutions: Design and manufacture cold-finished seamless tubes in carbon, alloy, and stainless steel grades. These products are used in automotive(steering columns, front forks), railways (air brake pipes), energy (boiler tubes), industrial (hydraulic tubes, drill rods). Forging Solutions: The company make precision-forged components for high-stress, high-performance applications. Railway Systems: Make assemblies for bogies and brake systems and handle turnkey rail projects like coach conversions and wagon rebuilds under our Rail Solutions-as-a-Service (RSaaS) model. Customers: The company works with leading Indian wagon builders (e.g., Jupiter Wagons, Texmaco), automotive Tier-1 suppliers (e.g., Sona Comstar), and public sector undertakings From April 1, 23 to June 30, 2026, the company has also exported products to 21+ countries, including the USA, Germany, Canada, Turkey, UAE, Italy, France, and Spain. Manufacturing and Capacity: The company operates four manufacturing facilities in Haldia, Uluberia, and Ghusuri in West Bengal and Ahilyanagar in Maharashtra. As of June 30, 2026, the company has an installed capacity of 85,000 metric tonnes per annum (MTPA) and forging capacity is 8,400 MTPA. Competitive strengths Integrated and comprehensive engineering solutions provider with a diverse range of offerings Long standing relationship with marquee customers Largest cold finished seamless tube manufacturer with operational fungibility, well-positioned to serve multiple sectors Engineered process for manufacturing cold drawn seamless tube driving efficiency and scalability Leveraging R&D to enhance product offering and develop capabilities Track record of consistently delivering strong financial growth with robust return metrics",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nFunding capital expenditure requirement for expansion of Haldia Facility — ₹265.03 Cr\nRepayment/ prepayment, in full or in part, of certain outstanding borrowings availed by Company — ₹250 Cr\nGeneral Corporate Purposes",
+      "saleType": "Fresh capital cum OFS",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "100%",
+        "promoterPost": "80.66%",
+        "publicPost": "19.34%"
+      },
+      "financials": [
+        {
+          "period": "30 Jun 2026",
+          "revenue": 221.51,
+          "pat": 14.69,
+          "ebitda": 36.49,
+          "assets": 732.42,
+          "netWorth": 253.08,
+          "borrowings": 342.03
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 1097.95,
+          "pat": 71.36,
+          "ebitda": 150.34,
+          "assets": 771.54,
+          "netWorth": 241.15,
+          "borrowings": 369.22
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 773.45,
+          "pat": 42.44,
+          "ebitda": 97.48,
+          "assets": 586.96,
+          "netWorth": 181.63,
+          "borrowings": 264.72
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 600.44,
+          "pat": 26.61,
+          "ebitda": 71.84,
+          "assets": 435.66,
+          "netWorth": 140.85,
+          "borrowings": 197.02
+        }
+      ],
+      "peers": [
+        {
+          "name": "Zetwerk Manufacturing Businesses Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹5,012.33 Cr",
+          "issuePrice": 151,
+          "pe": -14.17,
+          "listingGainPct": -8.41
+        },
+        {
+          "name": "Bonfiglioli Transmissions Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹2,533.67 Cr",
+          "issuePrice": 586,
+          "pe": 46.32,
+          "listingGainPct": -1.65
+        },
+        {
+          "name": "HD Fire Protect Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹712.13 Cr",
+          "issuePrice": 271,
+          "pe": 40.69,
+          "listingGainPct": 13.36
+        },
+        {
+          "name": "Tempsens Instruments (India) Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹650.00 Cr",
+          "issuePrice": 300,
+          "pe": 34.05,
+          "listingGainPct": 95.6
+        },
+        {
+          "name": "MV Electrosystems Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹290.00 Cr",
+          "issuePrice": 425,
+          "pe": -68.88,
+          "listingGainPct": 46.53
+        },
+        {
+          "name": "Indo-MIM Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹3,812.11 Cr",
+          "issuePrice": 485,
+          "pe": 44.01,
+          "listingGainPct": 52.95
+        },
+        {
+          "name": "Lohia Corp Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹1,101.28 Cr",
+          "issuePrice": 425,
+          "pe": 23.21,
+          "listingGainPct": 16.39
+        },
+        {
+          "name": "Omnitech Engineering Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹583.00 Cr",
+          "issuePrice": 227,
+          "pe": 54.47,
+          "listingGainPct": -9.63
+        },
+        {
+          "name": "HGS (India) Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹34.56 Cr",
+          "issuePrice": 120,
+          "pe": 8.8,
+          "listingGainPct": 40
+        },
+        {
+          "name": "Maxwell Engineering Solutions Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹57.64 Cr",
+          "issuePrice": 158,
+          "pe": 13.39,
+          "listingGainPct": 99.49
+        },
+        {
+          "name": "Carver Roboweld Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹28.29 Cr",
+          "issuePrice": 80,
+          "pe": 21.98,
+          "listingGainPct": 18.12
+        },
+        {
+          "name": "Sollfege Smart Electronics Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹21.78 Cr",
+          "issuePrice": 55,
+          "pe": 15.15,
+          "listingGainPct": 80.33
+        },
+        {
+          "name": "SJP Ultrasonics Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹23.45 Cr",
+          "issuePrice": 67,
+          "pe": 12.07,
+          "listingGainPct": 8.97
+        },
+        {
+          "name": "Roopa Screen Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹19.20 Cr",
+          "issuePrice": 64,
+          "pe": 7.96,
+          "listingGainPct": 80.5
+        },
+        {
+          "name": "FX Multitech Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹45.24 Cr",
+          "issuePrice": 116,
+          "pe": 10.86,
+          "listingGainPct": 11.38
+        },
+        {
+          "name": "SpectraA Technology Solutions Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹42.52 Cr",
+          "issuePrice": 118,
+          "pe": 10.31,
+          "listingGainPct": 99.49
+        },
+        {
+          "name": "Kwick Forensic Solutions Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹50.77 Cr",
+          "issuePrice": 90,
+          "pe": 11.25,
+          "listingGainPct": 75
+        },
+        {
+          "name": "Skytech Infinite Platform Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹22.68 Cr",
+          "issuePrice": 77,
+          "pe": 12.58,
+          "listingGainPct": -8.7
+        },
+        {
+          "name": "Merritronix Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹70.03 Cr",
+          "issuePrice": 149,
+          "pe": 11.83,
+          "listingGainPct": 99.5
+        },
+        {
+          "name": "Adisoft Technologies Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹74.10 Cr",
+          "issuePrice": 172,
+          "pe": 12.82,
+          "listingGainPct": 25.15
+        },
+        {
+          "name": "Highness Microelectronics Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹21.67 Cr",
+          "issuePrice": 120,
+          "pe": 16.7,
+          "listingGainPct": 8.12
+        },
+        {
+          "name": "Tipco Engineering India Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹60.55 Cr",
+          "issuePrice": 89,
+          "pe": 8.73,
+          "listingGainPct": -4.73
+        },
+        {
+          "name": "Gabion Technologies India Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹29.16 Cr",
+          "issuePrice": 81,
+          "pe": 12.18,
+          "listingGainPct": 15.32
+        },
+        {
+          "name": "Admach Systems Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹42.60 Cr",
+          "issuePrice": 239,
+          "pe": 19.56,
+          "listingGainPct": -16
+        },
+        {
+          "name": "Apollo Techno Industries Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹47.96 Cr",
+          "issuePrice": 130,
+          "pe": 9.43,
+          "listingGainPct": 16.88
+        },
+        {
+          "name": "HRS Aluglaze Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹50.92 Cr",
+          "issuePrice": 96,
+          "pe": 26.07,
+          "listingGainPct": 37.81
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 83,
+          "time": "13-Dec 9:37",
+          "trend": "Up"
+        },
+        {
+          "gmp": 83,
+          "time": "12-Dec 23:02",
+          "trend": "Up"
+        },
+        {
+          "gmp": 80,
+          "time": "11-Dec 23:37 Sub: 1.59x",
+          "trend": "Up"
+        },
+        {
+          "gmp": 83,
+          "time": "10-Dec 23:37 Sub: 0.41x O",
+          "trend": "Up"
+        },
+        {
+          "gmp": 65,
+          "time": "9-Dec 23:37",
+          "trend": "Up"
+        },
+        {
+          "gmp": 50.5,
+          "time": "8-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 29,
+          "time": "7-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 83,
+          "time": "12 Dec, 07:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 83,
+          "time": "12 Dec, 03:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 81,
+          "time": "12 Dec, 01:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 80,
+          "time": "12 Dec, 12:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 80,
+          "time": "12 Dec, 11:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 81,
+          "time": "12 Dec, 10:37 am",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 81,
+          "time": "12 Dec, 10:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 80,
+          "time": "11 Dec, 10:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 84,
+          "time": "11 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 83,
+          "time": "11 Dec, 07:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 85,
+          "time": "11 Dec, 03:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 86,
+          "time": "11 Dec, 02:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 82,
+          "time": "11 Dec, 01:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 81,
+          "time": "11 Dec, 01:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 80,
+          "time": "11 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 85,
+          "time": "11 Dec, 11:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 80,
+          "time": "11 Dec, 10:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 83,
+          "time": "10 Dec, 11:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 84,
+          "time": "10 Dec, 10:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 82,
+          "time": "10 Dec, 10:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 77,
+          "time": "10 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 74,
+          "time": "10 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 73,
+          "time": "10 Dec, 07:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 72,
+          "time": "10 Dec, 06:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 72,
+          "time": "10 Dec, 12:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 74,
+          "time": "10 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 76,
+          "time": "10 Dec, 10:37 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 67,
+          "time": "10 Dec, 10:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 65,
+          "time": "09 Dec, 09:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 75,
+          "time": "09 Dec, 09:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 75,
+          "time": "09 Dec, 08:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 80,
+          "time": "09 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 70,
+          "time": "09 Dec, 07:37 pm",
+          "trend": "Up"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": 0.0015563592321161397,
+        "nii": 1.8640799724233024,
+        "retail": 1.2320082730093072,
+        "employee": null,
+        "shareholder": null,
+        "total": 1.0158943990669937
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 70.07609304932735,
+        "pbRatio": 19.759088035403824,
+        "peerMedianPe": 13.39
+      },
+      "score": {
+        "score": 64,
+        "verdict": "NEUTRAL",
+        "confidence": 1,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 20.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 42.0% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 68.1% year on year"
+              },
+              {
+                "type": "neutral",
+                "text": "Net profit margin 6.5%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.35× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 17.9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 3,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "P/E 70.1× vs peer median 13.4×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 7.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Peer median listing gain 18.1% (26 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 3.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Overall subscription 1.02×"
+              },
+              {
+                "type": "neutral",
+                "text": "QIB 0.00×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 7,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 19.7% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 42.0% year on year",
+          "Profit grew 68.1% year on year",
+          "Company is profitable",
+          "Positive net worth",
+          "Peer median listing gain 18.1% (26 peers)",
+          "Overall subscription 1.02×",
+          "GMP 19.7% (stable)",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 1.35× net worth",
+          "P/E 70.1× vs peer median 13.4×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:29:55.978Z"
+    },
+    "social-worth-technologies": {
+      "name": "Social Worth Technologies",
+      "gmpUrl": "/gmp/social-worth-technologies-ipo/2319/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 4.5,
+      "gmpPct": 2.51,
+      "gmpDown": 2,
+      "gmpUp": 8,
+      "rating": 1,
+      "subscription": 0.39,
+      "price": 179,
+      "issueSizeCr": 1418.39,
+      "lotSize": 83,
+      "openDate": "2026-12-10",
+      "closeDate": "2026-12-14",
+      "boaDate": "2026-12-15",
+      "listingDate": "2026-12-17",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "social-worth-technologies",
+      "type": "Mainboard",
+      "priceHigh": 179,
+      "symbol": "FIBE",
+      "series": "EQ",
+      "priceLow": 170,
+      "issueSizeShares": 56524311,
+      "issueType": "Bookbuilding",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/social-worth-technologies-ipo/3164/",
+      "status": "open",
+      "estimatedListingPrice": 183.5,
+      "estimatedGainPct": 2.5139664804469275,
+      "companyName": "Social Worth Technologies",
+      "freshIssueCr": 750,
+      "ofsCr": 668.39,
+      "marketCapCr": 6800.83,
+      "registrar": "MUFG Intime India Pvt.Ltd.",
+      "leadManagers": "Kotak Mahindra Capital Co.Ltd. Axis Capital Ltd. Dam Capital Advisors Ltd. JM Financial Ltd.",
+      "promoters": "",
+      "businessOverview": "Incorporated in October 2015, Social Worth Technologies Limited (operating under the Fibe brand) is a technology-driven digital lending platform focused on providing consumer financing solutions to India's aspirational middle-income population. The company offers a diversified portfolio of personal loans (PL) and purpose-driven financing (PDF) solutions across education, healthcare, insurance, travel, rooftop solar, e-commerce, and other consumption categories through a fully digital lending platform. Fibe leverages artificial intelligence (AI), machine learning (ML), and data science across customer onboarding, underwriting, risk management, fraud detection, operations, and collections to deliver fast, paperless credit solutions. The company has built a nationwide merchant network of over 10,387 touchpoints, enabling embedded financing at the point of purchase while maintaining a technology-led, asset-light operating model. As of March 31, 2026, the company had Assets Under Management (AUM) of ₹8,602.74 crore and ranked among India's top five digital consumer lenders by AUM. The company operates through its mobile application with end-to-end digital loan origination and servicing, supported by diversified funding sources and disciplined risk management. As of September 30, 2026, the company and Subsidiary had 121 and 1,241 permanent employees, respectively, including professionals across technology, analytics, product development, customer service, collections, business development, sales, marketing, finance, legal, treasury, and other support functions. Competitive Strengths: Diversified lending portfolio across personal loans and purpose-driven financing. Technology-led operating model powered by AI, ML, and data analytics. Extensive merchant network enabling embedded finance across multiple sectors. Strong underwriting, risk management, and collections framework. High customer retention with significant repeat business. Diversified and cost-effective funding sources with an improved credit profile. Scalable digital platform with end-to-end paperless lending capabilities. Experienced management team and consistent track record of profitable growth.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nInvestment in the Material Subsidiary, ESPL for augmenting its capital base, to meet its onward lending requirement — ₹562.6 Cr\nGeneral corporate purposes",
+      "saleType": "Fresh capital cum OFS",
+      "listingAt": "",
+      "shareholding": null,
+      "financials": [
+        {
+          "period": "30 Sep 2026",
+          "revenue": 1116.34,
+          "pat": 224.59,
+          "ebitda": 521.35,
+          "assets": 7189.54,
+          "netWorth": 2523.99,
+          "borrowings": 4258.12
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 1601.47,
+          "pat": 257.47,
+          "ebitda": 647.78,
+          "assets": 6080.74,
+          "netWorth": 2185.81,
+          "borrowings": 3553.37
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 1224.86,
+          "pat": 113.73,
+          "ebitda": 357.09,
+          "assets": 3769.36,
+          "netWorth": 1705.96,
+          "borrowings": 1872.75
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 780.09,
+          "pat": 101.25,
+          "ebitda": 265.89,
+          "assets": 2625.77,
+          "netWorth": 1038.36,
+          "borrowings": 1434.45
+        }
+      ],
+      "peers": [
+        {
+          "name": "Aye Finance Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹1,010.00 Cr",
+          "issuePrice": 129,
+          "pe": 14.11,
+          "listingGainPct": -0.08
+        },
+        {
+          "name": "Vaibhav Vyapaar Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹42.10 Cr",
+          "issuePrice": 54,
+          "pe": 55.67,
+          "listingGainPct": -1.76
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 4.5,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 4.5,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 4,
+          "time": "11-Dec 23:37 Sub: 0.39x",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 2,
+          "time": "10-Dec 23:37 Sub: 0.32x O",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 7,
+          "time": "9-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 7,
+          "time": "8-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 8,
+          "time": "7-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 4.5,
+          "time": "12 Dec, 08:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 4.75,
+          "time": "12 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 4.5,
+          "time": "12 Dec, 06:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 4,
+          "time": "12 Dec, 05:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 5,
+          "time": "12 Dec, 05:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 4,
+          "time": "12 Dec, 04:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 4.25,
+          "time": "12 Dec, 11:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 4.5,
+          "time": "12 Dec, 10:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 4,
+          "time": "11 Dec, 09:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 5,
+          "time": "11 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 4.5,
+          "time": "11 Dec, 07:37 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 4.5,
+          "time": "11 Dec, 07:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 2.75,
+          "time": "11 Dec, 06:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 2,
+          "time": "11 Dec, 02:37 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 2,
+          "time": "11 Dec, 01:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 2,
+          "time": "11 Dec, 12:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 2,
+          "time": "10 Dec, 05:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 3,
+          "time": "10 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 7,
+          "time": "08 Dec, 05:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 8,
+          "time": "07 Dec, 09:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 7.5,
+          "time": "07 Dec, 07:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 8.5,
+          "time": "07 Dec, 05:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 9.5,
+          "time": "07 Dec, 04:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 6,
+          "time": "07 Dec, 03:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "04 Dec, 02:37 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": 0.3569348031054154,
+        "nii": 0.04217644103503673,
+        "retail": 0.0374534032757323,
+        "employee": 0.6190784012974445,
+        "shareholder": null,
+        "total": 0.12962548097224927
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 26.414067658367962,
+        "pbRatio": 2.694475810126031,
+        "peerMedianPe": 55.67
+      },
+      "score": {
+        "score": 76,
+        "verdict": "APPLY",
+        "confidence": 1,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 23.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 30.7% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 126.4% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Net profit margin 16.1%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.69× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 15.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 20,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "P/E 26.4× vs peer median 55.7×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 2.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Peer median listing gain -0.1% (2 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 4,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Overall subscription 0.13×"
+              },
+              {
+                "type": "neutral",
+                "text": "QIB 0.36×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 2.5% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 30.7% year on year",
+          "Profit grew 126.4% year on year",
+          "Net profit margin 16.1%",
+          "Company is profitable",
+          "Positive net worth",
+          "P/E 26.4× vs peer median 55.7×",
+          "GMP 2.5% (stable)",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 1.69× net worth",
+          "Peer median listing gain -0.1% (2 peers)",
+          "Overall subscription 0.13×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:29:55.691Z"
+    },
+    "atomberg-technologies": {
+      "name": "Atomberg Technologies",
+      "gmpUrl": "/gmp/atomberg-technologies-ipo/2381/",
+      "statusCode": "O",
+      "segment": "",
+      "gmp": 60,
+      "gmpPct": 47.24,
+      "gmpDown": 25.5,
+      "gmpUp": 60,
+      "rating": 4,
+      "subscription": 2.42,
+      "price": 127,
+      "issueSizeCr": 1329.57,
+      "lotSize": 118,
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "atomberg-technologies",
+      "type": "Mainboard",
+      "priceHigh": 127,
+      "symbol": "ATOMBERG",
+      "series": "EQ",
+      "priceLow": 120,
+      "issueSizeShares": 57736392,
+      "issueType": "Bookbuilding",
+      "statusText": "Active",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/atomberg-technologies-ipo/3227/",
+      "status": "open",
+      "estimatedListingPrice": 187,
+      "estimatedGainPct": 47.24409448818898,
+      "companyName": "Atomberg Technologies",
+      "freshIssueCr": 425,
+      "ofsCr": 904.57,
+      "marketCapCr": 6968.69,
+      "registrar": "MUFG Intime India Pvt.Ltd.",
+      "leadManagers": "ICICI Securities Ltd. Avendus Capital Pvt.Ltd. IIFL Capital Services Ltd.",
+      "promoters": "Manoj Kumar Meena and Sibabrata Das",
+      "businessOverview": "Incorporated in April 2012, Atomberg Technologies Limited develops and manufactures consumer appliances for Indian households under its Atomberg brand. The company also designs, manufactures and supplies proprietary components, including motors and electronic controllers, to business customers across various industries through its subsidiary, Atomberg Innovation Private Limited. The company has developed an in-house technology platform covering motor design, power electronics, control systems, firmware, software, connectivity and product design. This technology enables Atomberg to develop energy-efficient and technologically advanced products across multiple categories. Its consumer appliance portfolio includes home appliances such as ceiling fans, other types of fans and smart locks, as well as kitchen appliances such as mixer grinders, water purifiers and cold-pressed juicers. The company focuses on combining energy efficiency, smart features, modern designs and improved user experience to differentiate its products from conventional appliances. Research and development is a key part of Atomberg's business strategy. As of September 30, 2026, the company had a dedicated R&D team of 415 employees, representing 32.86% of its permanent workforce. During Financial Year 2026, it spent ₹867.89 million on research and development, equivalent to 6.71% of its revenue from operations. Its product innovation and proprietary BLDC motor technology have helped it establish a strong position in India's premium fan market. According to the Redseer Report, Atomberg held approximately 46.08% market share by cumulative sales value in the premium fans segment during Financial Year 2026, making it the market leader among scaled consumer appliance companies in this category. Atomberg operates an integrated manufacturing setup in Pune, Maharashtra. Its Chakan manufacturing facility, spread across more than 283,000 square feet, had an annual installed capacity of 6.24 million home appliance units as of September 30, 2026. The facility manufactures various products, including ceiling, table, pedestal, wall, and exhaust fans, as well as smart locks. The company also operates a dedicated components manufacturing facility at Chakan-Varale, covering approximately 159,000 square feet. These facilities allow Atomberg to manufacture key components in-house, improve quality control, and reduce its dependence on external suppliers. The company follows a digital-first sales strategy supported by an extensive offline distribution and service network. It sells its products through online platforms, distributors, dealers, and retail outlets across India. As of September 30, 2026, its distribution network included 621 distributors and direct dealers, 51,378 retail touchpoints and a service network covering more than 18,000 pin codes. Atomberg has also recorded strong revenue growth in recent years. Its revenue from operations increased from ₹7,969.76 million in Financial Year 2024 to ₹12,937.67 million in Financial Year 2026, registering a CAGR of 27.41%. For the six months ended September 30, 2026, revenue from operations stood at ₹9,636.10 million, compared to ₹6,518.55 million in the corresponding period of the previous year, representing growth of 47.83%. Competitive Strengths Strong in-house R&D capabilities and a proprietary technology platform that support product innovation and expansion into new appliance categories. Integrated business model combining consumer appliances and proprietary component manufacturing. Established premium consumer brand with a leading position in India's premium fan segment. In-house manufacturing capabilities for key components, supporting product quality and operational efficiency. Extensive pan-India distribution network supported by a wide retail presence and service coverage. Experienced management team, founder-led business model and strong institutional backing.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nRepayment / prepayment, in full or in part, of certain borrowings availed by the Company — ₹90 Cr\nBrand awareness and performance marketing activities — ₹130 Cr\nInvestment in research and development — ₹100 Cr\nGeneral corporate purposes",
+      "saleType": "Fresh capital cum OFS",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "27.55%",
+        "promoterPost": "25.93%",
+        "publicPost": "72.45%"
+      },
+      "financials": [
+        {
+          "period": "31 Mar 2026",
+          "revenue": 1324.03,
+          "pat": -148.88,
+          "ebitda": -33,
+          "assets": 1194.64,
+          "netWorth": 222.04,
+          "borrowings": 257.53
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 1000.65,
+          "pat": -117.41,
+          "ebitda": -20.79,
+          "assets": 951.13,
+          "netWorth": 107.91,
+          "borrowings": 176.31
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 825.93,
+          "pat": -199.08,
+          "ebitda": -132.33,
+          "assets": 844.97,
+          "netWorth": 201.44,
+          "borrowings": 159.6
+        }
+      ],
+      "peers": [
+        {
+          "name": "Wiscon Industries Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹110.00 Cr",
+          "issuePrice": 204,
+          "pe": 15.67,
+          "listingGainPct": -0.22
+        },
+        {
+          "name": "Nanta Tech Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹31.81 Cr",
+          "issuePrice": 220,
+          "pe": 17.03,
+          "listingGainPct": 11.68
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 60,
+          "time": "13-Dec 9:37",
+          "trend": "Up"
+        },
+        {
+          "gmp": 60,
+          "time": "12-Dec 23:02",
+          "trend": "Up"
+        },
+        {
+          "gmp": 50,
+          "time": "11-Dec 23:37 Sub: 2.42x O",
+          "trend": "Up"
+        },
+        {
+          "gmp": 40,
+          "time": "10-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 29,
+          "time": "9-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 25.5,
+          "time": "8-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 60,
+          "time": "12 Dec, 08:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 63,
+          "time": "12 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 58,
+          "time": "12 Dec, 06:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 61,
+          "time": "12 Dec, 04:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 62,
+          "time": "12 Dec, 03:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 64,
+          "time": "12 Dec, 02:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 61,
+          "time": "12 Dec, 02:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 59,
+          "time": "12 Dec, 12:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 51.5,
+          "time": "12 Dec, 12:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 48,
+          "time": "12 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 50,
+          "time": "11 Dec, 10:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 52,
+          "time": "11 Dec, 09:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 52.5,
+          "time": "11 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 51,
+          "time": "11 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 50.25,
+          "time": "11 Dec, 06:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 49.5,
+          "time": "11 Dec, 06:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 49,
+          "time": "11 Dec, 04:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 45,
+          "time": "11 Dec, 02:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 39,
+          "time": "11 Dec, 02:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 41,
+          "time": "11 Dec, 01:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 39.5,
+          "time": "11 Dec, 01:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 38,
+          "time": "11 Dec, 12:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 37,
+          "time": "11 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 40,
+          "time": "10 Dec, 11:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 41,
+          "time": "10 Dec, 10:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 40,
+          "time": "10 Dec, 10:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 38.5,
+          "time": "10 Dec, 09:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 38,
+          "time": "10 Dec, 08:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 36,
+          "time": "10 Dec, 06:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 34,
+          "time": "10 Dec, 05:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 33,
+          "time": "10 Dec, 05:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 35,
+          "time": "10 Dec, 02:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 32,
+          "time": "10 Dec, 02:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 31,
+          "time": "10 Dec, 01:37 pm",
+          "trend": "Up"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": 0.354410686272847,
+        "nii": 1.7982333789323743,
+        "retail": 3.3014109383270736,
+        "employee": 0.7442379116356868,
+        "shareholder": null,
+        "total": 1.2808296368778984
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": 31.3848405692668,
+        "peerMedianPe": 17.03
+      },
+      "score": {
+        "score": 59,
+        "verdict": "NEUTRAL",
+        "confidence": 0.8,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 11.8,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 32.3% year on year"
+              },
+              {
+                "type": "negative",
+                "text": "Profit fell 26.8% year on year"
+              },
+              {
+                "type": "negative",
+                "text": "Net profit margin -11.2%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.16× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 8.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Company reported a loss"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 7.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Peer median listing gain 11.7% (2 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Overall subscription 1.28×"
+              },
+              {
+                "type": "neutral",
+                "text": "QIB 0.35×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 47.2% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 32.3% year on year",
+          "Positive net worth",
+          "Peer median listing gain 11.7% (2 peers)",
+          "Overall subscription 1.28×",
+          "GMP 47.2% (stable)",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Profit fell 26.8% year on year",
+          "Net profit margin -11.2%",
+          "Borrowings are 1.16× net worth",
+          "Company reported a loss"
+        ],
+        "risks": [
+          "Valuation could not be compared with listed peers."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:29:56.117Z"
+    },
+    "govindah-nutrition": {
+      "name": "Govindah Nutrition",
+      "gmpUrl": "/gmp/govindah-nutrition-ipo/2002/",
+      "statusCode": "O",
+      "segment": "BSE SME",
+      "gmp": 20,
+      "gmpPct": 11.24,
+      "gmpDown": 10,
+      "gmpUp": 20,
+      "rating": 3,
+      "subscription": 0.3,
+      "price": 178,
+      "issueSizeCr": 72.08,
+      "lotSize": 800,
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": false,
+      "id": "govindah-nutrition",
+      "type": "SME",
+      "priceHigh": 178,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/govindah-nutrition-ipo/2744/",
+      "status": "open",
+      "estimatedListingPrice": 198,
+      "estimatedGainPct": 11.235955056179774,
+      "companyName": "Govindah Nutrition",
+      "priceLow": 169,
+      "freshIssueCr": 68.45,
+      "ofsCr": null,
+      "marketCapCr": 272.17,
+      "registrar": "Bigshare Services Pvt.Ltd.",
+      "leadManagers": "Corpwis Advisors Pvt.ltd.",
+      "promoters": "",
+      "businessOverview": "Incorporated on November 7, 2017, Govindah Nutrition Limited is engaged in the collection, processing and distribution of packaged milk and milk-based products under the brand name “Govin”. The Company offers a portfolio of packaged dairy products comprising six variants of milk and value-added dairy products, including curd (dahi), chaach, paneer and ghee. Its milk portfolio includes full cream milk, cow milk, enriched standard milk, daily fresh toned milk and double-toned milk. The Company caters to retail consumers, institutional buyers and commercial customers through packaged dairy products as well as bulk milk supplies. The Company operates an automated, SCADA-controlled milk processing facility spread across approximately 8 acres at Village Chayani, Kalapipal Tehsil, Shajapur district, Madhya Pradesh. The facility has an installed milk processing capacity of 1 lakh litres per day, with provision to expand to 2 lakh litres per day within the existing building. It also has production capacities of 8,000 kg per day for ghee, 2,000 kg per day for dahi, 1,500 kg per day for paneer and 3,000 litres per day for chaach. The plant uses automated processing and cleaning systems, including equipment from GEA and Alfa Laval, with a focus on minimising human intervention during production. The Company follows an integrated business model covering milk procurement, processing, sales and distribution. It sources milk directly from farmers through more than 150 Village Level Collection Centres, with access to over 4,000 farmers, and also procures milk from third-party suppliers. Its procurement network is supported by seven chilling centres, automated milk testing and collection units, and technology-enabled monitoring systems. The Company has established a distribution network of more than 90 distributors and agents across Madhya Pradesh, covering major cities and towns. It also operates a direct-to-consumer subscription model through the Govin Milk application in Indore and Bhopal, serving over 3,000 households through seven delivery hubs and 45 delivery agents. The Company emphasises quality assurance through automated testing, documented quality systems and standard operating procedures. Its raw milk, finished products and process water are periodically tested through NABL-approved food testing laboratories. The Company has also obtained ISO 22000:2018 certification for its Food Safety Management System. As of June 30, 2026, the Company had 51 employees across administration, finance, human resources, production, purchase and procurement, quality, and sales and marketing. It also engaged 48 NAPS apprentices through a third-party empanelled vendor. Competitive Strengths Integrated Farm-to-Plant Milk Procurement and Supply Chain. Automated Milk Collection, Testing and Chilling Infrastructure. Strategically Located, SCADA-Controlled Dairy Processing Facility. Scalable Milk Processing Capacity with Scope for Expansion. Diversified Dairy Product Portfolio Across Milk and Value-Added Products. Multi-Channel Distribution Network Across Madhya Pradesh. Technology-Enabled Quality Monitoring and Traceability. Direct-to-Consumer Subscription Model with Established Household Reach.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nCapital Expenditure — ₹4.62 Cr\nWorking Capital Requirement — ₹33.3 Cr\nRepayment of Borrowings — ₹14.6 Cr\nGeneral Corporate Purposes",
+      "issueType": "Bookbuilding",
+      "saleType": "Fresh capital only",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "88.21%",
+        "promoterPost": "64.85%",
+        "publicPost": "11.79%"
+      },
+      "financials": [
+        {
+          "period": "30 Jun 2026",
+          "revenue": 64.54,
+          "pat": 4.26,
+          "ebitda": 6.96,
+          "assets": 114.28,
+          "netWorth": 42.65,
+          "borrowings": 49.96
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 225.37,
+          "pat": 12.21,
+          "ebitda": 20.87,
+          "assets": 109.51,
+          "netWorth": 38.44,
+          "borrowings": 52.68
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 177.2,
+          "pat": 8.01,
+          "ebitda": 16.07,
+          "assets": 88.29,
+          "netWorth": 26.61,
+          "borrowings": 47.01
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 139.57,
+          "pat": 3.27,
+          "ebitda": 9.64,
+          "assets": 64.63,
+          "netWorth": 8.91,
+          "borrowings": 43.7
+        }
+      ],
+      "peers": [
+        {
+          "name": "Peshwa Wheat Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹53.52 Cr",
+          "issuePrice": 101,
+          "pe": 8.77,
+          "listingGainPct": -5.89
+        },
+        {
+          "name": "Elfin Agro India Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹25.03 Cr",
+          "issuePrice": 47,
+          "pe": 13.05,
+          "listingGainPct": 1.28
+        },
+        {
+          "name": "Shyam Dhani Industries Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹38.49 Cr",
+          "issuePrice": 70,
+          "pe": 13.19,
+          "listingGainPct": 99.5
+        },
+        {
+          "name": "Pajson Agro India Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹74.45 Cr",
+          "issuePrice": 118,
+          "pe": 10.11,
+          "listingGainPct": 10.34
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 20,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 20,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 20,
+          "time": "11-Dec 23:37 Sub: 0.30x O",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 10,
+          "time": "10-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 20,
+          "time": "11 Dec, 05:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 15,
+          "time": "11 Dec, 04:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 10,
+          "time": "10 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "08 Dec, 11:37 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": 0.3
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 22.290745290745292,
+        "pbRatio": 6.381477139507621,
+        "peerMedianPe": 13.05
+      },
+      "score": {
+        "score": 63,
+        "verdict": "NEUTRAL",
+        "confidence": 1,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 20.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 27.2% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 52.4% year on year"
+              },
+              {
+                "type": "neutral",
+                "text": "Net profit margin 5.4%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.17× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 17.9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 3,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "P/E 22.3× vs peer median 13.1×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 7.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Peer median listing gain 10.3% (4 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 2,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Overall subscription 0.30×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 7,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 11.2% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 27.2% year on year",
+          "Profit grew 52.4% year on year",
+          "Company is profitable",
+          "Positive net worth",
+          "Peer median listing gain 10.3% (4 peers)",
+          "GMP 11.2% (stable)",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 1.17× net worth",
+          "P/E 22.3× vs peer median 13.1×",
+          "Overall subscription 0.30×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:29:56.103Z"
+    },
+    "oyo": {
+      "name": "Oravel Stays Limited",
+      "symbol": "PRISMOYO",
+      "series": "EQ",
+      "type": "Mainboard",
+      "openDate": "2026-12-11",
+      "closeDate": "2026-12-15",
+      "priceLow": 12,
+      "priceHigh": 13,
+      "issueSizeShares": 1535867422,
+      "issueType": "Bookbuilding",
+      "statusText": "Active",
+      "id": "oyo",
+      "gmpUrl": "/gmp/oyo-ipo/2095/",
+      "updatedOn": "13-Dec 8:57",
+      "gmp": 0.55,
+      "gmpPct": 4.23,
+      "subscription": 0.44,
+      "rating": 1,
+      "anchor": true,
+      "statusCode": "O",
+      "segment": "",
+      "gmpDown": 0.55,
+      "gmpUp": 0.55,
+      "price": 13,
+      "issueSizeCr": 3350,
+      "lotSize": 1153,
+      "boaDate": "2026-12-16",
+      "listingDate": "2026-12-18",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/oyo-ipo/2843/",
+      "status": "open",
+      "estimatedListingPrice": 13.55,
+      "estimatedGainPct": 4.230769230769231,
+      "companyName": "Oravel Stays (OYO)",
+      "freshIssueCr": 3350,
+      "ofsCr": null,
+      "marketCapCr": 22957.04,
+      "registrar": "MUFG Intime India Pvt.Ltd.",
+      "leadManagers": "Axis Capital Ltd. Citigroup Global Markets India Pvt.Ltd. Goldman Sachs (India) Securities Pvt.Ltd. ICICI Securities Ltd. Incred Capital Financial Services Ltd. Intensive Fiscal Services Pvt.Ltd. JM Financial Ltd. SBI Capital Markets Ltd.",
+      "promoters": "Ritesh Agarwal, RA Hospitality Holdings (Cayman) and SVF India Holdings (Cayman) Ltd..",
+      "businessOverview": "Incorporated in 2012, Oravel Stays Limited, popularly known as OYO, is a multinational hospitality company that operates a technology-driven platform connecting property owners with travelers seeking affordable and quality accommodation. The company partners with hotels, homes, resorts, and other hospitality establishments, enabling them to leverage OYO's technology, brand recognition, and operational expertise to improve occupancy, revenue, and customer experience. OYO provides a comprehensive suite of technology and operational solutions to its partner properties, including dynamic pricing, revenue management, booking distribution, property management, customer support, and performance analytics. Through its digital platform, travelers can easily discover, compare, and book accommodations while benefiting from standardized services, competitive pricing, and a seamless end-to-end booking experience. The company offers a diverse portfolio of accommodation formats under brands such as OYO Rooms, OYO Townhouse, OYO Homes, Capital O, Palette, Collection O, and Sunday Hotels, catering to leisure travelers, business guests, families, and long-stay customers across multiple countries. Business Verticals: Hotels vertical: Sunday, Townhouse, Townhouse Oak, Palette, OYO, Motel 6, Studio 6, among other brands, spanning India, the United States, the United Kingdom, Southeast Asia, and the Middle East. Homes vertical: Professionally managed vacation homes and short-term rental properties operating under brands such as Belvilla and DanCenter, CheckMyGuest primarily in Europe and Australia. Listings vertical: Storefronts in Europe listed on its platform for a fixed subscription fee. As of June 30, 2026, the company had 4,182 full-time employees worldwide. Competitive Strengths: Scaled platform providing full-stack, integrated technology, brand and operator solutions for hospitality Asset-light, scalable business model with low-cost, centralized systems built in “India for the World Scaled global footprint with leadership across focused markets Trusted brands with a strong Customer distribution network, generating a significant share of direct demand",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nInvestment in the Subsidiary, Oravel Stays Singapore Pte. Ltd. for repayment/prepayment, in part or full, of certain of its borrowings — ₹2512.5 Cr\nGeneral corporate purposes",
+      "saleType": "Fresh capital only",
+      "listingAt": "",
+      "shareholding": null,
+      "financials": [
+        {
+          "period": "30 Jun 2026",
+          "revenue": 2884.34,
+          "pat": 353.02,
+          "ebitda": 760.45,
+          "assets": 20744.02,
+          "netWorth": 6913.85,
+          "borrowings": 7800.73
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 9697.93,
+          "pat": 994.18,
+          "ebitda": 2885.07,
+          "assets": 20019.9,
+          "netWorth": 6547.13,
+          "borrowings": 7809.56
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 6325.89,
+          "pat": 244.82,
+          "ebitda": 953.43,
+          "assets": 16695.32,
+          "netWorth": 4763.9,
+          "borrowings": 7144.05
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 5541.59,
+          "pat": 229.58,
+          "ebitda": 1279.98,
+          "assets": 6443.47,
+          "netWorth": 1856.55,
+          "borrowings": 3602.97
+        }
+      ],
+      "peers": [
+        {
+          "name": "Silverstorm Parks & Resorts Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹82.43 Cr",
+          "issuePrice": 133,
+          "pe": 11.48,
+          "listingGainPct": -4.85
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 0.55,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0.55,
+          "time": "12 Dec, 07:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0.55,
+          "time": "12 Dec, 04:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.65,
+          "time": "12 Dec, 03:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.6,
+          "time": "12 Dec, 03:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.65,
+          "time": "12 Dec, 02:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.55,
+          "time": "12 Dec, 01:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.5,
+          "time": "12 Dec, 12:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.45,
+          "time": "11 Dec, 06:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.4,
+          "time": "11 Dec, 04:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.35,
+          "time": "11 Dec, 02:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.4,
+          "time": "11 Dec, 02:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.2,
+          "time": "11 Dec, 12:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.25,
+          "time": "11 Dec, 12:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.4,
+          "time": "11 Dec, 11:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.45,
+          "time": "11 Dec, 10:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.6,
+          "time": "10 Dec, 11:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.65,
+          "time": "10 Dec, 10:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.75,
+          "time": "10 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.7,
+          "time": "10 Dec, 06:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.8,
+          "time": "10 Dec, 06:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.7,
+          "time": "10 Dec, 05:37 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0.7,
+          "time": "10 Dec, 02:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.85,
+          "time": "10 Dec, 01:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.7,
+          "time": "10 Dec, 11:37 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.75,
+          "time": "10 Dec, 11:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.65,
+          "time": "10 Dec, 10:37 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.6,
+          "time": "10 Dec, 06:02 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.5,
+          "time": "09 Dec, 10:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.4,
+          "time": "09 Dec, 10:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.35,
+          "time": "09 Dec, 06:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.3,
+          "time": "09 Dec, 05:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.4,
+          "time": "09 Dec, 05:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.25,
+          "time": "09 Dec, 04:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0.2,
+          "time": "09 Dec, 11:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.3,
+          "time": "08 Dec, 10:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.4,
+          "time": "08 Dec, 03:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.55,
+          "time": "08 Dec, 12:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 0.6,
+          "time": "08 Dec, 12:02 pm",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0.6,
+          "time": "08 Dec, 11:37 am",
+          "trend": "Down"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": 0.4690675294117647,
+        "nii": 0.12163891817650384,
+        "retail": 0.24375156792326255,
+        "employee": 1.653864853864854,
+        "shareholder": null,
+        "total": 0.33412935625116735
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 23.09143213502585,
+        "pbRatio": 3.320442300599521,
+        "peerMedianPe": 11.48
+      },
+      "score": {
+        "score": 59,
+        "verdict": "NEUTRAL",
+        "confidence": 1,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 22,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 53.3% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 306.1% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Net profit margin 10.3%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.13× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 17.9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 3,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "P/E 23.1× vs peer median 11.5×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 2.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Peer median listing gain -4.8% (1 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 4,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Overall subscription 0.33×"
+              },
+              {
+                "type": "neutral",
+                "text": "QIB 0.47×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 4.2% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 53.3% year on year",
+          "Profit grew 306.1% year on year",
+          "Net profit margin 10.3%",
+          "Company is profitable",
+          "Positive net worth",
+          "GMP 4.2% (stable)",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 1.13× net worth",
+          "P/E 23.1× vs peer median 11.5×",
+          "Peer median listing gain -4.8% (1 peers)",
+          "Overall subscription 0.33×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:02.214Z"
+    },
+    "alps-digital-devices": {
+      "name": "Alps Digital Devices",
+      "gmpUrl": "/gmp/alps-digital-devices-ipo/2514/",
+      "statusCode": "U",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 118,
+      "issueSizeCr": 56.75,
+      "lotSize": 1200,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:58",
+      "anchor": true,
+      "id": "alps-digital-devices",
+      "type": "SME",
+      "priceHigh": 118,
+      "symbol": "ADD",
+      "series": "SME",
+      "priceLow": 112,
+      "issueSizeShares": 4809600,
+      "issueType": "Bookbuilding",
+      "statusText": "Forthcoming",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/alps-digital-devices-ipo/3362/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "companyName": "Alps Digital Devices",
+      "freshIssueCr": 53.86,
+      "ofsCr": null,
+      "marketCapCr": 210.15,
+      "registrar": "Cameo Corporate Services Ltd.",
+      "leadManagers": "Indcap Advisors Pvt.ltd. Hem Securities Ltd.",
+      "promoters": "George Thomas and Geela George",
+      "businessOverview": "Incorporated on January 31, 2014, Alps Digital Devices Limited is engaged in the distribution and stockist business of consumer electronics and digital devices in Kerala, Tamil Nadu and the Union Territory of Puducherry. It operates as a Regional Distributor and Stockist for a leading global digital device manufacturer, distributing its products through the general trade channel. The Company's product portfolio includes smartphones, laptops, desktop computers, tablets, smartwatches, earphones, headphones, charging and connectivity accessories, other electronic accessories and extended warranty packages. Its distribution operations cater to independent retailers, mobile phone stores, consumer electronics dealers and other traditional retail channels across Tier I to Tier V cities in its designated territories. In addition to product distribution, the Company facilitates the sale of extended service and warranty packages, which are independently administered and fulfilled by a third-party service provider. The Company follows a business-to-business (“B2B”) distribution model, procuring products from authorised distributors of its Principal and supplying them to its network of retailers. It has gradually expanded its geographical presence from Kerala to Tamil Nadu in 2023 and subsequently to additional districts of Tamil Nadu and Puducherry in 2024. Its distribution operations are supported by nine branch offices and a network of retailers across 54 districts. The Company also facilitates access to channel financing through third-party financing platforms, enabling eligible retailers to manage working capital requirements and maintain product inventory. The Company has developed an established distribution network and customer base, with more than 1,280 active customers during the six months ended September 30, 2026. Its distribution reach is supported by long-standing retailer relationships and recognition from its Principal, including the “JAZBAA” Champion Award, the Experience Champion recognition in 2024 and the “JIGAR” Revenue Champ Award in 2026. As of September 30, 2026, the Company had 144 employees across sales and marketing, accounts and finance, administration and operations, human resources, management, legal and compliance, and security and housekeeping. Competitive Strengths Wide Retail Reach Across Tier I to Tier V Cities. Strong Retailer Relationships and Growing Active Customer Base. Asset-Light Business Model Focused on General Trade Distribution. Established Procurement Arrangements Through Authorised Distributors. Diversified Product Portfolio Across Smartphones, Computers, Wearables and Accessories. Branch Network and Logistics Infrastructure Supporting Timely Product Distribution. Channel Financing Support Facilitating Retailer Growth and Inventory Management.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nTo meet working capital requirements — ₹43.5 Cr\nGeneral Corporate Purpose",
+      "saleType": "Fresh capital only",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "100%",
+        "promoterPost": "72.99%",
+        "publicPost": "27.01%"
+      },
+      "financials": [
+        {
+          "period": "30 Sep 2026",
+          "revenue": 1010.69,
+          "pat": 18.62,
+          "ebitda": 24.62,
+          "assets": 143.13,
+          "netWorth": 54.77,
+          "borrowings": 27.96
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 1160.76,
+          "pat": 16.53,
+          "ebitda": 23.15,
+          "assets": 107.65,
+          "netWorth": 36.16,
+          "borrowings": 42.13
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 684.93,
+          "pat": 7.77,
+          "ebitda": 12.95,
+          "assets": 104.53,
+          "netWorth": 19.63,
+          "borrowings": 27.84
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 587.05,
+          "pat": 6.59,
+          "ebitda": 10.25,
+          "assets": 74.42,
+          "netWorth": 10.87,
+          "borrowings": 15.87
+        }
+      ],
+      "peers": [
+        {
+          "name": "Wiscon Industries Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹110.00 Cr",
+          "issuePrice": 204,
+          "pe": 15.67,
+          "listingGainPct": -0.22
+        },
+        {
+          "name": "Nanta Tech Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹31.81 Cr",
+          "issuePrice": 220,
+          "pe": 17.03,
+          "listingGainPct": 11.68
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 9:29",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "10 Dec, 10:02 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "employee": null,
+        "shareholder": null,
+        "total": 0
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 12.713248638838476,
+        "pbRatio": 3.836954537155377,
+        "peerMedianPe": 17.03
+      },
+      "score": {
+        "score": 76,
+        "verdict": "APPLY",
+        "confidence": 0.9,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 21.3,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 69.5% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 112.7% year on year"
+              },
+              {
+                "type": "neutral",
+                "text": "Net profit margin 1.4%"
+              },
+              {
+                "type": "positive",
+                "text": "Borrowings are 0.51× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 17.9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 15,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "P/E 12.7× vs peer median 17.0×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 7.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Peer median listing gain 11.7% (2 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 2,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Overall subscription 0.00×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 69.5% year on year",
+          "Profit grew 112.7% year on year",
+          "Borrowings are 0.51× net worth",
+          "Company is profitable",
+          "Positive net worth",
+          "P/E 12.7× vs peer median 17.0×",
+          "Peer median listing gain 11.7% (2 peers)",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Overall subscription 0.00×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:02.105Z"
+    },
+    "dasra-healthcare": {
+      "name": "Dasra Healthcare",
+      "gmpUrl": "/gmp/dasra-healthcare-ipo/1680/",
+      "statusCode": "U",
+      "segment": "NSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 194,
+      "issueSizeCr": 72.75,
+      "lotSize": 600,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:59",
+      "anchor": false,
+      "id": "dasra-healthcare",
+      "type": "SME",
+      "priceHigh": 194,
+      "symbol": "DASRA",
+      "series": "SME",
+      "priceLow": 184,
+      "issueSizeShares": 3750000,
+      "issueType": "Bookbuilding",
+      "statusText": "Forthcoming",
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/dasra-healthcare-ipo/2185/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "companyName": "Dasra Healthcare",
+      "freshIssueCr": 69.08,
+      "ofsCr": null,
+      "marketCapCr": 221.72,
+      "registrar": "Bigshare Services Pvt.Ltd.",
+      "leadManagers": "Mark Corporate Advisors Pvt.Ltd.",
+      "promoters": "Kailash Chandra Kabra, Sangeeta Kabra, Prateek Kabra and Rutu Bhattad",
+      "businessOverview": "Incorporated on March 27, 2024, as Dasra Healthcare Limited, the Company is engaged in providing multi-speciality healthcare services through its hospital units operating under the name “Krishna Hospital” in Bhilwara and Shahpura, Rajasthan. The Company operates a 150-bed multi-speciality hospital in Bhilwara, offering a range of inpatient, outpatient, diagnostic, surgical, imaging and emergency healthcare services. Its medical specialties include general medicine, emergency medicine, orthopaedics, gynaecology and obstetrics, paediatrics, urology, cardiology, nephrology, neurology, oncology, gastro-intestinal surgery, plastic surgery and joint replacement, among others. The hospital is equipped with advanced medical infrastructure, including a Cath Lab with Live Stent Booster, CT scan, MRI-related diagnostic facilities, echocardiography, colour Doppler, endoscopy, lithotripsy and dialysis facilities, along with SICU, MICU, CCU, NICU and PICU units. It also has an in-house oxygen plant, power backup generators and a 170 KVA rooftop solar power plant. The Company has also established a 50-bed secondary-care hospital at Shahpura, Bhilwara, as a spoke unit of its Krishna Hospital network. The facility provides services across general medicine, obstetrics and gynaecology, orthopaedics, paediatrics, ENT, general surgery, urology and ophthalmology, serving Shahpura and surrounding rural areas. This hub-and-spoke model is intended to improve access to organised healthcare and provide patients with treatment closer to their locations. The Company provides 24-hour emergency care, radiology, laboratory, pharmacy and ambulance services. It is associated with government healthcare schemes and institutions, including the Employees’ State Insurance Corporation (ESIC), Mukhyamantri Ayushmaan Arogya Yojana (MAA) and Rajasthan Government Health Scheme (RGHS), and is empanelled with insurance companies and third-party administrators (TPAs). The Company has applied for accreditation from the National Accreditation Board for Hospitals and Healthcare Providers (NABH). As of the date of the Red Herring Prospectus, the Company had 39 doctors, including 36 full-time and 3 visiting doctors, along with approximately 83 full-time employees and 192 trainees supporting operations across its two hospital units. Competitive Strengths Multi-Speciality Healthcare Services. Advanced Medical Infrastructure and Equipment. Expanding Hospital Network. Hub-and-Spoke Healthcare Model. Ability to Attract and Retain Qualified Medical Professionals. Empanelment with Government Healthcare Schemes and Insurance Providers. Focus on Affordable and Accessible Healthcare.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nTowards the purchase of capital equipment for the Existing Hospital — ₹11.8 Cr\nTo undertake renovation and interior of existing Hospital — ₹10.28 Cr\nFunding the working capital requirement of the Company — ₹6 Cr\nPre-payment / repayment of Bank Loans — ₹26 Cr\nGeneral Corporate Purposes",
+      "saleType": "Fresh capital only",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "100%",
+        "promoterPost": "67.19%",
+        "publicPost": "32.81%"
+      },
+      "financials": [
+        {
+          "period": "30 Sep 2026",
+          "revenue": 36.03,
+          "pat": 8.51,
+          "ebitda": 15.91,
+          "assets": 103.15,
+          "netWorth": 44.11,
+          "borrowings": 46.4
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 62.39,
+          "pat": 15.22,
+          "ebitda": 26.8,
+          "assets": 56.52,
+          "netWorth": 35.59,
+          "borrowings": 40.99
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 51.13,
+          "pat": 11.29,
+          "ebitda": 18.92,
+          "assets": 53.27,
+          "netWorth": 20.37,
+          "borrowings": 24.39
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": null,
+          "pat": null,
+          "ebitda": 18.59,
+          "assets": 0.05,
+          "netWorth": 2.94,
+          "borrowings": 0
+        }
+      ],
+      "peers": [
+        {
+          "name": "Credent Connect N Care Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹93.90 Cr",
+          "issuePrice": 189,
+          "pe": 13.58,
+          "listingGainPct": 99.5
+        },
+        {
+          "name": "Pramodini Medicare Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹69.04 Cr",
+          "issuePrice": 118,
+          "pe": 11.34,
+          "listingGainPct": 3.09
+        },
+        {
+          "name": "Modern Diagnostic & Research Centre Ltd.",
+          "issueType": "SME",
+          "issueSize": "₹36.89 Cr",
+          "issuePrice": 90,
+          "pe": 11.04,
+          "listingGainPct": 5.54
+        },
+        {
+          "name": "Gaudium IVF & Women Health Ltd.",
+          "issueType": "Mainboard",
+          "issueSize": "₹165.00 Cr",
+          "issuePrice": 79,
+          "pe": 25.36,
+          "listingGainPct": 1.87
+        }
+      ],
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 9:30",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "10 Dec, 10:02 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "qib": null,
+        "nii": null,
+        "retail": null,
+        "employee": null,
+        "shareholder": null,
+        "total": 0
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 14.567674113009197,
+        "pbRatio": 5.026524597596917,
+        "peerMedianPe": 13.58
+      },
+      "score": {
+        "score": 67,
+        "verdict": "NEUTRAL",
+        "confidence": 0.9,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 21.3,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 22.0% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 34.8% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Net profit margin 24.4%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 1.05× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 17.9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 9,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "P/E 14.6× vs peer median 13.6×"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "neutral",
+                "text": "Peer median listing gain 5.5% (4 peers)"
+              }
+            ]
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": 2,
+            "available": true,
+            "reasons": [
+              {
+                "type": "negative",
+                "text": "Overall subscription 0.00×"
+              }
+            ]
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 22.0% year on year",
+          "Profit grew 34.8% year on year",
+          "Net profit margin 24.4%",
+          "Company is profitable",
+          "Positive net worth",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 1.05× net worth",
+          "P/E 14.6× vs peer median 13.6×",
+          "Overall subscription 0.00×"
+        ],
+        "risks": []
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": "NSE India bid details"
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:02.661Z"
+    },
+    "meta-tech-ventures": {
+      "name": "Meta Tech Ventures",
+      "gmpUrl": "/gmp/meta-tech-ventures-ipo/2363/",
+      "statusCode": "U",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 77,
+      "issueSizeCr": 16.18,
+      "lotSize": 1600,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 8:59",
+      "anchor": false,
+      "id": "meta-tech-ventures",
+      "type": "SME",
+      "priceHigh": 77,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/meta-tech-ventures-ipo/3209/",
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "companyName": "Meta Tech Ventures",
+      "priceLow": null,
+      "freshIssueCr": 12.14,
+      "ofsCr": 3.23,
+      "marketCapCr": 61.24,
+      "registrar": "Kfin Technologies Ltd.",
+      "leadManagers": "Finshore Management Services Ltd.",
+      "promoters": "Raj Kumar Agrawal and Megha Agrawal",
+      "businessOverview": "Incorporated in December 2018, Meta Tech Ventures Limited is an Indian technology-driven company operating in the EdTech and Communication Technology (CommTech) sectors through its two core divisions—Study At Home and LeminAi. The company provides online education, digital learning solutions, SaaS-based customer communication platforms, AI-powered automation, and CPaaS services for students, businesses, and institutions. The Study At Home division offers e-learning courses, e-books, digital study materials, online test series, mock examinations, and educational support services across professional education, finance, accounting, communication skills, and career development. The LeminAi division provides WhatsApp Business API, RCS messaging, chatbot solutions, workflow automation, and AI-powered customer engagement platforms for businesses. In 2024, the Company expanded its business activities by launching its “LeminAi” division, which focuses on providing technology-based communication solutions to businesses. Its services include WhatsApp Business API, RCS messaging, chatbot solutions, workflow automation, and customer engagement platforms. These solutions help businesses manage customer communication and automate various communication-related activities. The Company currently operates through two business divisions: Study At Home: Provides online educational courses, recorded lectures, e-books, test series and professional and skill development learning programs. LeminAi: Provides SaaS-based communication solutions, including WhatsApp Business API services, RCS messaging, chatbots, workflow automation and AI-assisted customer engagement services. The Company operates through both Business-to-Consumer (B2C) and Business-to-Business (B2B) channels. Under its B2C segment, the Company offers courses through its Education OTT platform, covering academic subjects, competitive examinations and skill development programs across different disciplines. The company follows a scalable, technology-driven business model supported by experienced promoters and strong digital infrastructure. It has received several prestigious recognitions, including the National Startup Award 2021, and multiple industry awards for innovation in education technology. The Company uses various digital platforms, including its website, mobile application, YouTube channels, WhatsApp, Telegram, Instagram, Facebook, X (formerly Twitter), LinkedIn and Threads. These channels are used to share educational content, course details, examination updates, announcements and other learning-related information. As of December 2026, Meta Tech Ventures had 25 employees across marketing, technology, finance, operations, and secretarial functions. Strengths Integrated presence across EdTech and Communication Technology segments. Scalable and technology-driven business model. Strong customer engagement through digital platforms and AI-powered solutions. Experienced promoters with expertise in education technology and digital services.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nCapital Expenditure — ₹9.51 Cr\nGeneral Corporate Purpose — ₹1.84 Cr",
+      "issueType": "Fixed",
+      "saleType": "Fresh capital cum OFS",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "89.68%",
+        "promoterPost": "65.45%",
+        "publicPost": "10.32%"
+      },
+      "financials": [
+        {
+          "period": "30 Jun 2026",
+          "revenue": 3.35,
+          "pat": 1.36,
+          "ebitda": 2.23,
+          "assets": 13.27,
+          "netWorth": 12.21,
+          "borrowings": null
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 15.1,
+          "pat": 4.18,
+          "ebitda": 6.89,
+          "assets": 12.76,
+          "netWorth": 10.86,
+          "borrowings": null
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 10.35,
+          "pat": 1.24,
+          "ebitda": 2.48,
+          "assets": 7.54,
+          "netWorth": 6.78,
+          "borrowings": null
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 5.65,
+          "pat": 0.1,
+          "ebitda": 0.63,
+          "assets": 6,
+          "netWorth": 5.56,
+          "borrowings": null
+        }
+      ],
+      "peers": [],
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 9:31",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "10 Dec, 11:37 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 14.650717703349283,
+        "pbRatio": 5.0155610155610155,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": 86,
+        "verdict": "APPLY",
+        "confidence": 0.7,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 25,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 45.9% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 237.1% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Net profit margin 27.7%"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 20,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 10,
+            "available": true,
+            "reasons": [
+              {
+                "type": "neutral",
+                "text": "P/E 14.7× (no peer comparison available)"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 45.9% year on year",
+          "Profit grew 237.1% year on year",
+          "Net profit margin 27.7%",
+          "Company is profitable",
+          "Positive net worth",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [],
+        "risks": [
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:02.818Z"
+    },
+    "paptech-corp": {
+      "name": "Paptech Corp",
+      "gmpUrl": "/gmp/paptech-corp-ipo/2404/",
+      "statusCode": "U",
+      "segment": "BSE SME",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": 100,
+      "issueSizeCr": 39.96,
+      "lotSize": 1200,
+      "openDate": "2026-12-15",
+      "closeDate": "2026-12-17",
+      "boaDate": "2026-12-18",
+      "listingDate": "2026-12-22",
+      "updatedOn": "13-Dec 9:00",
+      "anchor": true,
+      "id": "paptech-corp",
+      "type": "SME",
+      "priceHigh": 100,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 9:36",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 07:37 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.035Z"
+    },
+    "sillverton-industries": {
+      "name": "Sillverton Industries",
+      "gmpUrl": "/gmp/sillverton-industries-ipo/1814/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 7,
+      "gmpPct": 9.72,
+      "gmpDown": 7,
+      "gmpUp": 10,
+      "rating": 2,
+      "subscription": null,
+      "price": 72,
+      "issueSizeCr": 425,
+      "lotSize": 208,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "boaDate": "2026-12-21",
+      "listingDate": "2026-12-23",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "sillverton-industries",
+      "type": "Mainboard",
+      "priceHigh": 72,
+      "status": "upcoming",
+      "estimatedListingPrice": 79,
+      "estimatedGainPct": 9.722222222222223,
+      "gmpHistory": [
+        {
+          "gmp": 7,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 7,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 10,
+          "time": "11-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 7,
+          "time": "12 Dec, 10:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 10,
+          "time": "11 Dec, 08:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 6,
+          "time": "11 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 06:02 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0.1,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 9.7% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [
+          "GMP 9.7% (stable)"
+        ],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:02.895Z"
+    },
+    "svatantra-microfin": {
+      "name": "Svatantra Microfin",
+      "gmpUrl": "/gmp/svatantra-microfin-ipo/2374/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 5,
+      "gmpPct": 4.55,
+      "gmpDown": 5,
+      "gmpUp": 6,
+      "rating": 1,
+      "subscription": null,
+      "price": 110,
+      "issueSizeCr": 2116.21,
+      "lotSize": 136,
+      "openDate": "2026-12-16",
+      "closeDate": "2026-12-18",
+      "boaDate": "2026-12-21",
+      "listingDate": "2026-12-23",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "svatantra-microfin",
+      "type": "Mainboard",
+      "priceHigh": 110,
+      "chittorgarhUrl": "https://www.chittorgarh.com/ipo/svatantra-microfin-ipo/3220/",
+      "status": "upcoming",
+      "estimatedListingPrice": 115,
+      "estimatedGainPct": 4.545454545454546,
+      "companyName": "Svatantra Microfin",
+      "priceLow": 104,
+      "freshIssueCr": 1366.21,
+      "ofsCr": 750,
+      "marketCapCr": 10200.05,
+      "registrar": "MUFG Intime India Pvt.Ltd.",
+      "leadManagers": "Axis Capital Ltd. Avendus Capital Pvt.Ltd. IIFL Capital Services Ltd. Kotak Mahindra Capital Co.Ltd. SBI Capital Markets Ltd.",
+      "promoters": "Ananyashree Birla and Antimatter Media Pvt.Ltd.",
+      "businessOverview": "Incorporated in February 2012, Svatantra Microfin Limited is an NBFC-MFI that provides financial services to low-income and underserved communities across India. The Company primarily offers microfinance loans to women in rural and semi-urban areas through the Joint Liability Group (JLG) model. It also provides individual loans to select borrowers and, through its subsidiary, SMHFCL, offers secured housing finance. As of September 30, 2026, the Company had consolidated assets under management (AUM) of ₹259,326.68 million and served approximately 4.42 million borrowers through 2,410 branches across 23 states and union territories and 486 districts. Microfinance accounted for 88.13% of its AUM, while secured lending contributed the remaining 11.87%. Svatantra Microfin is the second-largest NBFC-MFI in India and was the fastest-growing among its key peers between FY2024 and FY2026, with microfinance AUM growing at a CAGR of 20.87%. It also holds leading market positions in Bihar, Uttar Pradesh and West Bengal. The Company operates through a combination of physical branches, a strong field workforce and digital processes covering loan sourcing, underwriting, disbursement and collections. All loan disbursements are made directly into borrowers' bank accounts, ensuring transparency and reducing cash-handling risks. As of September 30, 2026, the Company had 26,241 employees. Key Strengths Strong market position: India's second-largest NBFC-MFI with consistent growth and an expanding market presence. Experienced management and investor support: Backed by an experienced leadership team and reputed institutional investors. Wide geographical reach: A diversified branch network covering multiple states, union territories and districts across India. Strong risk management: Focus on borrower affordability, disciplined lending practices and maintaining asset quality. Competitive borrowing costs: Supported by strong credit ratings and established lender relationships. Technology-driven operations: Combines physical branches and field teams with digital processes to improve efficiency and scalability. Resilient business performance: Demonstrated the ability to sustain growth and manage operations across changing economic conditions.",
+      "objectives": "The Company proposes to utilise the Net Proceeds from the Issue towards the following objects:\nTier I capital base to meet the future capital requirements including onward lending, arising out of growth of the business and assets",
+      "issueType": "Bookbuilding",
+      "saleType": "Fresh capital cum OFS",
+      "listingAt": "",
+      "shareholding": {
+        "promoterPre": "60.23%",
+        "promoterPost": "52.32%",
+        "publicPost": "39.77%"
+      },
+      "financials": [
+        {
+          "period": "30 Sep 2026",
+          "revenue": 2808.25,
+          "pat": 695.31,
+          "ebitda": 1698.29,
+          "assets": 25072,
+          "netWorth": 3021.72,
+          "borrowings": 19122.32
+        },
+        {
+          "period": "31 Mar 2026",
+          "revenue": 4188.84,
+          "pat": 649.4,
+          "ebitda": 2132.63,
+          "assets": 23837.38,
+          "netWorth": 4738.01,
+          "borrowings": 18613.26
+        },
+        {
+          "period": "31 Mar 2025",
+          "revenue": 3494.01,
+          "pat": 445.38,
+          "ebitda": 1852.65,
+          "assets": 15933.83,
+          "netWorth": 3569.72,
+          "borrowings": 11988.37
+        },
+        {
+          "period": "31 Mar 2024",
+          "revenue": 2465.2,
+          "pat": 345.14,
+          "ebitda": 1436.31,
+          "assets": 15681.68,
+          "netWorth": 2369.81,
+          "borrowings": 12917.28
+        }
+      ],
+      "peers": [],
+      "gmpHistory": [
+        {
+          "gmp": 5,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 5,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 6,
+          "time": "11-Dec 23:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 5,
+          "time": "12 Dec, 05:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 6,
+          "time": "11 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "09 Dec, 05:02 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": 15.706883276870958,
+        "pbRatio": 3.375577485670413,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": 70,
+        "verdict": "NEUTRAL",
+        "confidence": 0.8,
+        "lowConfidence": false,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": 20.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Revenue grew 19.9% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Profit grew 45.8% year on year"
+              },
+              {
+                "type": "positive",
+                "text": "Net profit margin 15.5%"
+              },
+              {
+                "type": "negative",
+                "text": "Borrowings are 6.33× net worth"
+              }
+            ]
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": 15.5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Company is profitable"
+              },
+              {
+                "type": "positive",
+                "text": "Positive net worth"
+              }
+            ]
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": 10,
+            "available": true,
+            "reasons": [
+              {
+                "type": "neutral",
+                "text": "P/E 15.7× (no peer comparison available)"
+              }
+            ]
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 4.5% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "Promoter details published"
+              },
+              {
+                "type": "positive",
+                "text": "Lead managers identified"
+              }
+            ]
+          }
+        ],
+        "positives": [
+          "Revenue grew 19.9% year on year",
+          "Profit grew 45.8% year on year",
+          "Net profit margin 15.5%",
+          "Company is profitable",
+          "Positive net worth",
+          "GMP 4.5% (stable)",
+          "Promoter details published",
+          "Lead managers identified"
+        ],
+        "negatives": [
+          "Borrowings are 6.33× net worth"
+        ],
+        "risks": [
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "Chittorgarh",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.260Z"
+    },
+    "appl-containers": {
+      "name": "Appl Containers",
+      "gmpUrl": "/gmp/appl-containers-ipo/1913/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": 18,
+      "gmpPct": 2.2,
+      "gmpDown": 18,
+      "gmpUp": 18,
+      "rating": 1,
+      "subscription": null,
+      "price": 819,
+      "issueSizeCr": 306.72,
+      "lotSize": 18,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "appl-containers",
+      "type": "Mainboard",
+      "priceHigh": 819,
+      "status": "upcoming",
+      "estimatedListingPrice": 837,
+      "estimatedGainPct": 2.197802197802198,
+      "gmpHistory": [
+        {
+          "gmp": 18,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 18,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 18,
+          "time": "12 Dec, 07:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 15,
+          "time": "12 Dec, 06:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 11:02 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0.1,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": 5,
+            "available": true,
+            "reasons": [
+              {
+                "type": "positive",
+                "text": "GMP 2.2% (stable)"
+              }
+            ]
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [
+          "GMP 2.2% (stable)"
+        ],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.328Z"
+    },
+    "carlsberg-india": {
+      "name": "Carlsberg India",
+      "gmpUrl": "/gmp/carlsberg-india-ipo/2343/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 9:02",
+      "anchor": true,
+      "id": "carlsberg-india",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 110,
+          "time": "13-Dec 9:37",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 111,
+          "time": "12-Dec 23:02",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 110,
+          "time": "13 Dec, 09:37 am",
+          "trend": "Up"
+        },
+        {
+          "gmp": 109,
+          "time": "13 Dec, 09:02 am",
+          "trend": "Down"
+        },
+        {
+          "gmp": 111,
+          "time": "12 Dec, 11:02 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 128,
+          "time": "12 Dec, 10:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 90,
+          "time": "12 Dec, 09:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 61,
+          "time": "12 Dec, 09:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 55,
+          "time": "12 Dec, 08:37 pm",
+          "trend": "Down"
+        },
+        {
+          "gmp": 72,
+          "time": "12 Dec, 08:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 60,
+          "time": "12 Dec, 07:37 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 40,
+          "time": "12 Dec, 07:02 pm",
+          "trend": "Up"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 06:37 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Decreasing",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.421Z"
+    },
+    "hotel-polo-towers": {
+      "name": "Hotel Polo Towers",
+      "gmpUrl": "/gmp/hotel-polo-towers-ipo/1918/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "hotel-polo-towers",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 5:55",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 02:02 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.557Z"
+    },
+    "ujin-pharma": {
+      "name": "Ujin Pharma",
+      "gmpUrl": "/gmp/ujin-pharma-ipo/2308/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": null,
+      "lotSize": null,
+      "openDate": "2026-12-17",
+      "closeDate": "2026-12-21",
+      "boaDate": "2026-12-22",
+      "listingDate": "2026-12-24",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "ujin-pharma",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 5:55",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "11 Dec, 10:02 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.671Z"
+    },
+    "anjali-labtech": {
+      "name": "Anjali Labtech",
+      "gmpUrl": "/gmp/anjali-labtech-ipo/2040/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": 1225,
+      "lotSize": null,
+      "openDate": "2026-12-18",
+      "closeDate": "2026-12-22",
+      "boaDate": "2026-12-23",
+      "listingDate": "2026-12-28",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": true,
+      "id": "anjali-labtech",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 5:55",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "09 Dec, 05:37 pm",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.758Z"
+    },
+    "ndr-trust": {
+      "name": "NDR InvIT Trust InvIT",
+      "gmpUrl": "/gmp/ndr-invit-trust-invit/2390/",
+      "statusCode": "U",
+      "segment": "",
+      "gmp": null,
+      "gmpPct": null,
+      "gmpDown": null,
+      "gmpUp": null,
+      "rating": 1,
+      "subscription": null,
+      "price": null,
+      "issueSizeCr": 750,
+      "lotSize": null,
+      "openDate": "2026-12-18",
+      "closeDate": "2026-12-22",
+      "boaDate": "2026-12-23",
+      "listingDate": "2026-12-28",
+      "updatedOn": "13-Dec 5:55",
+      "anchor": false,
+      "id": "ndr-trust",
+      "type": "Mainboard",
+      "priceHigh": null,
+      "status": "upcoming",
+      "estimatedListingPrice": null,
+      "estimatedGainPct": null,
+      "gmpHistory": [
+        {
+          "gmp": 0,
+          "time": "13-Dec 5:55",
+          "trend": "Stable"
+        },
+        {
+          "gmp": 0,
+          "time": "12 Dec, 11:37 am",
+          "trend": "Stable"
+        }
+      ],
+      "subscriptionDetail": {
+        "total": null
+      },
+      "gmpTrend": "Stable",
+      "valuation": {
+        "peRatio": null,
+        "pbRatio": null,
+        "peerMedianPe": null
+      },
+      "score": {
+        "score": null,
+        "verdict": "NEUTRAL",
+        "confidence": 0,
+        "lowConfidence": true,
+        "categories": [
+          {
+            "key": "financial",
+            "label": "Financial performance",
+            "max": 25,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "fundamentals",
+            "label": "Company fundamentals",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "valuation",
+            "label": "Valuation",
+            "max": 20,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "industry",
+            "label": "Industry outlook",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "subscription",
+            "label": "Subscription demand",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "gmp",
+            "label": "GMP trend",
+            "max": 10,
+            "score": null,
+            "available": false,
+            "reasons": []
+          },
+          {
+            "key": "promoter",
+            "label": "Promoter & management",
+            "max": 5,
+            "score": null,
+            "available": false,
+            "reasons": []
+          }
+        ],
+        "positives": [],
+        "negatives": [],
+        "risks": [
+          "No financial, fundamental or valuation data, so the verdict is low confidence.",
+          "Financial statements are missing, so an APPLY verdict is blocked.",
+          "Valuation could not be compared with listed peers.",
+          "Industry outlook is not scored (no peer data)."
+        ]
+      },
+      "detailSources": {
+        "list": "InvestorGain + NSE India",
+        "company": "",
+        "gmp": "InvestorGain GMP history",
+        "subscription": ""
+      },
+      "detailErrors": [],
+      "fetchedAt": "2026-12-13T04:30:03.864Z"
+    }
+  },
+  "detailErrors": []
+}

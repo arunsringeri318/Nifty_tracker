@@ -1,12 +1,12 @@
 {
   "name": "nse-stock-tracker",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "private": true,
   "type": "module",
-  "description": "Private NSE watchlist and portfolio tracker with live quotes from NSE MCP.",
+  "description": "Private NSE watchlist, portfolio, Nifty 50 and IPO tracker with live quotes from NSE MCP.",
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/parser.test.mjs",
+    "test": "node --test tests/ipo.test.mjs tests/parser.test.mjs",
     "snapshot": "node scripts/build-snapshots.mjs"
   },
   "engines": {

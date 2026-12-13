@@ -32,7 +32,9 @@ import {
   calculateMetrics,
   computeNiftyMetrics,
   recommendationUpside,
-  stockAnalysisForecastUrl
+  stockAnalysisForecastUrl,
+  classifyIpoStatus,
+  IPO_SCORE_THRESHOLDS
 } from './lib.js';
 
 // ---------------------------------------------------------------------------
@@ -413,7 +415,7 @@ async function initializeEndpoint(info) {
       params: {
         protocolVersion: '2024-11-05',
         capabilities: {},
-        clientInfo: { name: 'NSEStockTrackerPWA', version: '3.0.0' }
+        clientInfo: { name: 'NSEStockTrackerPWA', version: '3.1.0' }
       }
     });
     if (init?.error) throw new Error(init.error.message || 'MCP initialize failed');
@@ -1370,13 +1372,15 @@ function resetNiftyFilters() {
 }
 
 function setActiveView(view) {
-  activeView = view === 'nifty' ? 'nifty' : view === 'recs' ? 'recs' : 'watchlist';
+  activeView = view === 'nifty' ? 'nifty' : view === 'recs' ? 'recs' : view === 'ipos' ? 'ipos' : 'watchlist';
   const watchlist = $('watchlistView');
   const nifty = $('niftyView');
   const recs = $('recsView');
+  const ipos = $('ipoView');
   if (watchlist) watchlist.classList.toggle('hidden', activeView !== 'watchlist');
   if (nifty) nifty.classList.toggle('hidden', activeView !== 'nifty');
   if (recs) recs.classList.toggle('hidden', activeView !== 'recs');
+  if (ipos) ipos.classList.toggle('hidden', activeView !== 'ipos');
 
   $$('.tab-btn').forEach(button => {
     const active = button.dataset.tab === activeView;
@@ -1403,6 +1407,10 @@ function setActiveView(view) {
     populateRecsBrokers();
     renderRecommendations();
     loadRecommendations(false);
+  }
+  if (activeView === 'ipos') {
+    renderIpos();
+    loadIpos(false);
   }
 }
 
@@ -1477,6 +1485,17 @@ function safeHttpUrl(value) {
   try {
     const url = new URL(String(value ?? ''));
     return /^https?:$/.test(url.protocol) ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
+function safeIpoUrl(value, base, hosts) {
+  try {
+    const url = new URL(String(value ?? ''), base);
+    if (!/^https?:$/.test(url.protocol)) return '';
+    const host = url.hostname.toLowerCase();
+    return hosts.some(allowed => host === allowed || host.endsWith(`.${allowed}`)) ? url.href : '';
   } catch {
     return '';
   }
@@ -2025,6 +2044,1109 @@ function setupRecsEvents() {
 }
 
 // ---------------------------------------------------------------------------
+// IPO tracker (NSE + InvestorGain + Chittorgarh)
+// ---------------------------------------------------------------------------
+
+const IPO_CACHE_KEY = 'nse_ipo_cache_v1';
+const IPO_FRESH_MS = 5 * 60 * 1000;
+const IPO_SCORE_CONCURRENCY = 3;
+
+const ipoState = {
+  items: [],
+  counts: { open: 0, upcoming: 0, closed: 0, total: 0 },
+  sources: null,
+  fetchedAt: null,
+  loading: false,
+  error: null,
+  notices: [],
+  details: {},
+  detailErrors: {},
+  detailPromises: {},
+  scoreQueue: [],
+  scoreActive: 0,
+  statusTab: 'current',
+  verdictFilter: 'all',
+  filters: { search: '', type: 'all', sort: 'close_asc' },
+  recFilters: { gmp: 'all', sub: 'all', score: 'all' },
+  lastLoadAt: 0,
+  loadPromise: null
+};
+
+let ipoDetailToken = 0;
+let ipoDetailId = null;
+
+function ipoMoney(value) {
+  const n = toNumber(value);
+  if (n === null) return '—';
+  return `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
+
+function ipoCr(value) {
+  const n = toNumber(value);
+  if (n === null) return '—';
+  return `${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })} Cr`;
+}
+
+function ipoX(value) {
+  const n = toNumber(value);
+  if (n === null) return '—';
+  return `${n.toFixed(2)}×`;
+}
+
+function ipoStatusPill(status) {
+  const meta = {
+    open: ['Open', 'ipo-status-open', 'ph-fire'],
+    upcoming: ['Upcoming', 'ipo-status-upcoming', 'ph-calendar-plus'],
+    listed: ['Listed', 'ipo-status-listed', 'ph-check-circle'],
+    closed: ['Closed', 'ipo-status-closed', 'ph-archive'],
+    unknown: ['Unknown', 'ipo-status-closed', 'ph-question']
+  }[status] || ['Unknown', 'ipo-status-closed', 'ph-question'];
+  return `<span class="ipo-status-pill ${meta[1]}"><i class="ph-bold ${meta[2]} mr-0.5"></i>${meta[0]}</span>`;
+}
+
+function ipoTypeBadge(type) {
+  return `<span class="ipo-type-badge">${escapeHtml(type || 'Mainboard')}</span>`;
+}
+
+function ipoVerdictClass(verdict) {
+  return verdict === 'APPLY' ? 'verdict-apply' : verdict === 'AVOID' ? 'verdict-avoid' : 'verdict-neutral';
+}
+
+function ipoVerdictColor(verdict) {
+  if (verdict === 'APPLY') return '#16a34a';
+  if (verdict === 'AVOID') return '#dc2626';
+  return '#ea580c';
+}
+
+function ipoVerdictPill(score) {
+  if (!score) return '<span class="text-slate-400">—</span>';
+  if (score.score === null || score.score === undefined) {
+    return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold text-slate-500 dark:text-slate-400" style="background:#f1f5f9;border:1px solid #e2e8f0" title="Not enough financial or valuation data for a score">N/A${score.lowConfidence ? ' <i class="ph-bold ph-warning text-[9px]"></i>' : ''}</span>`;
+  }
+  const verdict = score.verdict || 'NEUTRAL';
+  const cls = score.verdict === 'APPLY'
+    ? 'background:#dcfce7;color:#065f46;border:1px solid #bbf7d0'
+    : score.verdict === 'AVOID'
+      ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fecaca'
+      : 'background:#fef3c7;color:#92400e;border:1px solid #fcd34d';
+  const low = score.lowConfidence ? ' <i class="ph-bold ph-warning text-[9px]" title="Low confidence — critical data is missing"></i>' : '';
+  return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold" style="${cls}">${escapeHtml(verdict)}${score.score === null ? '' : ` ${score.score}`}${low}</span>`;
+}
+
+function ipoScoreFor(id) {
+  return ipoState.details[id]?.score || null;
+}
+
+function ipoScoringTargets() {
+  return ipoState.items.filter(item => item.status === 'open' || item.status === 'upcoming');
+}
+
+function sanitizeIpoRecord(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const name = String(raw.name || '').trim().slice(0, 180);
+  if (!name) return null;
+  const id = String(raw.id || name).trim().slice(0, 120) || 'ipo';
+  const classified = classifyIpoStatus(raw, todayIST());
+  const status = classified === 'unknown' && ['open', 'upcoming', 'closed', 'listed', 'unknown'].includes(raw.status)
+    ? raw.status
+    : classified;
+  return {
+    id,
+    name,
+    companyName: String(raw.companyName || '').slice(0, 180),
+    symbol: String(raw.symbol || '').toUpperCase().slice(0, 24),
+    series: String(raw.series || '').slice(0, 12),
+    type: raw.type === 'SME' ? 'SME' : 'Mainboard',
+    status,
+    statusCode: String(raw.statusCode || '').slice(0, 4),
+    statusText: String(raw.statusText || '').slice(0, 60),
+    openDate: String(raw.openDate || '').slice(0, 10),
+    closeDate: String(raw.closeDate || '').slice(0, 10),
+    boaDate: String(raw.boaDate || '').slice(0, 10),
+    listingDate: String(raw.listingDate || '').slice(0, 10),
+    priceLow: toNumber(raw.priceLow),
+    priceHigh: toNumber(raw.priceHigh ?? raw.price),
+    lotSize: toNumber(raw.lotSize),
+    issueSizeCr: toNumber(raw.issueSizeCr),
+    issueSizeShares: toNumber(raw.issueSizeShares),
+    issueType: String(raw.issueType || '').slice(0, 80),
+    gmp: toNumber(raw.gmp),
+    gmpPct: toNumber(raw.gmpPct),
+    gmpTrend: String(raw.gmpTrend || '').slice(0, 20),
+    gmpDown: toNumber(raw.gmpDown),
+    gmpUp: toNumber(raw.gmpUp),
+    subscription: toNumber(raw.subscription),
+    rating: toNumber(raw.rating),
+    anchor: Boolean(raw.anchor),
+    updatedOn: String(raw.updatedOn || '').slice(0, 40),
+    gmpUrl: safeIpoUrl(raw.gmpUrl, 'https://www.investorgain.com', ['investorgain.com']),
+    chittorgarhUrl: safeIpoUrl(raw.chittorgarhUrl, 'https://www.chittorgarh.com', ['chittorgarh.com']),
+    estimatedListingPrice: toNumber(raw.estimatedListingPrice),
+    estimatedGainPct: toNumber(raw.estimatedGainPct)
+  };
+}
+
+function sanitizeIpoDetail(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const base = sanitizeIpoRecord(raw);
+  if (!base) return null;
+  const detail = {
+    ...base,
+    companyName: String(raw.companyName || base.name).slice(0, 180),
+    freshIssueCr: toNumber(raw.freshIssueCr),
+    ofsCr: toNumber(raw.ofsCr),
+    marketCapCr: toNumber(raw.marketCapCr),
+    registrar: String(raw.registrar || '').slice(0, 180),
+    leadManagers: String(raw.leadManagers || '').slice(0, 300),
+    promoters: String(raw.promoters || '').slice(0, 300),
+    businessOverview: String(raw.businessOverview || '').slice(0, 4000),
+    objectives: String(raw.objectives || '').slice(0, 4000),
+    saleType: String(raw.saleType || '').slice(0, 80),
+    listingAt: String(raw.listingAt || '').slice(0, 80),
+    shareholding: raw.shareholding && typeof raw.shareholding === 'object' ? {
+      promoterPre: String(raw.shareholding.promoterPre || '').slice(0, 12),
+      promoterPost: String(raw.shareholding.promoterPost || '').slice(0, 12),
+      publicPost: String(raw.shareholding.publicPost || '').slice(0, 12)
+    } : null,
+    financials: (Array.isArray(raw.financials) ? raw.financials : []).slice(0, 8).map(item => ({
+      period: String(item?.period || '').slice(0, 40),
+      revenue: toNumber(item?.revenue),
+      pat: toNumber(item?.pat),
+      ebitda: toNumber(item?.ebitda),
+      assets: toNumber(item?.assets),
+      netWorth: toNumber(item?.netWorth),
+      borrowings: toNumber(item?.borrowings)
+    })),
+    peers: (Array.isArray(raw.peers) ? raw.peers : []).slice(0, 20).map(peer => ({
+      name: String(peer?.name || '').slice(0, 140),
+      issueType: String(peer?.issueType || '').slice(0, 30),
+      issueSize: String(peer?.issueSize || '').slice(0, 40),
+      issuePrice: toNumber(peer?.issuePrice),
+      pe: toNumber(peer?.pe),
+      listingGainPct: toNumber(peer?.listingGainPct)
+    })),
+    gmpHistory: (Array.isArray(raw.gmpHistory) ? raw.gmpHistory : []).slice(0, 120).map(item => ({
+      gmp: toNumber(item?.gmp),
+      time: String(item?.time || '').slice(0, 60),
+      trend: String(item?.trend || '').slice(0, 20)
+    })),
+    subscriptionDetail: raw.subscriptionDetail && typeof raw.subscriptionDetail === 'object' ? {
+      qib: toNumber(raw.subscriptionDetail.qib),
+      nii: toNumber(raw.subscriptionDetail.nii),
+      retail: toNumber(raw.subscriptionDetail.retail),
+      employee: toNumber(raw.subscriptionDetail.employee),
+      shareholder: toNumber(raw.subscriptionDetail.shareholder),
+      total: toNumber(raw.subscriptionDetail.total)
+    } : null,
+    valuation: raw.valuation && typeof raw.valuation === 'object' ? {
+      peRatio: toNumber(raw.valuation.peRatio),
+      pbRatio: toNumber(raw.valuation.pbRatio),
+      peerMedianPe: toNumber(raw.valuation.peerMedianPe)
+    } : null,
+    score: raw.score && typeof raw.score === 'object' ? raw.score : null,
+    detailSources: raw.detailSources && typeof raw.detailSources === 'object' ? raw.detailSources : {},
+    detailErrors: Array.isArray(raw.detailErrors) ? raw.detailErrors.slice(0, 20).map(error => ({
+      source: String(error?.source || 'Source').slice(0, 60),
+      error: String(error?.error || '').slice(0, 240)
+    })) : [],
+    fetchedAt: String(raw.fetchedAt || '').slice(0, 40)
+  };
+  return detail;
+}
+
+function loadIpoCache() {
+  try {
+    const raw = localStorage.getItem(IPO_CACHE_KEY);
+    if (!raw) return;
+    const cached = JSON.parse(raw);
+    if (!Array.isArray(cached?.items) || !cached.items.length) return;
+    const fetchedAt = cached.fetchedAt || null;
+    if (fetchedAt && Date.now() - Date.parse(fetchedAt) > 24 * 60 * 60 * 1000) return;
+    ipoState.items = cached.items.map(sanitizeIpoRecord).filter(Boolean);
+    ipoState.fetchedAt = fetchedAt;
+    ipoState.sources = cached.sources && typeof cached.sources === 'object' ? cached.sources : null;
+    const counts = cached.counts && typeof cached.counts === 'object' ? cached.counts : {};
+    ipoState.counts = {
+      open: Number(counts.open) || ipoState.items.filter(item => item.status === 'open').length,
+      upcoming: Number(counts.upcoming) || ipoState.items.filter(item => item.status === 'upcoming').length,
+      closed: Number(counts.closed) || ipoState.items.filter(item => item.status === 'closed' || item.status === 'listed').length,
+      total: Number(counts.total) || ipoState.items.length
+    };
+    if (cached.details && typeof cached.details === 'object') {
+      for (const [id, detail] of Object.entries(cached.details)) {
+        const clean = sanitizeIpoDetail(detail);
+        if (clean) ipoState.details[id] = clean;
+      }
+    }
+  } catch {
+    // Cache is best-effort.
+  }
+}
+
+function saveIpoCache() {
+  try {
+    const details = {};
+    for (const [id, detail] of Object.entries(ipoState.details)) {
+      if (ipoState.items.some(item => item.id === id)) details[id] = detail;
+    }
+    localStorage.setItem(IPO_CACHE_KEY, JSON.stringify({
+      items: ipoState.items,
+      counts: ipoState.counts,
+      sources: ipoState.sources,
+      fetchedAt: ipoState.fetchedAt,
+      details
+    }));
+  } catch {
+    // Cache is best-effort.
+  }
+}
+
+function ipoApiUrl(id, force) {
+  if (!window.location.protocol.startsWith('http')) return '';
+  const base = id
+    ? `${window.location.origin}/api/ipos/${encodeURIComponent(id)}`
+    : `${window.location.origin}/api/ipos`;
+  return force ? `${base}?refresh=1` : base;
+}
+
+async function fetchIpoList(force = false) {
+  if (isStaticHosting()) {
+    const data = await fetchStaticSnapshot('ipos.json', force);
+    if (!data || !Array.isArray(data.ipos)) throw new Error('IPO snapshot is not available yet.');
+    return data;
+  }
+  const url = ipoApiUrl('', force);
+  if (!url) throw new Error('IPO data needs the local server.');
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // Fall through to the status error.
+    }
+    if (!response.ok) throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
+    return payload;
+  } catch (error) {
+    if (/HTTP (404|405)/.test(error.message)) {
+      const data = await fetchStaticSnapshot('ipos.json', force);
+      if (data && Array.isArray(data.ipos)) return data;
+    }
+    throw error;
+  }
+}
+
+async function fetchIpoDetailApi(id, force = false) {
+  if (isStaticHosting()) {
+    const data = await fetchStaticSnapshot('ipos.json', force);
+    const detail = data?.details?.[id];
+    if (!detail) throw new Error('No saved analysis for this IPO yet.');
+    return detail;
+  }
+  const url = ipoApiUrl(id, force);
+  if (!url) throw new Error('IPO details need the local server.');
+  try {
+    const response = await fetch(url, { cache: 'no-store' });
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch {
+      // Fall through to the status error.
+    }
+    if (!response.ok) throw new Error(payload?.detail || payload?.error || `HTTP ${response.status}`);
+    return payload;
+  } catch (error) {
+    if (/HTTP (404|405)/.test(error.message)) {
+      const data = await fetchStaticSnapshot('ipos.json', force);
+      if (data?.details?.[id]) return data.details[id];
+    }
+    throw error;
+  }
+}
+
+async function loadIpos(force = false) {
+  if (ipoState.loadPromise) return ipoState.loadPromise;
+  const fresh = ipoState.fetchedAt
+    && Date.now() - Date.parse(ipoState.fetchedAt) < IPO_FRESH_MS
+    && ipoState.items.length > 0;
+  if (!force && fresh) {
+    renderIpos();
+    scheduleIpoScoring();
+    return Promise.resolve();
+  }
+
+  ipoState.loading = true;
+  ipoState.error = null;
+  ipoState.notices = [];
+  renderIpos();
+
+  const promise = (async () => {
+    try {
+      const data = await fetchIpoList(force);
+      ipoState.items = (Array.isArray(data.ipos) ? data.ipos : [])
+        .map(sanitizeIpoRecord)
+        .filter(Boolean)
+        .sort((a, b) => {
+          const order = { open: 0, upcoming: 1, listed: 2, closed: 3, unknown: 4 };
+          return (order[a.status] ?? 9) - (order[b.status] ?? 9)
+            || String(a.closeDate || '9999').localeCompare(String(b.closeDate || '9999'))
+            || a.name.localeCompare(b.name);
+        });
+      const computed = {
+        open: ipoState.items.filter(item => item.status === 'open').length,
+        upcoming: ipoState.items.filter(item => item.status === 'upcoming').length,
+        closed: ipoState.items.filter(item => item.status === 'closed' || item.status === 'listed').length,
+        total: ipoState.items.length
+      };
+      ipoState.counts = computed;
+      ipoState.sources = data.sources && typeof data.sources === 'object' ? data.sources : null;
+      ipoState.fetchedAt = typeof data.fetchedAt === 'string' ? data.fetchedAt : new Date().toISOString();
+      ipoState.notices = Array.isArray(data.errors) && data.errors.length
+        ? [`${data.errors.length} source request(s) failed: ${data.errors.slice(0, 2).map(error => error.source || 'source').join(', ')}.`]
+        : [];
+      if (isStaticHosting()) ipoState.notices.push('Static snapshot — refreshed by the scheduled data workflow.');
+      if (data.details && typeof data.details === 'object') {
+        for (const [id, detail] of Object.entries(data.details)) {
+          const clean = sanitizeIpoDetail(detail);
+          if (clean) ipoState.details[id] = clean;
+        }
+      }
+      saveIpoCache();
+    } catch (error) {
+      ipoState.error = isStaticHosting()
+        ? 'No IPO snapshot is published yet. Run the Refresh data workflow or open Settings to add a proxy.'
+        : `${error.message} Start server.mjs, then refresh.`;
+    } finally {
+      ipoState.loading = false;
+      ipoState.lastLoadAt = Date.now();
+      renderIpos();
+      scheduleIpoScoring();
+    }
+  })();
+
+  ipoState.loadPromise = promise.finally(() => { ipoState.loadPromise = null; });
+  return ipoState.loadPromise;
+}
+
+function scheduleIpoScoring() {
+  const queued = new Set(ipoState.scoreQueue);
+  for (const item of ipoScoringTargets()) {
+    if (ipoState.details[item.id] || ipoState.detailErrors[item.id] || ipoState.detailPromises[item.id] || queued.has(item.id)) continue;
+    ipoState.scoreQueue.push(item.id);
+    queued.add(item.id);
+  }
+  pumpIpoScoring();
+}
+
+function pumpIpoScoring() {
+  while (ipoState.scoreActive < IPO_SCORE_CONCURRENCY && ipoState.scoreQueue.length) {
+    const id = ipoState.scoreQueue.shift();
+    if (!id || ipoState.details[id] || ipoState.detailErrors[id]) continue;
+    ipoState.scoreActive++;
+    loadIpoDetail(id, false)
+      .catch(() => {})
+      .finally(() => {
+        ipoState.scoreActive--;
+        pumpIpoScoring();
+      });
+  }
+}
+
+async function loadIpoDetail(id, force = false) {
+  if (!id) throw new Error('Missing IPO identifier.');
+  if (!force && ipoState.details[id]) return ipoState.details[id];
+  if (ipoState.detailPromises[id]) return ipoState.detailPromises[id];
+  const promise = (async () => {
+    if (force) {
+      delete ipoState.detailErrors[id];
+      delete ipoState.details[id];
+    }
+    try {
+      const data = await fetchIpoDetailApi(id, force);
+      const detail = sanitizeIpoDetail(data);
+      if (!detail) throw new Error('IPO analysis response was empty.');
+      ipoState.details[id] = detail;
+      delete ipoState.detailErrors[id];
+      saveIpoCache();
+      renderIpos();
+      return detail;
+    } catch (error) {
+      ipoState.detailErrors[id] = String(error.message || error);
+      ipoState.notices = [...new Set([...ipoState.notices, `Could not score ${id}: ${String(error.message || error)}`])];
+      renderIpos();
+      throw error;
+    } finally {
+      delete ipoState.detailPromises[id];
+    }
+  })();
+  ipoState.detailPromises[id] = promise;
+  return promise;
+}
+
+function ipoRowsForStatus() {
+  if (ipoState.statusTab === 'current') return ipoState.items.filter(item => item.status === 'open');
+  if (ipoState.statusTab === 'upcoming') return ipoState.items.filter(item => item.status === 'upcoming');
+  return ipoState.items.filter(item => item.status === 'closed' || item.status === 'listed');
+}
+
+function filteredIpoRows() {
+  const { search, type, sort } = ipoState.filters;
+  const needle = search.trim().toLowerCase();
+  const rows = ipoRowsForStatus().filter(item => {
+    if (type !== 'all' && item.type !== type) return false;
+    if (!needle) return true;
+    return `${item.name} ${item.companyName} ${item.symbol}`.toLowerCase().includes(needle);
+  });
+
+  const byDate = (a, b) => String(a || '9999-12-31').localeCompare(String(b || '9999-12-31'));
+  rows.sort((a, b) => {
+    if (sort === 'gmp_desc') return (b.gmpPct ?? -Infinity) - (a.gmpPct ?? -Infinity) || a.name.localeCompare(b.name);
+    if (sort === 'sub_desc') return (b.subscription ?? -Infinity) - (a.subscription ?? -Infinity) || a.name.localeCompare(b.name);
+    if (sort === 'score_desc') {
+      const sa = ipoScoreFor(a.id)?.score ?? -Infinity;
+      const sb = ipoScoreFor(b.id)?.score ?? -Infinity;
+      return sb - sa || a.name.localeCompare(b.name);
+    }
+    if (sort === 'name_asc') return a.name.localeCompare(b.name);
+    if (sort === 'open_asc') return byDate(a.openDate, b.openDate) || a.name.localeCompare(b.name);
+    return byDate(a.closeDate, b.closeDate) || a.name.localeCompare(b.name);
+  });
+  return rows;
+}
+
+function renderIpoSummary() {
+  const open = ipoState.counts.open || ipoState.items.filter(item => item.status === 'open').length;
+  const upcoming = ipoState.counts.upcoming || ipoState.items.filter(item => item.status === 'upcoming').length;
+  const active = ipoScoringTargets();
+  const analysed = active.filter(item => ipoState.details[item.id]);
+  const scored = active.filter(item => {
+    const score = ipoScoreFor(item.id);
+    return score && score.score !== null && score.score !== undefined;
+  });
+  const applies = scored.filter(item => ipoScoreFor(item.id)?.verdict === 'APPLY').length;
+  const avoids = scored.filter(item => ipoScoreFor(item.id)?.verdict === 'AVOID').length;
+  const gmpRows = (active.length ? active : ipoState.items).filter(item => item.gmpPct !== null);
+  const subRows = (active.length ? active : ipoState.items).filter(item => item.subscription !== null);
+  const topGmp = gmpRows.slice().sort((a, b) => b.gmpPct - a.gmpPct)[0] || null;
+  const topSub = subRows.slice().sort((a, b) => b.subscription - a.subscription)[0] || null;
+  const scoredNote = scored.length
+    ? `of ${scored.length} scored`
+    : active.length
+      ? (analysed.length === active.length ? 'Not enough data' : 'Scoring IPOs…')
+      : 'No current IPOs';
+
+  const set = (id, text) => {
+    const el = $(id);
+    if (el) el.textContent = text;
+  };
+  set('ipoSumOpen', String(open));
+  set('ipoSumOpenNote', open ? 'Bidding now' : 'No open issues');
+  set('ipoSumUpcoming', String(upcoming));
+  set('ipoSumUpcomingNote', upcoming ? 'Opening soon' : 'Nothing scheduled');
+  set('ipoSumGmp', topGmp ? ipoMoney(topGmp.gmp) : '—');
+  set('ipoSumGmpNote', topGmp ? `${topGmp.name} · ${formatPct(topGmp.gmpPct)}` : 'Grey market premium');
+  set('ipoSumSub', topSub ? ipoX(topSub.subscription) : '—');
+  set('ipoSumSubNote', topSub ? topSub.name : 'Overall bids');
+  set('ipoSumApply', scored.length ? String(applies) : '—');
+  set('ipoSumApplyNote', scoredNote);
+  set('ipoSumAvoid', scored.length ? String(avoids) : '—');
+  set('ipoSumAvoidNote', scoredNote);
+
+  set('ipoTabCurrentCount', String(ipoState.counts.open || 0));
+  set('ipoTabUpcomingCount', String(ipoState.counts.upcoming || 0));
+  set('ipoTabClosedCount', String(ipoState.counts.closed || 0));
+  set('tabIposCount', open ? String(open) : upcoming ? String(upcoming) : String(ipoState.counts.total || 0));
+}
+
+function renderIpoStatus() {
+  const sources = ipoState.sources;
+  const sourceEl = $('ipoSourcesMeta');
+  if (sourceEl) {
+    const bits = [];
+    if (sources) {
+      if (sources.nse) bits.push(['NSE', sources.nse.ok]);
+      if (sources.investorgain) bits.push(['InvestorGain', sources.investorgain.ok]);
+      if (sources.chittorgarh) bits.push(['Chittorgarh', sources.chittorgarh.ok]);
+    }
+    sourceEl.innerHTML = bits.length
+      ? `<i class="ph-bold ph-database text-[10px]"></i> ${bits.map(([name, ok]) => `<span class="${ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${escapeHtml(name)} ${ok ? '✓' : '✕'}</span>`).join(' · ')}`
+      : '<span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> Sources: waiting for data';
+  }
+  const updatedEl = $('ipoUpdatedMeta');
+  if (updatedEl) {
+    updatedEl.innerHTML = `<i class="ph-bold ph-clock"></i> Updated: ${escapeHtml(ipoState.loading ? 'loading…' : ipoState.fetchedAt ? `${formatTimeIST(ipoState.fetchedAt)} IST` : '—')}`;
+  }
+  const note = $('ipoDataNote');
+  if (note) {
+    const messages = [...ipoState.notices];
+    if (ipoState.error) messages.unshift(ipoState.error);
+    if (!ipoState.items.length && !ipoState.loading && !ipoState.error) {
+      messages.push('No IPO records returned. Try Refresh IPO Data.');
+    }
+    note.textContent = messages.join(' ');
+    note.classList.toggle('hidden', !messages.length);
+  }
+}
+
+function renderIpos() {
+  renderIpoSummary();
+  renderIpoStatus();
+  renderIpoTable();
+  renderIpoCards();
+  renderIpoRecommendations();
+}
+
+function renderIpoTable() {
+  const body = $('ipoTableBody');
+  if (!body) return;
+  const rows = filteredIpoRows();
+  const empty = $('ipoEmptyState');
+
+  if (ipoState.loading && !ipoState.items.length) {
+    body.innerHTML = `<tr><td colspan="16" class="py-10 px-4 text-center text-slate-500 dark:text-slate-400">
+      <i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i> Loading IPO issues from NSE, InvestorGain and Chittorgarh…
+      <div class="text-[10px] mt-1 text-slate-400">Scores are computed from company financials, valuation, demand and GMP.</div>
+    </td></tr>`;
+  } else if (ipoState.error && !ipoState.items.length) {
+    body.innerHTML = `<tr><td colspan="16" class="py-10 px-4 text-center text-rose-600 dark:text-rose-400">
+      <i class="ph-bold ph-warning-circle inline-block mr-1.5"></i> ${escapeHtml(ipoState.error)}
+    </td></tr>`;
+  } else if (!rows.length) {
+    body.innerHTML = '';
+  } else {
+    body.innerHTML = rows.map(item => {
+      const detail = ipoState.details[item.id] || null;
+      const score = detail?.score || null;
+      const sub = detail?.subscriptionDetail || {};
+      const scoreCell = score
+        ? ipoVerdictPill(score)
+        : ipoState.detailErrors[item.id]
+          ? `<button type="button" data-action="retry-ipo-detail" data-ipo-id="${escapeHtml(item.id)}" class="text-[10px] font-bold text-rose-600 hover:underline" title="${escapeHtml(ipoState.detailErrors[item.id])}">Retry</button>`
+          : (item.status === 'open' || item.status === 'upcoming')
+            ? '<span class="text-[10px] text-slate-400"><i class="ph-bold ph-spinner-gap inline-block animate-spin"></i> scoring</span>'
+            : '<span class="text-slate-400">—</span>';
+      const gmpClass = item.gmp === null && item.gmpPct === null ? 'text-slate-400' : 'ipo-gmp';
+      const subClass = item.subscription === null ? 'text-slate-400' : item.subscription >= 1 ? 'ipo-sub-up' : 'ipo-sub-down';
+      const investment = item.priceHigh && item.lotSize ? item.priceHigh * item.lotSize : null;
+      return `<tr class="hover:bg-emerald-50/40 dark:hover:bg-slate-800/40 focus:bg-emerald-50/60 dark:focus:bg-slate-800/60 transition align-top cursor-pointer outline-none" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" tabindex="0" aria-label="Open ${escapeHtml(item.name)} details">
+        <td class="py-2.5 px-3">
+          <button type="button" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" class="text-left group">
+            <div class="font-extrabold text-[12px] text-slate-900 dark:text-slate-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 flex items-center gap-1.5">
+              ${escapeHtml(item.name)}
+              ${item.symbol ? `<span class="text-[9px] font-mono text-slate-400">${escapeHtml(item.symbol)}</span>` : ''}
+            </div>
+            <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+              ${ipoStatusPill(item.status)}
+              ${item.issueType ? `<span class="text-[9px] text-slate-400">${escapeHtml(item.issueType)}</span>` : ''}
+            </div>
+          </button>
+        </td>
+        <td class="py-2.5 px-2">${ipoTypeBadge(item.type)}</td>
+        <td class="py-2.5 px-2 font-mono text-[10px]">${escapeHtml(formatDateDDMMYYYY(item.openDate))}</td>
+        <td class="py-2.5 px-2 font-mono text-[10px]">${escapeHtml(formatDateDDMMYYYY(item.closeDate))}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${item.priceLow || item.priceHigh ? `${ipoMoney(item.priceLow)} – ${ipoMoney(item.priceHigh)}` : '—'}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${item.lotSize ? item.lotSize.toLocaleString('en-IN') : '—'}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${investment ? ipoMoney(investment) : '—'}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px] ${gmpClass}">${ipoMoney(item.gmp)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px] ${gmpClass}">${item.gmpPct === null ? '—' : formatPct(item.gmpPct)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px] ${subClass}">${ipoX(item.subscription)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${sub.qib === undefined || sub.qib === null ? '—' : ipoX(sub.qib)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${sub.nii === undefined || sub.nii === null ? '—' : ipoX(sub.nii)}</td>
+        <td class="py-2.5 px-2 text-right font-mono text-[10px]">${sub.retail === undefined || sub.retail === null ? '—' : ipoX(sub.retail)}</td>
+        <td class="py-2.5 px-2 text-[10px]">${item.listingDate ? escapeHtml(formatDateDDMMYYYY(item.listingDate)) : escapeHtml(item.statusText || '—')}</td>
+        <td class="py-2.5 px-2 text-right text-[10px] font-mono">
+          ${item.estimatedListingPrice ? `<div class="font-bold">${ipoMoney(item.estimatedListingPrice)}</div><div class="${item.estimatedGainPct !== null && item.estimatedGainPct >= 0 ? 'text-emerald-600' : 'text-rose-600'} text-[9px]">${item.estimatedGainPct === null ? '' : formatPct(item.estimatedGainPct)}</div>` : '—'}
+        </td>
+        <td class="py-2.5 px-2 text-center">${scoreCell}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  if (empty) {
+    empty.classList.toggle('hidden', rows.length > 0
+      || (ipoState.loading && !ipoState.items.length)
+      || (ipoState.error && !ipoState.items.length));
+  }
+  const rowCount = $('ipoRowCount');
+  if (rowCount) {
+    const total = ipoRowsForStatus().length;
+    rowCount.textContent = total
+      ? rows.length === total
+        ? `Showing all ${total} IPOs`
+        : `Showing ${rows.length} of ${total} IPOs`
+      : 'Showing 0 IPOs';
+  }
+}
+
+function ipoCardHtml(item) {
+  const detail = ipoState.details[item.id] || null;
+  const score = detail?.score || null;
+  const gmpClass = item.gmp === null && item.gmpPct === null ? 'text-slate-400' : 'ipo-gmp';
+  const investment = item.priceHigh && item.lotSize ? item.priceHigh * item.lotSize : null;
+  return `<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 shadow-xs hover:shadow-md focus:ring-2 focus:ring-emerald-400 transition cursor-pointer outline-none" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" role="button" tabindex="0" aria-label="Open ${escapeHtml(item.name)} details" title="Open ${escapeHtml(item.name)} analysis">
+    <div class="flex items-start justify-between gap-2">
+      <div class="min-w-0">
+        <div class="font-extrabold text-[12px] truncate">${escapeHtml(item.name)}</div>
+        <div class="text-[9px] text-slate-400 font-mono">${escapeHtml(item.symbol || '—')} · ${escapeHtml(item.type)}</div>
+      </div>
+      ${ipoStatusPill(item.status)}
+    </div>
+    <div class="grid grid-cols-3 gap-1 mt-2 text-center font-mono text-[10px]">
+      <div><div class="text-slate-400 text-[8px] uppercase">Band</div><div class="font-bold">${item.priceHigh ? ipoMoney(item.priceHigh) : '—'}</div></div>
+      <div><div class="text-slate-400 text-[8px] uppercase">GMP</div><div class="font-bold ${gmpClass}">${item.gmp === null ? '—' : ipoMoney(item.gmp)}</div></div>
+      <div><div class="text-slate-400 text-[8px] uppercase">Sub.</div><div class="font-bold">${ipoX(item.subscription)}</div></div>
+    </div>
+    <div class="mt-2 flex items-center justify-between gap-2 text-[9px] text-slate-500 dark:text-slate-400 font-mono">
+      <span>${escapeHtml(formatDateDDMMYYYY(item.openDate))} → ${escapeHtml(formatDateDDMMYYYY(item.closeDate))}</span>
+      <span>${investment ? ipoMoney(investment) : '—'}</span>
+    </div>
+    <div class="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+      <span class="text-[9px] ${gmpClass}">${item.gmpPct === null ? 'GMP n/a' : `${formatPct(item.gmpPct)} GMP`}</span>
+      ${score ? ipoVerdictPill(score) : '<span class="text-[9px] text-slate-400">Tap for score</span>'}
+    </div>
+  </div>`;
+}
+
+function renderIpoCards() {
+  const wrap = $('ipoCards');
+  if (!wrap) return;
+  const rows = filteredIpoRows();
+  wrap.innerHTML = rows.map(ipoCardHtml).join('');
+}
+
+function renderIpoRecommendations() {
+  const body = $('ipoRecTableBody');
+  if (!body) return;
+  const targets = ipoScoringTargets();
+  const analysed = targets.filter(item => ipoState.details[item.id]);
+  const scored = analysed.filter(item => {
+    const score = ipoScoreFor(item.id);
+    return score && score.score !== null && score.score !== undefined;
+  });
+  const pending = targets.length - analysed.length;
+  const noData = analysed.length - scored.length;
+  const progress = $('ipoScoreProgress');
+  if (progress) {
+    if (targets.length) {
+      progress.textContent = pending
+        ? `Analysing ${analysed.length}/${targets.length}…`
+        : noData
+          ? `${scored.length} scored · ${noData} without enough data`
+          : `${scored.length} IPOs scored`;
+      progress.classList.remove('hidden');
+    } else {
+      progress.classList.add('hidden');
+    }
+  }
+
+  const rows = scored.filter(item => {
+    const score = ipoScoreFor(item.id);
+    if (ipoState.verdictFilter !== 'all' && score.verdict !== ipoState.verdictFilter) return false;
+    if (ipoState.recFilters.gmp !== 'all' && (item.gmpPct === null || item.gmpPct < Number(ipoState.recFilters.gmp))) return false;
+    if (ipoState.recFilters.sub !== 'all' && (item.subscription === null || item.subscription < Number(ipoState.recFilters.sub))) return false;
+    if (ipoState.recFilters.score !== 'all' && (score.score === null || score.score < Number(ipoState.recFilters.score))) return false;
+    return true;
+  }).sort((a, b) => (ipoScoreFor(b.id)?.score ?? -1) - (ipoScoreFor(a.id)?.score ?? -1));
+
+  const empty = $('ipoRecEmpty');
+  if (!rows.length) {
+    body.innerHTML = '';
+    if (empty) {
+      empty.classList.remove('hidden');
+      empty.innerHTML = scored.length
+        ? 'No scored IPOs match these filters. Clear a filter to see the rest.'
+        : pending
+          ? `<i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i> Analysing ${targets.length} current and upcoming IPOs. This can take a few seconds on a local server.`
+          : analysed.length
+            ? 'No IPO has enough financial and valuation data for a numeric score yet. Open an issue to see what is missing.'
+            : 'No scored IPOs yet. Open an IPO’s details to run the fundamental score.';
+    }
+    return;
+  }
+  if (empty) empty.classList.add('hidden');
+
+  body.innerHTML = rows.map(item => {
+    const detail = ipoState.details[item.id];
+    const score = detail.score;
+    const gmpClass = item.gmp === null && item.gmpPct === null ? 'text-slate-400' : 'ipo-gmp';
+    const subClass = item.subscription === null ? 'text-slate-400' : item.subscription >= 1 ? 'ipo-sub-up' : 'ipo-sub-down';
+    const fill = score.verdict === 'APPLY' ? 'score-fill-apply' : score.verdict === 'AVOID' ? 'score-fill-avoid' : 'score-fill-neutral';
+    return `<tr class="hover:bg-amber-50/40 dark:hover:bg-slate-800/40 focus:bg-amber-50/60 dark:focus:bg-slate-800/60 transition cursor-pointer outline-none" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" tabindex="0" aria-label="Open ${escapeHtml(item.name)} analysis">
+      <td class="py-2.5 px-3">
+        <button type="button" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" class="text-left group">
+          <div class="font-extrabold text-[11px] group-hover:text-emerald-700 dark:group-hover:text-emerald-400">${escapeHtml(item.name)}</div>
+          <div class="text-[9px] text-slate-400 font-mono">${escapeHtml(item.symbol || item.type)} · closes ${escapeHtml(formatDateDDMMYYYY(item.closeDate))}</div>
+        </button>
+      </td>
+      <td class="py-2.5 px-2 text-right font-mono text-[10px] ${gmpClass}">${item.gmp === null ? '—' : `${ipoMoney(item.gmp)}`}<div class="text-[9px]">${item.gmpPct === null ? '' : formatPct(item.gmpPct)}</div></td>
+      <td class="py-2.5 px-2 text-right font-mono text-[10px] ${subClass}">${ipoX(item.subscription)}</td>
+      <td class="py-2.5 px-2 text-right">
+        <div class="font-mono font-extrabold text-[12px]">${score.score === null ? '—' : score.score}<span class="text-[9px] text-slate-400">/100</span></div>
+        <div class="score-bar mt-0.5"><div class="score-fill ${fill}" style="width:${score.score === null ? 0 : score.score}%"></div></div>
+      </td>
+      <td class="py-2.5 px-2">${ipoVerdictPill(score)}${score.lowConfidence ? '<div class="text-[8px] text-amber-600 dark:text-amber-400 font-bold mt-0.5">LOW CONFIDENCE</div>' : ''}</td>
+      <td class="py-2.5 px-2 text-center">
+        <button type="button" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" class="inline-flex w-7 h-7 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900" title="Open full analysis"><i class="ph-bold ph-eye"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function resetIpoFilters() {
+  ipoState.filters = { search: '', type: 'all', sort: 'close_asc' };
+  ['ipoSearch', 'ipoType', 'ipoSort'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.value = id === 'ipoSearch' ? '' : id === 'ipoSort' ? 'close_asc' : 'all';
+  });
+  renderIpos();
+}
+
+function setupIpoEvents() {
+  $$('[data-action="ipo-summary"]').forEach(tile => {
+    tile.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      openIpoSummaryModal(tile.dataset.ipoSummary);
+    });
+  });
+
+  $$('[data-ipo-tab]').forEach(button => {
+    button.addEventListener('click', () => {
+      ipoState.statusTab = button.dataset.ipoTab;
+      $$('[data-ipo-tab]').forEach(item => item.classList.toggle('sub-active', item === button));
+      renderIpos();
+    });
+  });
+
+  $$('[data-ipo-verdict]').forEach(button => {
+    button.addEventListener('click', () => {
+      ipoState.verdictFilter = button.dataset.ipoVerdict;
+      $$('[data-ipo-verdict]').forEach(item => item.classList.toggle('sub-active', item === button));
+      renderIpoRecommendations();
+    });
+  });
+
+  $('btnIposRefresh')?.addEventListener('click', async () => {
+    const icon = $('iposRefreshIcon');
+    icon?.classList.add('animate-spin');
+    try {
+      await loadIpos(true);
+      showToast(ipoState.error ? ipoState.error : 'IPO data refreshed.', ipoState.error ? 'warning' : 'success');
+    } finally {
+      icon?.classList.remove('animate-spin');
+    }
+  });
+
+  $('ipoSearch')?.addEventListener('input', event => {
+    ipoState.filters.search = event.target.value.slice(0, 100);
+    renderIpoTable();
+    renderIpoCards();
+  });
+
+  $('ipoType')?.addEventListener('change', event => {
+    ipoState.filters.type = event.target.value;
+    renderIpoTable();
+    renderIpoCards();
+  });
+
+  $('ipoSort')?.addEventListener('change', event => {
+    ipoState.filters.sort = event.target.value;
+    renderIpoTable();
+    renderIpoCards();
+  });
+
+  $('btnIpoReset')?.addEventListener('click', resetIpoFilters);
+
+  const recSelects = {
+    ipoRecMinGmp: 'gmp',
+    ipoRecMinSub: 'sub',
+    ipoRecMinScore: 'score'
+  };
+  for (const [id, key] of Object.entries(recSelects)) {
+    $(id)?.addEventListener('change', event => {
+      ipoState.recFilters[key] = event.target.value;
+      renderIpoRecommendations();
+    });
+  }
+}
+
+function ipoDetailItem(label, value, tone = '') {
+  return `<div class="modal-detail-item"><span class="k">${escapeHtml(label)}</span><span class="v ${tone}">${value}</span></div>`;
+}
+
+function ipoDetailSection(title, icon, inner, tone = 'slate') {
+  return `<section class="rounded-xl border border-${tone}-200 dark:border-${tone}-900/40 bg-${tone}-50/40 dark:bg-${tone}-950/10 p-3">
+    <h4 class="text-[10px] font-extrabold uppercase tracking-wide text-${tone}-700 dark:text-${tone}-300 mb-2 flex items-center gap-1.5"><i class="ph-bold ${icon}"></i> ${escapeHtml(title)}</h4>
+    ${inner}
+  </section>`;
+}
+
+function ipoSparkline(values, color) {
+  const list = (Array.isArray(values) ? values : []).filter(value => Number.isFinite(value));
+  if (list.length < 2) return '<div class="text-[10px] text-slate-400 py-4 text-center">Not enough GMP history to draw a chart.</div>';
+  const width = 320;
+  const height = 76;
+  const pad = 6;
+  const min = Math.min(...list);
+  const max = Math.max(...list);
+  const span = max - min || 1;
+  const points = list.map((value, index) => {
+    const x = pad + (index / (list.length - 1)) * (width - pad * 2);
+    const y = pad + (1 - (value - min) / span) * (height - pad * 2);
+    return [x, y];
+  });
+  const line = points.map(point => `${point[0].toFixed(1)},${point[1].toFixed(1)}`).join(' ');
+  const area = `${pad},${height - pad} ${line} ${width - pad},${height - pad}`;
+  return `<svg viewBox="0 0 ${width} ${height}" class="w-full h-20" preserveAspectRatio="none" role="img" aria-label="GMP history chart">
+    <polygon points="${area}" fill="${color}" opacity="0.13"></polygon>
+    <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline>
+  </svg>
+  <div class="flex justify-between text-[9px] text-slate-400 font-mono mt-0.5"><span>Low ${ipoMoney(min)}</span><span>Latest ${ipoMoney(list[list.length - 1])}</span><span>High ${ipoMoney(max)}</span></div>`;
+}
+
+function ipoSubscriptionBars(detail) {
+  const sub = detail.subscriptionDetail || {};
+  const entries = [
+    ['QIB', sub.qib],
+    ['NII / HNI', sub.nii],
+    ['Retail', sub.retail],
+    ['Employee', sub.employee],
+    ['Shareholder', sub.shareholder],
+    ['Overall', sub.total]
+  ].filter(([, value]) => value !== null && value !== undefined && Number.isFinite(Number(value)));
+  if (!entries.length) return '<div class="text-[10px] text-slate-400">No category-wise subscription data yet.</div>';
+  const max = Math.max(...entries.map(([, value]) => Number(value)), 1);
+  return entries.map(([label, raw]) => {
+    const value = Number(raw);
+    const width = Math.max(3, Math.min(100, (value / Math.max(max, 1)) * 100));
+    const color = value >= 1 ? '#10b981' : value >= 0.5 ? '#f59e0b' : '#ef4444';
+    return `<div class="mb-1.5 last:mb-0">
+      <div class="flex items-center justify-between text-[10px] font-mono mb-0.5"><span class="font-bold">${escapeHtml(label)}</span><span style="color:${color}">${ipoX(value)}</span></div>
+      <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div style="width:${width.toFixed(1)}%;background:${color}" class="h-full rounded-full"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function ipoReasonsList(title, items, type) {
+  if (!Array.isArray(items) || !items.length) return '';
+  const icon = type === 'positive' ? 'ph-check-circle text-emerald-500' : type === 'negative' ? 'ph-x-circle text-rose-500' : 'ph-warning text-amber-500';
+  return `<div class="mt-2">
+    <div class="text-[9px] font-extrabold uppercase tracking-wide text-slate-400 mb-1">${escapeHtml(title)}</div>
+    <ul class="space-y-1 text-[11px]">${items.map(text => `<li class="flex items-start gap-1.5"><i class="ph-bold ${icon} text-[11px] mt-0.5 flex-shrink-0"></i><span>${escapeHtml(text)}</span></li>`).join('')}</ul>
+  </div>`;
+}
+
+function ipoDetailLoadingHtml(item) {
+  return `<div class="space-y-3">
+    <div class="skeleton h-5 w-2/3"></div>
+    <div class="skeleton h-24 w-full"></div>
+    <div class="skeleton h-40 w-full"></div>
+    <div class="text-center text-[11px] text-slate-500 dark:text-slate-400 py-2">
+      <i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i>
+      Scoring ${escapeHtml(item?.name || 'IPO')} from financials, valuation, demand, GMP and management data…
+    </div>
+  </div>`;
+}
+
+function renderIpoDetailBody(detail, item) {
+  const score = detail.score;
+  const valuation = detail.valuation || {};
+  const financials = (detail.financials || []).slice();
+  const annual = financials.filter(entry => /mar/i.test(entry.period));
+  const ordered = (annual.length >= 2 ? annual : financials).slice().sort((a, b) => {
+    const ta = Date.parse(a.period.replace(/(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/, '$2 $1 $3'));
+    const tb = Date.parse(b.period.replace(/(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})/, '$2 $1 $3'));
+    return (Number.isFinite(ta) ? ta : 0) - (Number.isFinite(tb) ? tb : 0);
+  });
+  const history = (detail.gmpHistory || []).slice().reverse().filter(row => row.gmp !== null);
+  const trendColor = detail.gmpTrend === 'Increasing' ? '#059669' : detail.gmpTrend === 'Decreasing' ? '#dc2626' : '#64748b';
+  const issueBits = [
+    ipoDetailItem('Price band', detail.priceLow || detail.priceHigh ? `${ipoMoney(detail.priceLow)} – ${ipoMoney(detail.priceHigh)}` : '—'),
+    ipoDetailItem('Lot size', detail.lotSize ? detail.lotSize.toLocaleString('en-IN') : '—'),
+    ipoDetailItem('Min investment', detail.lotSize && detail.priceHigh ? ipoMoney(detail.lotSize * detail.priceHigh) : '—'),
+    ipoDetailItem('Issue size', ipoCr(detail.issueSizeCr)),
+    ipoDetailItem('Fresh issue', ipoCr(detail.freshIssueCr)),
+    ipoDetailItem('Offer for sale', ipoCr(detail.ofsCr)),
+    ipoDetailItem('Market cap', ipoCr(detail.marketCapCr)),
+    ipoDetailItem('Registrar', escapeHtml(detail.registrar || '—')),
+    ipoDetailItem('Open / close', `${escapeHtml(formatDateDDMMYYYY(detail.openDate))} → ${escapeHtml(formatDateDDMMYYYY(detail.closeDate))}`),
+    ipoDetailItem('Allotment / listing', `${escapeHtml(formatDateDDMMYYYY(detail.boaDate))} / ${escapeHtml(formatDateDDMMYYYY(detail.listingDate))}`),
+    ipoDetailItem('Listing at', escapeHtml(detail.listingAt || '—')),
+    ipoDetailItem('Anchor investor', detail.anchor ? 'Yes' : 'No / not disclosed')
+  ].join('');
+
+  const shareholderBits = detail.shareholding
+    ? ipoDetailItem('Promoter pre-issue', escapeHtml(detail.shareholding.promoterPre || '—'))
+      + ipoDetailItem('Promoter post-issue', escapeHtml(detail.shareholding.promoterPost || '—'))
+      + ipoDetailItem('Public post-issue', escapeHtml(detail.shareholding.publicPost || '—'))
+    : '';
+
+  const scoreCategories = score?.categories?.length
+    ? score.categories.map(category => {
+      const pct = category.available && category.score !== null ? Math.round((category.score / category.max) * 100) : 0;
+      const color = pct >= 75 ? '#22c55e' : pct >= 50 ? '#f59e0b' : '#ef4444';
+      return `<div class="mb-1.5 last:mb-0">
+        <div class="flex items-center justify-between text-[10px] font-mono"><span class="font-bold">${escapeHtml(category.label)}</span><span>${category.available ? `${category.score}/${category.max}` : 'N/A'}</span></div>
+        <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden mt-0.5"><div style="width:${pct}%;background:${color}" class="h-full rounded-full"></div></div>
+      </div>`;
+    }).join('')
+    : '<div class="text-[10px] text-slate-400">Score breakdown unavailable.</div>';
+
+  const scoreBlock = score ? `<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-baseline gap-1.5">
+        <span class="text-2xl font-extrabold font-mono" style="color:${ipoVerdictColor(score.verdict)}">${score.score === null ? '—' : score.score}</span>
+        <span class="text-[10px] text-slate-400 font-mono">/100</span>
+        <span class="ml-1 text-xs font-extrabold ${ipoVerdictClass(score.verdict)}">${escapeHtml(score.verdict)}</span>
+      </div>
+      <div class="text-[9px] text-slate-500 dark:text-slate-400 text-right">
+        <div>Confidence ${Math.round((score.confidence || 0) * 100)}%</div>
+        <div>Thresholds: ${IPO_SCORE_THRESHOLDS.apply}+ APPLY · ${IPO_SCORE_THRESHOLDS.neutral}–${IPO_SCORE_THRESHOLDS.apply - 1} NEUTRAL · &lt;${IPO_SCORE_THRESHOLDS.neutral} AVOID</div>
+      </div>
+    </div>
+    ${score.lowConfidence ? '<div class="mt-2 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 px-2 py-1.5 text-[10px] font-bold text-amber-700 dark:text-amber-300"><i class="ph-bold ph-warning mr-1"></i>LOW CONFIDENCE — critical financial, valuation or demand data is missing. Treat this verdict as indicative only.</div>' : ''}
+    <div class="mt-2.5">${scoreCategories}</div>
+    ${ipoReasonsList('Positives', score.positives, 'positive')}
+    ${ipoReasonsList('Negatives', score.negatives, 'negative')}
+    ${ipoReasonsList('Risks & missing data', score.risks, 'risk')}
+    <div class="mt-2 text-[9px] text-slate-400">GMP is capped at 10 of 100 points and never decides the verdict on its own.</div>
+  </div>` : '<div class="text-[11px] text-slate-400">Score unavailable for this issue.</div>';
+
+  const financialTable = ordered.length
+    ? `<div class="overflow-x-auto custom-scrollbar"><table class="w-full data-table text-left border-collapse text-[10px]">
+        <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase text-[9px] tracking-wide"><tr>
+          <th class="py-1.5 px-2">Period</th><th class="py-1.5 px-2 text-right">Revenue</th><th class="py-1.5 px-2 text-right">EBITDA</th><th class="py-1.5 px-2 text-right">PAT</th><th class="py-1.5 px-2 text-right">Net worth</th><th class="py-1.5 px-2 text-right">Borrowings</th>
+        </tr></thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${ordered.slice().reverse().map(entry => `<tr>
+          <td class="py-1.5 px-2 font-mono font-bold">${escapeHtml(entry.period || '—')}</td>
+          <td class="py-1.5 px-2 text-right font-mono">${ipoCr(entry.revenue)}</td>
+          <td class="py-1.5 px-2 text-right font-mono">${ipoCr(entry.ebitda)}</td>
+          <td class="py-1.5 px-2 text-right font-mono ${entry.pat < 0 ? 'text-rose-600' : ''}">${ipoCr(entry.pat)}</td>
+          <td class="py-1.5 px-2 text-right font-mono">${ipoCr(entry.netWorth)}</td>
+          <td class="py-1.5 px-2 text-right font-mono">${ipoCr(entry.borrowings)}</td>
+        </tr>`).join('')}</tbody></table></div>
+      <div class="text-[9px] text-slate-400 mt-1">₹ crore. Annual (March) periods are used for growth and valuation when available.</div>`
+    : '<div class="text-[10px] text-slate-400">Financial statements are not published on the linked source yet.</div>';
+
+  const peerRows = (detail.peers || []).length
+    ? `<div class="overflow-x-auto custom-scrollbar mt-2"><table class="w-full data-table text-left border-collapse text-[10px]">
+        <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400 uppercase text-[9px]"><tr><th class="py-1.5 px-2">Peer</th><th class="py-1.5 px-2 text-right">P/E</th><th class="py-1.5 px-2 text-right">Listing gain</th></tr></thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${detail.peers.map(peer => `<tr>
+          <td class="py-1.5 px-2"><span class="font-bold">${escapeHtml(peer.name || '—')}</span><span class="text-[9px] text-slate-400 ml-1">${escapeHtml(peer.issueType || '')}</span></td>
+          <td class="py-1.5 px-2 text-right font-mono">${peer.pe === null ? '—' : peer.pe.toFixed(2)}×</td>
+          <td class="py-1.5 px-2 text-right font-mono ${peer.listingGainPct < 0 ? 'text-rose-600' : 'text-emerald-600'}">${peer.listingGainPct === null ? '—' : formatPct(peer.listingGainPct)}</td>
+        </tr>`).join('')}</tbody></table></div>`
+    : '<div class="text-[10px] text-slate-400 mt-1">No listed peer comparison found.</div>';
+
+  const gmpTable = history.length
+    ? `<div class="mt-2 max-h-40 overflow-y-auto custom-scrollbar"><table class="w-full text-left text-[10px]"><thead class="text-slate-400 uppercase text-[8px]"><tr><th class="py-1">Time</th><th class="py-1 text-right">GMP</th><th class="py-1 text-right">Trend</th></tr></thead><tbody>${history.slice(-12).reverse().map(row => `<tr class="border-t border-slate-100 dark:border-slate-800"><td class="py-1 font-mono text-slate-500">${escapeHtml(row.time || '—')}</td><td class="py-1 text-right font-mono font-bold ipo-gmp">${ipoMoney(row.gmp)}</td><td class="py-1 text-right text-slate-500">${escapeHtml(row.trend || '—')}</td></tr>`).join('')}</tbody></table></div>`
+    : '';
+
+  const sourceBits = Object.entries(detail.detailSources || {})
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${escapeHtml({ list: 'List', company: 'Company', gmp: 'GMP', subscription: 'Subscription' }[key] || key)}: ${escapeHtml(value)}`);
+  const sourceLine = sourceBits.length ? sourceBits.join(' · ') : 'InvestorGain + NSE India + Chittorgarh';
+  const errorLine = (detail.detailErrors || []).length
+    ? `<div class="mt-1 text-[9px] text-rose-600 dark:text-rose-400">${detail.detailErrors.map(error => `${escapeHtml(error.source)}: ${escapeHtml(error.error)}`).join(' · ')}</div>`
+    : '';
+
+  return `<div class="space-y-3">
+    <div class="rounded-xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50/50 dark:bg-emerald-950/10 p-3">
+      <div class="flex flex-wrap items-center gap-2">
+        ${ipoStatusPill(detail.status)}
+        ${ipoTypeBadge(detail.type)}
+        ${detail.symbol ? `<span class="text-[10px] font-mono font-bold text-slate-500">${escapeHtml(detail.symbol)}</span>` : ''}
+        ${detail.updatedOn ? `<span class="text-[9px] text-slate-400 font-mono">source updated ${escapeHtml(detail.updatedOn)}</span>` : ''}
+      </div>
+      <div class="text-[11px] text-slate-600 dark:text-slate-300 mt-1.5">
+        ${detail.businessOverview ? `<p class="leading-relaxed">${escapeHtml(detail.businessOverview)}</p>` : '<p class="text-slate-400">Business description is not published on the linked sources yet.</p>'}
+      </div>
+    </div>
+
+    ${ipoDetailSection('Issue details', 'ph-info', `<div class="modal-detail-grid">${issueBits}</div>${detail.leadManagers ? `<div class="mt-2 text-[10px] text-slate-500 dark:text-slate-400"><span class="font-bold text-slate-400 uppercase text-[8px]">Lead managers</span><br>${escapeHtml(detail.leadManagers)}</div>` : ''}${detail.promoters ? `<div class="mt-1 text-[10px] text-slate-500 dark:text-slate-400"><span class="font-bold text-slate-400 uppercase text-[8px]">Promoters</span><br>${escapeHtml(detail.promoters)}</div>` : ''}${shareholderBits ? `<div class="modal-detail-grid mt-2">${shareholderBits}</div>` : ''}`, 'sky')}
+
+    ${ipoDetailSection('AI-style score & verdict', 'ph-gauge', scoreBlock, 'emerald')}
+
+    ${ipoDetailSection('Grey market premium (GMP)', 'ph-chart-line-up', `<div class="flex flex-wrap items-end justify-between gap-2">
+      <div><div class="text-[9px] uppercase text-slate-400 font-bold">Latest GMP</div><div class="text-xl font-extrabold font-mono ${detail.gmp === null ? 'text-slate-400' : 'ipo-gmp'}">${ipoMoney(detail.gmp)} <span class="text-[11px]">${detail.gmpPct === null ? '' : formatPct(detail.gmpPct)}</span></div></div>
+      <div class="text-right text-[10px] text-slate-500 dark:text-slate-400"><div>Trend: <b style="color:${trendColor}">${escapeHtml(detail.gmpTrend || 'Stable')}</b></div><div>Est. listing ${ipoMoney(detail.estimatedListingPrice)} (${detail.estimatedGainPct === null ? '—' : formatPct(detail.estimatedGainPct)})</div></div>
+    </div>
+    <div class="mt-2">${ipoSparkline(history.map(row => row.gmp), trendColor)}</div>
+    ${gmpTable}
+    <div class="text-[9px] text-slate-400 mt-1">GMP is unofficial and speculative. Source: InvestorGain GMP history. It is not a guarantee of listing gains.</div>`, 'purple')}
+
+    ${ipoDetailSection('Subscription demand', 'ph-users-three', `${ipoSubscriptionBars(detail)}<div class="text-[9px] text-slate-400 mt-2">Source: NSE India bid details. 1× means the category is fully subscribed.</div>`, 'teal')}
+
+    ${ipoDetailSection('Financial performance (₹ Cr)', 'ph-chart-bar', financialTable, 'amber')}
+
+    ${ipoDetailSection('Valuation & peers', 'ph-scales', `<div class="modal-detail-grid">
+      ${ipoDetailItem('P/E (annual PAT)', valuation.peRatio ? `${valuation.peRatio.toFixed(2)}×` : '—')}
+      ${ipoDetailItem('P/B (latest net worth)', valuation.pbRatio ? `${valuation.pbRatio.toFixed(2)}×` : '—')}
+      ${ipoDetailItem('Peer median P/E', valuation.peerMedianPe ? `${valuation.peerMedianPe.toFixed(2)}×` : '—')}
+      ${ipoDetailItem('Market cap', ipoCr(detail.marketCapCr))}
+    </div>${peerRows}`, 'indigo')}
+
+    ${detail.objectives ? ipoDetailSection('Objects of the issue', 'ph-target', `<p class="text-[10px] leading-relaxed whitespace-pre-wrap max-h-40 overflow-y-auto custom-scrollbar">${escapeHtml(detail.objectives)}</p>`, 'slate') : ''}
+
+    <div class="text-[9px] text-slate-400 border-t border-slate-200 dark:border-slate-800 pt-2">
+      <div><b>Sources:</b> ${sourceLine}</div>
+      <div>Analysis generated ${escapeHtml(detail.fetchedAt ? `${formatDateDDMMYYYY(detail.fetchedAt)} ${formatTimeIST(detail.fetchedAt)} IST` : 'just now')}. GMP and subscription change frequently; verify on the linked source before applying.</div>
+      ${errorLine}
+      <div class="mt-1 flex flex-wrap gap-2">
+        ${detail.chittorgarhUrl ? `<a href="${escapeHtml(detail.chittorgarhUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">Chittorgarh details ↗</a>` : ''}
+        ${detail.gmpUrl ? `<a href="${escapeHtml(detail.gmpUrl)}" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">InvestorGain GMP ↗</a>` : ''}
+        <button type="button" data-action="refresh-ipo-detail" data-ipo-id="${escapeHtml(detail.id)}" class="font-bold text-emerald-600 dark:text-emerald-400 hover:underline"><i class="ph-bold ph-arrows-clockwise"></i> Refresh analysis</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function openIpoDetails(id) {
+  const item = ipoState.items.find(entry => entry.id === id);
+  if (!item) {
+    showToast('That IPO is no longer in the list. Refresh the IPO data.', 'warning');
+    return;
+  }
+  if ($('modalSummary') && !$('modalSummary').classList.contains('hidden')) closeSummaryModal();
+  ipoDetailId = id;
+  const token = ++ipoDetailToken;
+  const nameEl = $('ipoDetailName');
+  const subEl = $('ipoDetailSub');
+  const verdictEl = $('ipoDetailVerdict');
+  const body = $('ipoDetailBody');
+  if (nameEl) nameEl.textContent = item.name;
+  if (subEl) subEl.textContent = `${item.type} · ${item.statusText || item.status} · ${item.symbol || 'symbol n/a'}`;
+  if (verdictEl) {
+    verdictEl.classList.add('hidden');
+    verdictEl.className = 'hidden px-2 py-0.5 rounded-md text-[10px] font-bold';
+  }
+  if (body) body.innerHTML = ipoDetailLoadingHtml(item);
+  openModal('modalIpoDetails');
+
+  try {
+    const detail = await loadIpoDetail(id, false);
+    if (token !== ipoDetailToken || ipoDetailId !== id) return;
+    if (verdictEl && detail.score) {
+      verdictEl.className = `px-2 py-0.5 rounded-md text-[10px] font-bold ${detail.score.verdict === 'APPLY' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300' : detail.score.verdict === 'AVOID' ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300'}`;
+      verdictEl.textContent = `${detail.score.verdict} ${detail.score.score ?? ''}`.trim();
+      verdictEl.classList.remove('hidden');
+    }
+    if (body) body.innerHTML = renderIpoDetailBody(detail, item);
+  } catch (error) {
+    if (token !== ipoDetailToken) return;
+    if (body) {
+      body.innerHTML = `<div class="rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/20 p-4 text-center">
+        <div class="text-2xl text-rose-500 mb-1"><i class="ph-bold ph-warning-circle"></i></div>
+        <h4 class="text-sm font-extrabold">Could not score this IPO</h4>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(String(error.message || error))}${isStaticHosting() ? ' The static snapshot may not include this issue yet.' : ' Check your connection and try again.'}</p>
+        <button type="button" data-action="retry-ipo-detail" data-ipo-id="${escapeHtml(id)}" class="mt-2 px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold hover:bg-rose-700"><i class="ph-bold ph-arrows-clockwise mr-1"></i>Retry</button>
+      </div>`;
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // High-fidelity custom dropdowns (progressive enhancement for <select>)
 // ---------------------------------------------------------------------------
 
@@ -2490,8 +3612,92 @@ function renderTopRecommendations() {
 
 let summaryModalKind = null;
 
+const IPO_SUMMARY_COPY = {
+  open: ['Open IPOs', 'Issues accepting bids now. Tap one for the full analysis.'],
+  upcoming: ['Upcoming IPOs', 'Issues opening soon. Tap one for dates, GMP and scoring.'],
+  gmp: ['IPOs by GMP', 'Unofficial grey market premium, sorted high to low. GMP is speculative, not a listing guarantee.'],
+  sub: ['IPOs by subscription', 'Overall bids across all investor categories, sorted high to low.'],
+  apply: ['APPLY verdicts', 'Issues scoring 75+ with enough financial and valuation data.'],
+  avoid: ['AVOID verdicts', 'Issues scoring below 50.']
+};
+
+function ipoSummaryRows(kind) {
+  const rows = ipoState.items.slice();
+  const scoreOf = item => ipoScoreFor(item.id);
+  const byDate = key => (a, b) => String(a[key] || '').localeCompare(String(b[key] || ''));
+  if (kind === 'open') return rows.filter(item => item.status === 'open').sort(byDate('closeDate'));
+  if (kind === 'upcoming') return rows.filter(item => item.status === 'upcoming').sort(byDate('openDate'));
+  if (kind === 'gmp') return rows.filter(item => item.gmp !== null || item.gmpPct !== null).sort((a, b) => (b.gmpPct ?? -Infinity) - (a.gmpPct ?? -Infinity));
+  if (kind === 'sub') return rows.filter(item => item.subscription !== null).sort((a, b) => b.subscription - a.subscription);
+  if (kind === 'apply' || kind === 'avoid') {
+    return rows
+      .filter(item => {
+        const score = scoreOf(item);
+        return score && score.score !== null && score.score !== undefined && score.verdict === (kind === 'apply' ? 'APPLY' : 'AVOID');
+      })
+      .sort((a, b) => (scoreOf(b)?.score ?? -1) - (scoreOf(a)?.score ?? -1));
+  }
+  return [];
+}
+
+function paintIpoSummaryModal(kind) {
+  const [titleText, subtitleText] = IPO_SUMMARY_COPY[kind] || ['IPO details', ''];
+  const title = $('summaryModalTitle');
+  const subtitle = $('summaryModalSubtitle');
+  const body = $('summaryModalBody');
+  if (title) title.textContent = titleText;
+  if (subtitle) subtitle.textContent = subtitleText;
+  if (!body) return;
+
+  const rows = ipoSummaryRows(kind);
+  if (!rows.length) {
+    const pending = ipoScoringTargets().length && (kind === 'apply' || kind === 'avoid');
+    body.innerHTML = `<div class="p-3 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs text-slate-500 dark:text-slate-400">
+      ${ipoState.loading && !ipoState.items.length
+        ? 'Loading IPO data…'
+        : pending
+          ? 'IPO scoring is still running. Open this again in a moment.'
+          : 'No IPOs in this group right now.'}
+    </div>`;
+    return;
+  }
+
+  body.innerHTML = rows.slice(0, 25).map(item => {
+    const score = ipoScoreFor(item.id);
+    const gmpKnown = item.gmp !== null || item.gmpPct !== null;
+    const gmp = item.gmp === null
+      ? (item.gmpPct === null ? 'GMP —' : `${formatPct(item.gmpPct)} GMP`)
+      : `${ipoMoney(item.gmp)}${item.gmpPct === null ? '' : ` · ${formatPct(item.gmpPct)}`}`;
+    const band = item.priceLow || item.priceHigh
+      ? `${ipoMoney(item.priceLow)} – ${ipoMoney(item.priceHigh)}`
+      : 'Band —';
+    return `<button type="button" data-action="open-ipo" data-ipo-id="${escapeHtml(item.id)}" class="w-full text-left p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:bg-slate-800 transition focus:outline-none focus:ring-2 focus:ring-emerald-400">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="font-extrabold text-[12px] text-slate-900 dark:text-slate-100 truncate">${escapeHtml(item.name)}</div>
+          <div class="text-[9px] text-slate-500 dark:text-slate-400 font-mono mt-0.5">${escapeHtml(item.symbol || item.type)} · closes ${escapeHtml(formatDateDDMMYYYY(item.closeDate))}</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="font-mono text-[11px] ${gmpKnown ? 'ipo-gmp' : 'text-slate-400'}">${escapeHtml(gmp)}</div>
+          ${score ? `<div class="mt-1">${ipoVerdictPill(score)}</div>` : ''}
+        </div>
+      </div>
+      <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-slate-500 dark:text-slate-400 font-mono">
+        <span>${ipoStatusPill(item.status)}</span>
+        <span>${escapeHtml(band)}</span>
+        <span>Sub ${ipoX(item.subscription)}</span>
+        ${score ? `<span>Score ${score.score === null ? 'N/A' : score.score}/100</span>` : ''}
+      </div>
+    </button>`;
+  }).join('');
+}
+
 function paintSummaryModal() {
   if (!summaryModalKind) return;
+  if (summaryModalKind.startsWith('ipo-')) {
+    paintIpoSummaryModal(summaryModalKind.slice(4));
+    return;
+  }
   const niftyOnly = summaryModalKind === 'nifty-recs';
   const rows = topRecommendationRows(niftyOnly);
   const title = $('summaryModalTitle');
@@ -2537,6 +3743,13 @@ function paintSummaryModal() {
 
 function openSummaryModal(kind) {
   summaryModalKind = kind;
+  paintSummaryModal();
+  openModal('modalSummary');
+}
+
+function openIpoSummaryModal(kind) {
+  if (!IPO_SUMMARY_COPY[kind]) return;
+  summaryModalKind = `ipo-${kind}`;
   paintSummaryModal();
   openModal('modalSummary');
 }
@@ -3951,6 +5164,22 @@ function setupEventListeners() {
       openNiftyRowDetails(target.dataset.symbol);
     } else if (action === 'row-rec') {
       openRecRowDetails(target.dataset.recId);
+    } else if (action === 'open-ipo') {
+      openIpoDetails(target.dataset.ipoId);
+    } else if (action === 'ipo-summary') {
+      openIpoSummaryModal(target.dataset.ipoSummary);
+    } else if (action === 'close-ipo-details') {
+      closeModal('modalIpoDetails');
+    } else if (action === 'retry-ipo-detail' || action === 'refresh-ipo-detail') {
+      const id = target.dataset.ipoId;
+      loadIpoDetail(id, true)
+        .then(detail => {
+          if (ipoDetailId === id) {
+            if ($('ipoDetailBody')) $('ipoDetailBody').innerHTML = renderIpoDetailBody(detail, ipoState.items.find(item => item.id === id));
+            showToast('IPO analysis refreshed.', 'success');
+          }
+        })
+        .catch(error => showToast(String(error.message || error), 'warning'));
     } else if (action === 'close-row-details') {
       closeModal('modalRowDetails');
     } else if (action === 'close-about') {
@@ -3974,6 +5203,14 @@ function setupEventListeners() {
   });
 
   document.addEventListener('keydown', event => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      const ipoTarget = event.target.closest('[data-action="open-ipo"][data-ipo-id]');
+      if (ipoTarget && event.target.tagName !== 'BUTTON' && event.target.tagName !== 'A') {
+        event.preventDefault();
+        openIpoDetails(ipoTarget.dataset.ipoId);
+        return;
+      }
+    }
     if (event.key !== 'Escape') return;
     if (headerMenuIsOpen()) {
       setHeaderMenuOpen(false);
@@ -3989,6 +5226,7 @@ function setupEventListeners() {
   setupGlobalExplorerSearch();
   setupNiftyEvents();
   setupRecsEvents();
+  setupIpoEvents();
   setupCustomDropdowns();
   setupAutocompleteField('modalQuickSearchInput', 'quickSearchSuggestionsList');
   setupAutocompleteField('formSymbol', 'symbolSuggestionsList');
@@ -4010,6 +5248,7 @@ function init() {
   loadState();
   loadNiftyCache();
   loadRecsCache();
+  loadIpoCache();
   applyTheme(appState.theme);
   updateMarketStatus();
   setupEventListeners();
@@ -4019,6 +5258,7 @@ function init() {
   setLastUpdatedDisplay();
   renderAll();
   renderNiftySummary();
+  renderIpos();
   updateNiftyStatus();
 
   if (!window.location.protocol.startsWith('http')) {

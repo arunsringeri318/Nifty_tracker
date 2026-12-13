@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NSE Stock Tracker v3.0 — Personal NSE Watchlist, Nifty 50 &amp; Recommendations</title>
-  <meta name="description" content="A private, installable NSE watchlist and portfolio tracker with live quotes from the NSE MCP server." />
+  <title>NSE Stock Tracker v3.1 — Watchlist, Nifty 50, Recommendations &amp; IPOs</title>
+  <meta name="description" content="A private, installable NSE watchlist, Nifty 50, broker recommendation and IPO tracker with live quotes from the NSE MCP server." />
   <meta name="theme-color" content="#1e3a8a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="NSE Tracker" />
@@ -38,7 +38,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
   <style>
-    /* ===== NSE Stock Tracker v3.0 — Bright modern design system =====
+    /* ===== NSE Stock Tracker v3.1 — Bright modern design system =====
        Only styling/layout changes here; all behaviour lives in app.js. ===== */
     :root {
       --brand: #1e3a8a;        /* deep royal blue */
@@ -199,7 +199,7 @@
     /* --- Tabs ---
        app.js toggles the Tailwind state classes on .tab-btn at runtime, so the
        active/inactive look keys off those classes as well as the initial ones.
-       The three labels always stay on one line, shrinking on narrow screens. */
+       The four labels always stay on one line, shrinking on narrow screens. */
     .tabs { background: var(--brand-light); border: 1px solid rgba(59,130,246,0.25); border-radius: 14px; display: flex; width: 100%; padding: 4px; flex-wrap: nowrap; gap: 4px; }
     .dark .tabs { border-color: rgba(59,130,246,0.25); }
     .tab-btn {
@@ -295,6 +295,53 @@
     .dash-purple { --dash: #7c3aed; --dash-tint: #f3e8ff; }
     .dash-teal { --dash: #0d9488; --dash-tint: #ccfbf1; }
     .dash-emerald { --dash: #166534; --dash-tint: #dcfce7; }
+
+    /* --- IPO tracker --- */
+    .ipo-status-pill { font-size: 10px; font-weight: 800; padding: 0.18rem 0.5rem; border-radius: 7px; white-space: nowrap; }
+    .ipo-status-upcoming { background: #fef3c7; color: #92400e; }
+    .ipo-status-open { background: #d1fae5; color: #065f46; }
+    .ipo-status-listed { background: #e0e7ff; color: #3730a3; }
+    .ipo-status-closed { background: #f3f4f6; color: #4b5563; }
+    .dark .ipo-status-upcoming { background: #78350f; color: #fde68a; }
+    .dark .ipo-status-open { background: #064e3b; color: #a7f3d0; }
+    .dark .ipo-status-listed { background: #1e1b4b; color: #c7d2fe; }
+    .dark .ipo-status-closed { background: #374151; color: #e5e7eb; }
+    .ipo-gmp-up { color: #059669; font-weight: 800; }
+    .ipo-gmp-down { color: #dc2626; font-weight: 800; }
+    .ipo-gmp { color: #059669; font-weight: 800; }
+    .dark .ipo-gmp { color: #34d399; }
+    .ipo-sub-up { color: #059669; font-weight: 800; }
+    .ipo-sub-down { color: #dc2626; font-weight: 800; }
+    .ipo-type-badge { font-size: 9px; font-weight: 800; padding: 0.15rem 0.45rem; border-radius: 7px; background: #e2e8f0; color: #475569; }
+    .dark .ipo-type-badge { background: rgba(148,163,184,0.16); color: #94a3b8; }
+    .ipo-verdict-pill { font-size: 10px; font-weight: 800; padding: 0.18rem 0.55rem; border-radius: 7px; white-space: nowrap; cursor: pointer; transition: all 0.15s; border: 1px solid transparent; }
+    .ipo-verdict-pill.sub-active { background: #1d4ed8; color: #fff; }
+    .ipo-verdict-pill.APPLY { background: #dcfce7; color: #065f46; border-color: #bbf7d0; }
+    .ipo-verdict-pill.NEUTRAL { background: #fef3c7; color: #92400e; border-color: #fcd34d; }
+    .ipo-verdict-pill.AVOID { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .dark .ipo-verdict-pill.APPLY { background: #064e3b; color: #a7f3d0; border-color: #047857; }
+    .dark .ipo-verdict-pill.NEUTRAL { background: #78350f; color: #fde68a; border-color: #a16207; }
+    .dark .ipo-verdict-pill.AVOID { background: #7f1d1d; color: #fca5a5; border-color: #991b1b; }
+    .verdict-apply { color: #16a34a; font-weight: 800; }
+    .verdict-neutral { color: #ea580c; font-weight: 800; }
+    .verdict-avoid { color: #dc2626; font-weight: 800; }
+    .score-bar { height: 6px; width: 100%; background: #e2e8f0; border-radius: 3px; overflow: hidden; font-size: 0; }
+    .dark .score-bar { background: #334155; }
+    .score-fill { height: 100%; border-radius: 3px; }
+    .score-fill-apply { background: #22c55e; }
+    .score-fill-neutral { background: #f59e0b; }
+    .score-fill-avoid { background: #ef4444; }
+    .modal-detail-row { padding: 0.85rem 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); margin-bottom: 0.75rem; }
+    .modal-detail-row h4 { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 0.4rem; }
+    .modal-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.6rem 1rem; }
+    .modal-detail-item { border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.75rem; background: var(--bg); }
+    .modal-detail-item .k { font-size: 8.5px; font-weight: 800; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 0.18rem; }
+    .modal-detail-item .v { font-size: 12px; font-weight: 800; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .modal-detail-item .neg { color: #dc2626; }
+    .skeleton { background: linear-gradient(90deg, #e5e7eb 25%, #f3f4f6 50%, #e5e7eb 75%); background-size: 200% 100%; animation: skeleton 1.5s infinite; border-radius: 6px; color: transparent; }
+    .dark .skeleton { background: linear-gradient(90deg, #334155 25%, #475569 50%, #334155 75%); background-size: 200% 100%; }
+    @keyframes skeleton { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+    .table-cell-monospace { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     .dash-red { --dash: #dc2626; --dash-tint: #fee2e2; }
     .dash-emerald .dash-sub { color: var(--green); }
     .dash-red .dash-sub { color: var(--red); }
@@ -492,7 +539,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <h1 class="app-title text-base sm:text-lg font-extrabold tracking-tight truncate">NSE Stock Tracker</h1>
-            <span class="badge-v22 px-2 py-0.5 text-[10px] font-bold rounded-full">v3.0</span>
+            <span class="badge-v22 px-2 py-0.5 text-[10px] font-bold rounded-full">v3.1</span>
             <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold rounded-full badge-v22">PWA</span>
           </div>
           <p class="app-title-sm truncate">NSE Tracker and Recommendations</p>
@@ -641,6 +688,11 @@
           <i class="ph-bold ph-lightbulb"></i>
           <span>Recommendations</span>
           <span id="tabRecsCount" class="tab-badge ml-1">—</span>
+        </button>
+        <button id="tabIpos" data-tab="ipos" type="button" role="tab" aria-selected="false" aria-controls="ipoView" class="tab-btn flex items-center gap-1.5">
+          <i class="ph-bold ph-rocket-launch"></i>
+          <span>IPOs</span>
+          <span id="tabIposCount" class="tab-badge ml-1">—</span>
         </button>
       </div>
     </nav>
@@ -1096,15 +1148,221 @@
       </div>
     </section>
 
+    <!-- IPO Tracker View -->
+    <section id="ipoView" role="tabpanel" aria-labelledby="tabIpos" class="hidden space-y-4" aria-label="IPO tracker">
+      <div class="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-900/30 rounded-2xl p-2.5 sm:p-3.5 shadow-xs space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold flex items-center gap-2 section-head">
+              <span class="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 flex items-center justify-center">
+                <i class="ph-bold ph-rocket-launch"></i>
+              </span>
+              IPO Tracker — Current, Upcoming &amp; Listed
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl section-desc">
+              Aggregated from NSE India, InvestorGain and Chittorgarh. GMP is unofficial and speculative; the score explains every APPLY / NEUTRAL / AVOID verdict.
+            </p>
+          </div>
+          <button id="btnIposRefresh" type="button" class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+            <i id="iposRefreshIcon" class="ph-bold ph-arrows-clockwise text-base"></i>
+            <span>Refresh IPO Data</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2.5">
+          <div class="rounded-xl border border-emerald-200 dark:border-emerald-900/50 bg-emerald-50 dark:bg-emerald-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-emerald-400" data-action="ipo-summary" data-ipo-summary="open" role="button" tabindex="0" aria-label="Show open IPOs">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Open IPOs</div>
+            <div id="ipoSumOpen" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-emerald-900 dark:text-emerald-100">—</div>
+            <div id="ipoSumOpenNote" class="text-[10px] text-emerald-600 dark:text-emerald-300/80 mt-0.5 truncate">Bidding now</div>
+          </div>
+          <div class="rounded-xl border border-blue-200 dark:border-blue-900/50 bg-blue-50 dark:bg-blue-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-400" data-action="ipo-summary" data-ipo-summary="upcoming" role="button" tabindex="0" aria-label="Show upcoming IPOs">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">Upcoming IPOs</div>
+            <div id="ipoSumUpcoming" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-blue-900 dark:text-blue-100">—</div>
+            <div id="ipoSumUpcomingNote" class="text-[10px] text-blue-600 dark:text-blue-300/80 mt-0.5 truncate">Opening soon</div>
+          </div>
+          <div class="rounded-xl border border-purple-200 dark:border-purple-900/50 bg-purple-50 dark:bg-purple-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-purple-400" data-action="ipo-summary" data-ipo-summary="gmp" role="button" tabindex="0" aria-label="Show IPOs by grey market premium">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-purple-700 dark:text-purple-300">Highest GMP</div>
+            <div id="ipoSumGmp" class="ipo-gmp text-lg sm:text-xl font-extrabold font-mono mt-0.5">—</div>
+            <div id="ipoSumGmpNote" class="ipo-gmp text-[10px] mt-0.5 truncate">Grey market premium</div>
+          </div>
+          <div class="rounded-xl border border-teal-200 dark:border-teal-900/50 bg-teal-50 dark:bg-teal-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-teal-400" data-action="ipo-summary" data-ipo-summary="sub" role="button" tabindex="0" aria-label="Show IPOs by subscription">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-teal-700 dark:text-teal-300">Highest Subscription</div>
+            <div id="ipoSumSub" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-teal-900 dark:text-teal-100">—</div>
+            <div id="ipoSumSubNote" class="text-[10px] text-teal-600 dark:text-teal-300/80 mt-0.5 truncate">Overall bids</div>
+          </div>
+          <div class="rounded-xl border border-green-200 dark:border-green-900/50 bg-green-50 dark:bg-green-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-green-400" data-action="ipo-summary" data-ipo-summary="apply" role="button" tabindex="0" aria-label="Show APPLY IPOs">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-green-700 dark:text-green-300">APPLY</div>
+            <div id="ipoSumApply" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-green-900 dark:text-green-100">—</div>
+            <div id="ipoSumApplyNote" class="text-[10px] text-green-600 dark:text-green-300/80 mt-0.5 truncate">Scored recommendations</div>
+          </div>
+          <div class="rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 p-3 cursor-pointer transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-rose-400" data-action="ipo-summary" data-ipo-summary="avoid" role="button" tabindex="0" aria-label="Show AVOID IPOs">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-rose-700 dark:text-rose-300">AVOID</div>
+            <div id="ipoSumAvoid" class="text-lg sm:text-xl font-extrabold font-mono mt-0.5 text-rose-900 dark:text-rose-100">—</div>
+            <div id="ipoSumAvoidNote" class="text-[10px] text-rose-600 dark:text-rose-300/80 mt-0.5 truncate">Scored recommendations</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-[10px]">
+          <span id="ipoSourcesMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono border border-emerald-200/60 dark:border-emerald-800">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Sources: not loaded
+          </span>
+          <span id="ipoUpdatedMeta" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 font-mono border border-slate-200/60 dark:border-slate-700">
+            <i class="ph-bold ph-clock"></i> Updated: —
+          </span>
+          <span id="ipoDataNote" class="hidden px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 font-semibold border border-amber-200/60 dark:border-amber-900"></span>
+        </div>
+      </div>
+
+      <!-- Status tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="sub-view-toggle" id="ipoStatusTabs" role="group" aria-label="IPO status">
+          <button type="button" data-ipo-tab="current" class="sub-view-btn sub-active"><i class="ph-bold ph-fire"></i> Current <span id="ipoTabCurrentCount" class="tab-badge">0</span></button>
+          <button type="button" data-ipo-tab="upcoming" class="sub-view-btn"><i class="ph-bold ph-calendar-plus"></i> Upcoming <span id="ipoTabUpcomingCount" class="tab-badge">0</span></button>
+          <button type="button" data-ipo-tab="closed" class="sub-view-btn"><i class="ph-bold ph-archive"></i> Closed / Listed <span id="ipoTabClosedCount" class="tab-badge">0</span></button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-2.5 sm:p-3 shadow-xs flex flex-wrap items-center gap-2 no-print">
+        <div class="relative flex-1 min-w-[180px]">
+          <input id="ipoSearch" type="text" autocomplete="off" placeholder="Search IPO name or symbol..." class="w-full pl-8 pr-3 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+          <i class="ph ph-magnifying-glass absolute left-2.5 top-2 text-slate-400 text-xs"></i>
+        </div>
+        <select id="ipoType" aria-label="Filter by IPO type" class="px-2 py-1 text-[11.2px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="all">All types</option>
+          <option value="Mainboard">Mainboard</option>
+          <option value="SME">SME</option>
+        </select>
+        <select id="ipoSort" aria-label="Sort IPOs" class="px-2 py-1 text-[11.2px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <option value="close_asc">Closing soonest</option>
+          <option value="open_asc">Opening soonest</option>
+          <option value="gmp_desc">Highest GMP</option>
+          <option value="sub_desc">Highest subscription</option>
+          <option value="score_desc">Highest score</option>
+          <option value="name_asc">Name (A–Z)</option>
+        </select>
+        <button id="btnIpoReset" type="button" class="px-2.5 py-1 text-xs font-bold rounded-lg border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20 hover:bg-emerald-100 dark:hover:bg-emerald-800/30 text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
+          <i class="ph-bold ph-arrow-counter-clockwise"></i> Reset
+        </button>
+      </div>
+
+      <!-- IPO table -->
+      <div id="ipoTableWrap" class="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full data-table text-left border-collapse min-w-[1500px]">
+            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3 px-3">IPO Name</th>
+                <th class="py-3 px-2">Type</th>
+                <th class="py-3 px-2">Open</th>
+                <th class="py-3 px-2">Close</th>
+                <th class="py-3 px-2 text-right">Price Band</th>
+                <th class="py-3 px-2 text-right">Lot</th>
+                <th class="py-3 px-2 text-right">Investment</th>
+                <th class="py-3 px-2 text-right">GMP</th>
+                <th class="py-3 px-2 text-right">GMP %</th>
+                <th class="py-3 px-2 text-right">Sub.</th>
+                <th class="py-3 px-2 text-right">QIB</th>
+                <th class="py-3 px-2 text-right">NII</th>
+                <th class="py-3 px-2 text-right">Retail</th>
+                <th class="py-3 px-2">Listing</th>
+                <th class="py-3 px-2 text-right">Expected Listing</th>
+                <th class="py-3 px-2 text-center">Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="ipoTableBody" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <tr>
+                <td colspan="16" class="py-8 px-4 text-center text-slate-500 dark:text-slate-400">
+                  <i class="ph-bold ph-spinner-gap inline-block animate-spin mr-1.5"></i>
+                  Open this tab to load IPOs…
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="px-4 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/30 text-[10px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-1.5">
+          <span id="ipoRowCount">Showing 0 IPOs</span>
+          <span>
+            Sources:
+            <a href="https://www.nseindia.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">NSE India</a> ·
+            <a href="https://www.investorgain.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">InvestorGain</a> ·
+            <a href="https://www.chittorgarh.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-blue-600 dark:text-blue-400 hover:underline">Chittorgarh</a>
+            · GMP is unofficial and speculative, not a guarantee of listing gains.
+          </span>
+        </div>
+      </div>
+
+      <div id="ipoCards" class="md:hidden grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+      <div id="ipoEmptyState" class="hidden bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 rounded-2xl p-6 text-center">
+        <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 mx-auto flex items-center justify-center text-xl mb-2">
+          <i class="ph-bold ph-funnel"></i>
+        </div>
+        <h3 class="text-sm font-bold">No IPOs match these filters</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Clear the search or reset the filters. If nothing loads, start <code>server.mjs</code> or run the snapshot workflow.</p>
+      </div>
+
+      <!-- IPO recommendation table -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-sm font-extrabold flex items-center gap-1.5"><i class="ph-bold ph-medal text-amber-500"></i> IPO Recommendation Table</h3>
+            <span id="ipoScoreProgress" class="hidden px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-[10px] font-bold text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter recommendations">
+            <button type="button" data-ipo-verdict="all" class="ipo-verdict-pill sub-view-btn sub-active">All</button>
+            <button type="button" data-ipo-verdict="APPLY" class="ipo-verdict-pill sub-view-btn">APPLY</button>
+            <button type="button" data-ipo-verdict="NEUTRAL" class="ipo-verdict-pill sub-view-btn">NEUTRAL</button>
+            <button type="button" data-ipo-verdict="AVOID" class="ipo-verdict-pill sub-view-btn">AVOID</button>
+            <select id="ipoRecMinGmp" aria-label="Minimum GMP percentage" class="px-1.5 py-1 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="all">Any GMP</option>
+              <option value="0">GMP ≥ 0%</option>
+              <option value="10">GMP ≥ 10%</option>
+              <option value="25">GMP ≥ 25%</option>
+            </select>
+            <select id="ipoRecMinSub" aria-label="Minimum subscription" class="px-1.5 py-1 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="all">Any sub.</option>
+              <option value="1">Sub ≥ 1×</option>
+              <option value="3">Sub ≥ 3×</option>
+              <option value="10">Sub ≥ 10×</option>
+            </select>
+            <select id="ipoRecMinScore" aria-label="Minimum score" class="px-1.5 py-1 text-[10px] font-bold rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+              <option value="all">Any score</option>
+              <option value="50">Score ≥ 50</option>
+              <option value="75">Score ≥ 75</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full data-table text-left border-collapse">
+            <thead class="bg-slate-100 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 font-bold uppercase text-[10px] tracking-wider border-b border-slate-200 dark:border-slate-700">
+              <tr>
+                <th class="py-3 px-3">IPO</th>
+                <th class="py-3 px-2 text-right">GMP</th>
+                <th class="py-3 px-2 text-right">Subscription</th>
+                <th class="py-3 px-2 text-right">Score</th>
+                <th class="py-3 px-2">Verdict</th>
+                <th class="py-3 px-2 text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody id="ipoRecTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+        </div>
+        <div id="ipoRecEmpty" class="hidden px-4 py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+          No scored IPOs yet. Open an IPO’s details to run the fundamental score.
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Footer Disclaimer -->
   <footer class="app-footer no-print py-5 px-4 text-center text-[11px] mt-8">
     <p class="max-w-3xl mx-auto leading-relaxed">
-      <i class="ph-bold ph-info mr-1"></i><strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v3.0) is for personal information and recordkeeping only and does not provide investment advice.
+      <i class="ph-bold ph-info mr-1"></i><strong>Disclaimer:</strong> Market prices may be delayed or unavailable. This app (NSE Stock Tracker v3.1) is for personal information and recordkeeping only and does not provide investment advice.
     </p>
     <p class="app-footer-meta max-w-3xl mx-auto mt-1.5">
-      Quotes: NSE MCP &bull; Analyst targets: StockAnalysis.com (S&amp;P Global / TipRanks) &bull; Broker calls: Trendlyne &amp; public news headlines.
+      Quotes: NSE MCP &bull; Analyst targets: StockAnalysis.com (S&amp;P Global / TipRanks) &bull; Broker calls: Trendlyne &amp; public news headlines &bull; IPOs: NSE India, InvestorGain &amp; Chittorgarh.
     </p>
   </footer>
 
@@ -1401,7 +1659,7 @@
           </div>
           <div class="min-w-0">
             <h2 class="modal-title">NSE Stock Tracker</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">v3.0.0 &bull; Installable PWA</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">v3.1.0 &bull; Installable PWA</p>
           </div>
         </div>
         <button type="button" data-action="close-about" class="modal-close p-1.5 rounded-lg" aria-label="Close about dialog">
@@ -1409,14 +1667,15 @@
         </button>
       </div>
       <div class="mt-3 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-        <p>A private, installable web app for tracking your NSE watchlist and portfolio, exploring Nifty 50 constituents, and aggregating broker recommendations in one dashboard.</p>
+        <p>A private, installable web app for tracking your NSE watchlist and portfolio, exploring Nifty 50 constituents, aggregating broker recommendations and analysing IPOs in one dashboard.</p>
         <ul class="space-y-1.5">
           <li class="flex gap-2"><i class="ph-bold ph-star text-amber-500 mt-0.5"></i><span><strong>Watchlist &amp; portfolio:</strong> NSE MCP quotes, day change, P&amp;L, best/worst movers, and Tiles / Table / Details views.</span></li>
           <li class="flex gap-2"><i class="ph-bold ph-chart-line-up text-blue-500 mt-0.5"></i><span><strong>Nifty 50:</strong> CMP, 52-week range, distance from the high, analyst targets and consensus ratings.</span></li>
           <li class="flex gap-2"><i class="ph-bold ph-lightbulb text-amber-500 mt-0.5"></i><span><strong>Recommendations:</strong> Trendlyne research and brokerage headlines with broker, target, upside and source links.</span></li>
+          <li class="flex gap-2"><i class="ph-bold ph-rocket-launch text-emerald-500 mt-0.5"></i><span><strong>IPOs:</strong> current, upcoming and listed issues from NSE India, InvestorGain and Chittorgarh, with live GMP, subscription demand and a transparent 0–100 score.</span></li>
           <li class="flex gap-2"><i class="ph-bold ph-device-mobile text-emerald-500 mt-0.5"></i><span><strong>PWA &amp; offline:</strong> installable, cached app shell, and your watchlist data stays in this browser.</span></li>
         </ul>
-        <p class="text-[10px] text-slate-400">Market data may be delayed. Broker targets and ratings are third-party opinions, not investment advice.</p>
+        <p class="text-[10px] text-slate-400">Market data may be delayed. Broker targets, IPO scores and GMP are third-party information, not investment advice.</p>
         <div class="pt-3 border-t border-blue-100 dark:border-blue-900/40">
           <div class="text-[10px] font-bold uppercase tracking-wide text-slate-400 mb-1">Credits</div>
           <p class="font-semibold">Thanks to Atharv, Akul, Aaryan, Ashwin 😜</p>
@@ -1462,6 +1721,28 @@
       <div id="rowDetailsBody" class="mt-2 max-h-[60vh] overflow-y-auto custom-scrollbar pr-1 text-sm"></div>
       <div class="mt-3 pt-3 border-t border-blue-100 dark:border-blue-900/40 flex justify-end">
         <button type="button" data-action="close-row-details" class="btn-modal-cancel text-xs">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IPO Details Dialog -->
+  <div id="modalIpoDetails" role="dialog" aria-modal="true" aria-hidden="true" class="hidden fixed inset-0 z-50 bg-blue-900/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
+    <div class="modal-panel max-w-3xl w-full p-4 sm:p-5 shadow-2xl my-auto">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-blue-100 dark:border-blue-900/40">
+        <div class="min-w-0">
+          <h2 id="ipoDetailName" class="modal-title text-base sm:text-lg truncate">IPO</h2>
+          <p id="ipoDetailSub" class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">Company details</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <span id="ipoDetailVerdict" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold"></span>
+          <button type="button" data-action="close-ipo-details" class="modal-close p-1.5 rounded-lg" aria-label="Close IPO details">
+            <i class="ph-bold ph-x text-base"></i>
+          </button>
+        </div>
+      </div>
+      <div id="ipoDetailBody" class="mt-3 max-h-[70vh] overflow-y-auto custom-scrollbar pr-1 text-sm space-y-3"></div>
+      <div class="mt-3 pt-3 border-t border-blue-100 dark:border-blue-900/40 flex justify-end">
+        <button type="button" data-action="close-ipo-details" class="btn-modal-cancel text-xs">Close</button>
       </div>
     </div>
   </div>

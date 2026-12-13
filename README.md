@@ -1,13 +1,14 @@
-# NSE Stock Tracker v3.0
+# NSE Stock Tracker v3.1
 
-A private, installable NSE watchlist, portfolio tracker, Nifty 50 dashboard and
-broker-recommendation aggregator. It is a fixed copy of the original single-file
-**NSE Stock Tracker v1.1** upload — the upload itself is kept unchanged as
-`index.original.html` for reference.
+A private, installable NSE watchlist, portfolio tracker, Nifty 50 dashboard, broker
+recommendation aggregator and IPO tracker. It is a fixed copy of the original
+single-file **NSE Stock Tracker v1.1** upload — the upload itself is kept
+unchanged as `index.original.html` for reference.
 
 Prices come from NSE's public MCP servers, Nifty 50 analyst targets come from a
-third-party aggregator (StockAnalysis.com / S&P Global), and broker calls are
-aggregated from Trendlyne research reports and Google News brokerage headlines:
+third-party aggregator (StockAnalysis.com / S&P Global), broker calls are
+aggregated from Trendlyne research reports and Google News brokerage headlines,
+and IPO data comes from NSE India, InvestorGain and Chittorgarh:
 
 | Data | Source |
 | --- | --- |
@@ -17,6 +18,9 @@ aggregated from Trendlyne research reports and Google News brokerage headlines:
 | Analyst price targets | `https://stockanalysis.com/quote/nse/<symbol>/forecast/` |
 | Broker research calls | `https://trendlyne.com/research-reports/` |
 | Broker headline calls | Google News RSS (`https://news.google.com/rss/search`) |
+| IPO issues & subscription | NSE India `/api/ipo-current-issue`, `/api/all-upcoming-issues`, `/api/ipo-detail` |
+| IPO list, GMP & GMP history | InvestorGain `report/ipo/331/ipo/` and `gmp/<slug>/<id>/` |
+| IPO company, financials, peers | Chittorgarh IPO detail pages |
 | Company name → symbol | NSE `EQUITY_L.csv` |
 
 NSE only allows its own browser origins to call these endpoints, so the app talks
@@ -45,6 +49,8 @@ The server:
 - serves cached broker recommendations from `GET /api/recommendations`, with
   `GET /api/recommendations/trendlyne` and `GET /api/recommendations/news` for
   individual sources (append `?refresh=1` to bypass the cache);
+- serves aggregated IPO data from `GET /api/ipos` and full analysis from
+  `GET /api/ipos/:id` (append `?refresh=1` to bypass the cache);
 - exposes `GET /api/health` for a quick health check;
 - defaults to `127.0.0.1:8787`. Use `PORT` / `HOST` to change it:
 
@@ -60,8 +66,10 @@ HOST=0.0.0.0 PORT=8080 node server.mjs
    **+ Watchlist**.
 4. Open the **Nifty 50** tab for the full constituent table (see below).
 5. Open the **Recommendations** tab for aggregated broker calls and targets.
-6. Open **Settings** to switch data source or proxy mode.
-7. Optional: install it as a PWA from the browser's install button. Installation
+6. Open the **IPOs** tab for current, upcoming and closed issues, live GMP,
+   subscription demand and a transparent score/verdict for each IPO.
+7. Open **Settings** to switch data source or proxy mode.
+8. Optional: install it as a PWA from the browser's install button. Installation
    and offline caching require `http://localhost` or HTTPS.
 
 The header shows a live **IST clock** (`HH:MM:SS`, ticking every second) next to
@@ -155,6 +163,63 @@ Limitations to keep in mind:
 > recommendations from this app. They can be stale, revised or withdrawn without
 > notice, and live prices may be delayed during market hours.
 
+## IPO tracker
+
+The **IPOs** tab combines three public sources and separates facts from opinion:
+
+| Data | Provider | Caching |
+| --- | --- | --- |
+| Issue dates, price band, lot, issue size, symbol, category subscription | NSE India | 10 min list / 30 min detail |
+| Current GMP, GMP % and GMP history | InvestorGain | 10 min list / 30 min detail |
+| Company profile, financials, peers, registrar, lead managers, promoters | Chittorgarh | 30 min detail |
+
+The list view has **Current**, **Upcoming** and **Closed / Listed** sub-tabs,
+summary cards (open, upcoming, highest GMP, highest subscription, APPLY, AVOID),
+search, type/sort filters, a 16-column table on desktop and compact cards on
+phones. Selecting an issue opens a detail dialog with:
+
+- issue dates, price band, lot size, minimum investment, fresh issue / OFS,
+  market cap, registrar, lead managers and promoters;
+- 3–4 years of annual financials (revenue, EBITDA, PAT, net worth, borrowings);
+- P/E and P/B versus listed peers;
+- GMP history chart with source timestamps;
+- QIB / NII / Retail / Employee / Overall subscription bars;
+- the score, verdict, category breakdown, positives, negatives and risks.
+
+### How the score works
+
+`scoreIpo()` in `lib.js` produces a 0–100 score from weighted categories:
+
+| Category | Max points |
+| --- | ---: |
+| Financial performance (growth, margin, debt) | 25 |
+| Company fundamentals (profitability, net worth) | 20 |
+| Valuation (P/E vs peer median) | 20 |
+| Industry outlook (peer listing gains) | 10 |
+| Subscription demand (overall + QIB) | 10 |
+| GMP trend | 10 |
+| Promoter & management disclosure | 5 |
+
+The score is normalised against the categories that actually have data, so a
+half-empty record is not automatically penalised to zero. It is flagged
+**LOW CONFIDENCE** when less than 60% of the weight is available. The default
+verdicts are **APPLY** at 75+, **NEUTRAL** at 50–74 and **AVOID** below 50. APPLY
+also requires published financial statements and at least 60% of the score
+weight; without them the verdict is capped at NEUTRAL. GMP is capped at 10 points
+and can never turn an otherwise weak issue into APPLY on its own. The defaults
+live in `IPO_SCORE_THRESHOLDS` in `lib.js`, and `scoreIpo()` accepts a
+`thresholds` input if a deployment wants different cut-offs.
+
+> **GMP warning:** grey-market premium is unofficial, thin and speculative. It is
+> not a guarantee of listing gains. Missing GMP, lot, subscription or financial
+> values are shown as **—** or **N/A** rather than being invented. Verify every
+> figure at the linked source before applying.
+
+The recommendation table can be filtered by verdict, minimum GMP, minimum
+subscription and minimum score. Scores for current/upcoming issues are loaded in
+the background with a small concurrency limit and cached in the browser; the
+scheduled snapshot workflow precomputes them for GitHub Pages.
+
 ### Data source modes
 
 - **NSE MCP** (default) — live quotes first, then the Bhavcopy endpoint as a
@@ -196,22 +261,45 @@ be reachable by the browser.
 ## Static hosting / GitHub Pages
 
 GitHub Pages cannot run `server.mjs`, so the hosted app reads generated JSON
-snapshots instead of `/api/nifty` and `/api/recommendations`:
+snapshots instead of `/api/nifty`, `/api/recommendations` and `/api/ipos`:
 
 - `data/nifty.json` — Nifty 50 constituents, quotes and analyst targets
 - `data/quotes.json` — Nifty 500 quote snapshot (also used for watchlist CMPs)
 - `data/recommendations.json` — Trendlyne + broker-headline recommendations
+- `data/ipos.json` — IPO list plus precomputed analyses for current/upcoming issues
 
 Generate them locally with `npm run snapshot`. The
 `.github/workflows/refresh-data.yml` workflow rebuilds them every 30 minutes
 during market hours and deploys the site through GitHub Pages artifacts, so the
 repository history is not bloated by data commits. If Trendlyne blocks the
 scheduled runner (HTTP 405), the last successful Trendlyne calls are merged with
-the fresh news headlines.
+the fresh news headlines. If an IPO provider blocks the runner, the last
+successful IPO analysis is kept and marked stale.
 
 On a static host the source pill reads **NSE MCP • Static snapshot** and the
 tables disclose the snapshot time. Live watchlist quotes and instant refreshes
 still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
+
+## What changed in v3.1
+
+- **New IPO Tracker tab.** Current, upcoming and closed/listed issues aggregating
+  NSE India, InvestorGain (GMP + history) and Chittorgarh (company, financials,
+  peers, registrar, lead managers).
+- **Transparent 0–100 score.** Weighted categories, configurable 75/50
+  thresholds, LOW CONFIDENCE flag when critical data is missing, and explicit
+  positives, negatives and risks. GMP is capped at 10 points and never decides a
+  verdict by itself.
+- **Full IPO analysis dialog.** Issue details, annual financial tables, P/E and
+  P/B versus peers, GMP history chart, category subscription bars and source
+  attribution with timestamps.
+- **Recommendation table + filters.** APPLY / NEUTRAL / AVOID pills and minimum
+  GMP, subscription and score filters. Summary cards count APPLY and AVOID.
+- **Open anything with one tap.** Each summary tile opens a filtered IPO list;
+  any list row, mobile card or recommendation row opens the full analysis dialog.
+  GMP values use one bold green style everywhere for quick scanning.
+- **Static-host support.** `data/ipos.json` stores the list and precomputed
+  analyses; `scripts/build-snapshots.mjs` refreshes it during scheduled deploys,
+  keeping the last successful analysis when a provider is unavailable.
 
 ## What changed in v3.0
 
@@ -221,8 +309,8 @@ still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
   pills, refreshed search card, modals, footer and empty states.
 - **Compact, readable tiles.** Tile text wraps and scales instead of being
   clipped; prices stay legible at three tiles per row on phones.
-- **Single-line tabs.** Watchlist / Nifty 50 / Recommendations always stay on one
-  row, shrinking their labels, icons and count badges on narrow screens.
+- **Single-line tabs.** Watchlist / Nifty 50 / Recommendations / IPOs always stay
+  on one row, shrinking their labels, icons and count badges on narrow screens.
 - **Same behaviour.** No changes to the data logic, MCP integration, PWA or
   stored watchlist format; the redesign is CSS and component styling only.
 
@@ -310,27 +398,30 @@ still require the Cloudflare Worker proxy (above) or a local `node server.mjs`.
 | --- | --- |
 | `index.html` | App shell / initial UI |
 | `app.js` | State, MCP client, rendering and UI logic |
-| `lib.js` | Pure helpers: parsing, validation, CSV, portfolio maths, Nifty/analyst parsing |
-| `server.mjs` | Dependency-free static server + NSE MCP proxy + Nifty 50 API |
+| `lib.js` | Pure helpers: parsing, validation, CSV, portfolio maths, Nifty/analyst/IPO parsing and scoring |
+| `server.mjs` | Dependency-free static server + NSE MCP proxy + Nifty/Recommendations/IPO APIs |
 | `worker.js` | Cloudflare Worker version of the proxy |
 | `manifest.webmanifest` | PWA manifest |
 | `sw.js` | Offline app-shell / asset cache |
 | `icons/` | PNG app icons (regular, maskable, Apple touch) |
 | `tests/parser.test.mjs` | Parser, import, CSV, metrics and Nifty tests |
+| `tests/ipo.test.mjs` | IPO parsers, listing estimate, status and scoring-threshold tests |
 | `index.original.html` | Untouched v1.1 upload, for reference |
 
 ## Tests
 
 ```bash
 npm test
-# or: node --test tests/parser.test.mjs
+# or: node --test tests/ipo.test.mjs tests/parser.test.mjs
 ```
 
 The tests cover the real live-quote shape, Bhavcopy scalar and performance
 responses, symbol matching, SSE/JSON-RPC errors, import sanitization and
 duplicate handling, CSV quoting, portfolio metrics, search, Nifty constituent
-CSV parsing, StockAnalysis `__data.json` decoding, forecast HTML parsing and
-Nifty metric calculations.
+CSV parsing, StockAnalysis `__data.json` decoding, forecast HTML parsing, Nifty
+metric calculations, plus IPO money/date/GMP parsing, NSE subscription rows, GMP
+history, status classification, listing estimates and score thresholds
+(APPLY/NEUTRAL/AVOID, low-confidence and GMP-only safeguards).
 
 ## Security and privacy
 
@@ -361,3 +452,12 @@ Nifty metric calculations.
   the whole refresh.
 - Live data requires the proxy. Opening `index.html` directly gives you the UI
   and saved data, but not live quotes.
+- IPO data comes from public NSE, InvestorGain and Chittorgarh pages that may
+  change or block automated requests. GMP is speculative and unofficial; the app
+  never fills a missing GMP, lot size or financial value.
+- IPO scores are a rules-based aid, not investment advice. They use disclosed
+  financials and peer data and will be wrong when the underlying sources are
+  stale, incomplete or restated.
+- The IPO tab loads company analyses in the background, so scores can take a few
+  seconds to appear on a local server. Static hosting uses precomputed analyses
+  from the last scheduled snapshot.

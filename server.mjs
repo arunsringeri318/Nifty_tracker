@@ -25,7 +25,19 @@ import {
   readToolResult,
   extractQuoteFromText,
   TRENDLYNE_RESEARCH_URL,
-  NSE_EQUITY_LIST_URL
+  NSE_EQUITY_LIST_URL,
+  parseInvestorGainIpoList,
+  parseNseIpoIssues,
+  parseNseIpoSubscription,
+  parseGmpHistory,
+  parseChittorgarhIpoDetail,
+  normalizeIpoName,
+  classifyIpoStatus,
+  mergeIpoSources,
+  estimateIpoListing,
+  scoreIpo,
+  todayIST,
+  toNumber
 } from './lib.js';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
@@ -392,7 +404,7 @@ function getAnalysts(force) {
   return cachedPayload('nifty:analysts', ANALYST_TTL_MS, loadAnalysts, { force });
 }
 
-export { getConstituents, getQuotes, getAnalysts, getRecommendations, fetchNseQuote, mapLimit };
+export { getConstituents, getQuotes, getAnalysts, getRecommendations, getIpoList, getIpoDetail, fetchNseQuote, mapLimit };
 
 async function handleNiftyApi(response, url) {
   const force = flag(url.searchParams.get('refresh'));
@@ -752,6 +764,281 @@ async function handleRecommendationsApi(response, url) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// IPO Tracker API
+// ---------------------------------------------------------------------------
+
+const IG_IPO_LIST_URL = 'https://www.investorgain.com/report/ipo/331/ipo/';
+const IG_BASE_URL = 'https://www.investorgain.com';
+const NSE_IPO_CURRENT_URL = 'https://www.nseindia.com/api/ipo-current-issue';
+const NSE_IPO_UPCOMING_URL = 'https://www.nseindia.com/api/all-upcoming-issues?category=ipo';
+const NSE_IPO_DETAIL_URL = symbol => `https://www.nseindia.com/api/ipo-detail?symbol=${encodeURIComponent(symbol)}`;
+const CHITTOR_IPO_LIST_URL = 'https://www.chittorgarh.com/ipo/ipo_list.asp';
+
+const IPO_LIST_TTL_MS = 10 * 60 * 1000;
+const IPO_DETAIL_TTL_MS = 30 * 60 * 1000;
+
+async function fetchJson(url) {
+  const response = await fetch(url, {
+    headers: {
+      'User-Agent': BROWSER_UA,
+      Accept: 'application/json, text/plain, */*',
+      'Accept-Language': 'en-IN,en;q=0.9'
+    },
+    signal: AbortSignal.timeout(20_000)
+  });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json();
+}
+
+function chittorgarhLinks(html) {
+  const map = new Map();
+  const anchors = String(html ?? '').matchAll(/<a[^>]*href="(https:\/\/www\.chittorgarh\.com\/ipo\/([^"/]+)\/?(?:[^"]*)?)"[^>]*>([\s\S]*?)<\/a>/gi);
+  for (const match of anchors) {
+    const url = match[1];
+    const slug = normalizeIpoName(match[2].replace(/-ipo$/i, '').replace(/-/g, ' '));
+    if (slug && !map.has(slug)) map.set(slug, url);
+    const name = match[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const key = normalizeIpoName(name);
+    if (key && !map.has(key)) map.set(key, url);
+  }
+  return map;
+}
+
+function ipoSlug(name) {
+  return normalizeIpoName(name).replace(/\s+/g, '-') || 'ipo';
+}
+
+function median(values) {
+  const list = values.filter(value => Number.isFinite(value)).sort((a, b) => a - b);
+  if (!list.length) return null;
+  return list[Math.floor(list.length / 2)];
+}
+
+function gmpTrendFrom(history, fallback = 'Stable') {
+  if (Array.isArray(history) && history.length >= 2) {
+    const latest = history[0]?.gmp;
+    const previous = history[1]?.gmp;
+    if (Number.isFinite(latest) && Number.isFinite(previous)) {
+      if (latest > previous) return 'Increasing';
+      if (latest < previous) return 'Decreasing';
+      return 'Stable';
+    }
+  }
+  return fallback;
+}
+
+async function loadIpoList() {
+  const errors = [];
+  const [igResult, currentResult, upcomingResult, chittorResult] = await Promise.allSettled([
+    fetchText(IG_IPO_LIST_URL),
+    fetchJson(NSE_IPO_CURRENT_URL),
+    fetchJson(NSE_IPO_UPCOMING_URL),
+    fetchText(CHITTOR_IPO_LIST_URL)
+  ]);
+
+  const igRows = igResult.status === 'fulfilled' ? parseInvestorGainIpoList(igResult.value) : [];
+  if (igResult.status === 'rejected') {
+    errors.push({ source: 'InvestorGain', error: String(igResult.reason?.message || igResult.reason) });
+  }
+
+  const nseRows = [
+    ...(currentResult.status === 'fulfilled' ? parseNseIpoIssues(currentResult.value) : []),
+    ...(upcomingResult.status === 'fulfilled' ? parseNseIpoIssues(upcomingResult.value) : [])
+  ];
+  if (currentResult.status === 'rejected') {
+    errors.push({ source: 'NSE current issues', error: String(currentResult.reason?.message || currentResult.reason) });
+  }
+  if (upcomingResult.status === 'rejected') {
+    errors.push({ source: 'NSE upcoming issues', error: String(upcomingResult.reason?.message || upcomingResult.reason) });
+  }
+
+  const chittorMap = chittorResult.status === 'fulfilled' ? chittorgarhLinks(chittorResult.value) : new Map();
+  if (chittorResult.status === 'rejected') {
+    errors.push({ source: 'Chittorgarh list', error: String(chittorResult.reason?.message || chittorResult.reason) });
+  }
+
+  const byKey = new Map();
+  for (const row of igRows) {
+    const key = normalizeIpoName(row.name);
+    if (!key) continue;
+    byKey.set(key, {
+      ...row,
+      id: ipoSlug(row.name),
+      type: /sme/i.test(`${row.segment} ${row.name}`) ? 'SME' : 'Mainboard',
+      priceHigh: row.price ?? null
+    });
+  }
+
+  for (const row of nseRows) {
+    const key = normalizeIpoName(row.name);
+    if (!key) continue;
+    const existing = byKey.get(key) || {};
+    const merged = mergeIpoSources(row, existing);
+    merged.id = existing.id || ipoSlug(row.name);
+    merged.name = existing.name || row.name;
+    merged.type = /sme/i.test(row.series || '') || existing.type === 'SME' ? 'SME' : 'Mainboard';
+    merged.gmpUrl = existing.gmpUrl || '';
+    merged.updatedOn = existing.updatedOn || '';
+    merged.gmp = existing.gmp ?? null;
+    merged.gmpPct = existing.gmpPct ?? null;
+    merged.subscription = existing.subscription ?? null;
+    merged.rating = existing.rating ?? 0;
+    merged.anchor = existing.anchor ?? false;
+    byKey.set(key, merged);
+  }
+
+  for (const [key, item] of byKey) {
+    const url = chittorMap.get(key) || chittorMap.get(normalizeIpoName(item.name));
+    if (url) item.chittorgarhUrl = url;
+  }
+
+  // The same issue can appear under different names (e.g. NSE's legal name and
+  // the market name). Merge records that resolve to the same Chittorgarh page
+  // or share the same issue window and upper price.
+  const mergeEntries = (existing, item) => {
+    const merged = mergeIpoSources(existing, item);
+    merged.name = (existing.name || '').length >= (item.name || '').length ? existing.name : item.name;
+    merged.id = existing.id;
+    merged.symbol = existing.symbol || item.symbol || '';
+    merged.gmpUrl = existing.gmpUrl || item.gmpUrl || '';
+    merged.gmp = existing.gmp ?? item.gmp;
+    merged.gmpPct = existing.gmpPct ?? item.gmpPct;
+    merged.subscription = existing.subscription ?? item.subscription;
+    return merged;
+  };
+  const dedupe = (list, keyFn) => {
+    const map = new Map();
+    for (const item of list) {
+      const key = keyFn(item);
+      const existing = map.get(key);
+      map.set(key, existing ? mergeEntries(existing, item) : item);
+    }
+    return [...map.values()];
+  };
+
+  const byPage = dedupe([...byKey.values()], item => item.chittorgarhUrl || `id:${item.id}`);
+  const deduped = dedupe(byPage, item =>
+    item.openDate && item.closeDate && item.priceHigh
+      ? `${item.openDate}|${item.closeDate}|${item.priceHigh}`
+      : `id:${item.id}`);
+
+  const today = todayIST();
+  const ipos = [...deduped]
+    .filter(item => item.name && (item.openDate || item.closeDate || item.gmp !== null || item.subscription !== null))
+    .map(item => {
+      const status = classifyIpoStatus(item, today);
+      const estimated = estimateIpoListing(item.priceHigh || item.price, item.gmp);
+      return {
+        ...item,
+        status,
+        estimatedListingPrice: estimated.price,
+        estimatedGainPct: estimated.gainPct
+      };
+    })
+    .sort((a, b) => {
+      const order = { open: 0, upcoming: 1, listed: 2, closed: 3, unknown: 4 };
+      const byStatus = (order[a.status] ?? 9) - (order[b.status] ?? 9);
+      if (byStatus) return byStatus;
+      return String(a.closeDate || '9999').localeCompare(String(b.closeDate || '9999')) || a.name.localeCompare(b.name);
+    });
+
+  const counts = {
+    open: ipos.filter(item => item.status === 'open').length,
+    upcoming: ipos.filter(item => item.status === 'upcoming').length,
+    closed: ipos.filter(item => item.status === 'closed' || item.status === 'listed').length,
+    total: ipos.length
+  };
+
+  return {
+    ipos,
+    counts,
+    sources: {
+      investorgain: { ok: igResult.status === 'fulfilled', url: IG_IPO_LIST_URL, rows: igRows.length },
+      nse: { ok: currentResult.status === 'fulfilled' && upcomingResult.status === 'fulfilled', url: NSE_IPO_CURRENT_URL, rows: nseRows.length },
+      chittorgarh: { ok: chittorResult.status === 'fulfilled', url: CHITTOR_IPO_LIST_URL, rows: chittorMap.size }
+    },
+    errors,
+    note: 'IPO data is aggregated from public sources. GMP is unofficial and speculative; it is not a guarantee of listing gains.',
+    fetchedAt: new Date().toISOString()
+  };
+}
+
+async function loadIpoDetail(id) {
+  const list = await getIpoList(false);
+  const item = list.ipos.find(entry => entry.id === id);
+  if (!item) throw new Error('Unknown IPO identifier');
+
+  const errors = [];
+  const [chittorResult, gmpResult, subResult] = await Promise.allSettled([
+    item.chittorgarhUrl ? fetchText(item.chittorgarhUrl) : Promise.reject(new Error('No Chittorgarh page linked')),
+    item.gmpUrl ? fetchText(new URL(item.gmpUrl, IG_BASE_URL).href) : Promise.reject(new Error('No GMP page linked')),
+    item.symbol ? fetchJson(NSE_IPO_DETAIL_URL(item.symbol)) : Promise.reject(new Error('No NSE symbol for this issue'))
+  ]);
+
+  const chittor = chittorResult.status === 'fulfilled' ? parseChittorgarhIpoDetail(chittorResult.value) : null;
+  if (item.chittorgarhUrl && chittorResult.status === 'rejected') errors.push({ source: 'Chittorgarh detail', error: String(chittorResult.reason?.message || chittorResult.reason) });
+
+  const gmpHistory = gmpResult.status === 'fulfilled' ? parseGmpHistory(gmpResult.value) : [];
+  if (item.gmpUrl && gmpResult.status === 'rejected') errors.push({ source: 'GMP history', error: String(gmpResult.reason?.message || gmpResult.reason) });
+
+  const subscription = subResult.status === 'fulfilled' ? parseNseIpoSubscription(subResult.value) : null;
+  if (item.symbol && subResult.status === 'rejected') errors.push({ source: 'NSE subscription', error: String(subResult.reason?.message || subResult.reason) });
+
+  const merged = mergeIpoSources(chittor || {}, item);
+  merged.id = item.id;
+  merged.name = item.name;
+  merged.gmpHistory = gmpHistory;
+  const hasSubscription = subscription && Object.values(subscription).some(value => toNumber(value) !== null);
+  merged.subscriptionDetail = hasSubscription ? subscription : { total: item.subscription };
+  merged.gmpTrend = gmpTrendFrom(gmpHistory);
+  const estimated = estimateIpoListing(merged.priceHigh || merged.price, merged.gmp);
+  merged.estimatedListingPrice = estimated.price;
+  merged.estimatedGainPct = estimated.gainPct;
+
+  const financials = Array.isArray(merged.financials) ? merged.financials : [];
+  const annual = financials.find(entry => /mar/i.test(String(entry.period || ''))) || financials[0] || null;
+  const latest = financials[0] || null;
+  const peRatio = merged.marketCapCr > 0 && annual?.pat > 0 ? merged.marketCapCr / annual.pat : null;
+  const pbRatio = merged.marketCapCr > 0 && latest?.netWorth > 0 ? merged.marketCapCr / latest.netWorth : null;
+  const peerMedianPe = median((merged.peers || [])
+    .map(peer => toNumber(peer.pe))
+    .filter(value => value !== null && value > 0));
+  merged.valuation = { peRatio, pbRatio, peerMedianPe };
+
+  merged.score = scoreIpo({
+    financials,
+    netWorth: latest?.netWorth,
+    borrowings: latest?.borrowings,
+    peers: merged.peers || [],
+    peRatio,
+    peerMedianPe,
+    subscription: merged.subscriptionDetail,
+    gmpPct: merged.gmpPct,
+    gmpTrend: merged.gmpTrend,
+    promoters: merged.promoters,
+    leadManagers: merged.leadManagers
+  });
+
+  merged.detailSources = {
+    list: 'InvestorGain + NSE India',
+    company: chittor ? 'Chittorgarh' : '',
+    gmp: gmpHistory.length ? 'InvestorGain GMP history' : '',
+    subscription: subscription ? 'NSE India bid details' : ''
+  };
+  merged.detailErrors = errors;
+  merged.fetchedAt = new Date().toISOString();
+  return merged;
+}
+
+function getIpoList(force) {
+  return cachedPayload('ipo:list', IPO_LIST_TTL_MS, loadIpoList, { force });
+}
+
+function getIpoDetail(id, force) {
+  return cachedPayload(`ipo:detail:${id}`, IPO_DETAIL_TTL_MS, () => loadIpoDetail(id), { force });
+}
+
 async function serveStatic(request, response) {
   const url = new URL(request.url, `http://${request.headers.host || 'localhost'}`);
   let pathname;
@@ -821,13 +1108,31 @@ const server = http.createServer(async (request, response) => {
       await handleRecommendationsApi(response, url);
       return;
     }
+    if (request.method === 'GET' && url.pathname === '/api/ipos') {
+      try {
+        sendJson(response, 200, await getIpoList(flag(url.searchParams.get('refresh'))));
+      } catch (error) {
+        sendJson(response, 502, { error: 'IPO data unavailable', detail: String(error.message || error) });
+      }
+      return;
+    }
+    if (request.method === 'GET' && url.pathname.startsWith('/api/ipos/')) {
+      const id = decodeURIComponent(url.pathname.slice('/api/ipos/'.length));
+      try {
+        sendJson(response, 200, await getIpoDetail(id, flag(url.searchParams.get('refresh'))));
+      } catch (error) {
+        sendJson(response, 502, { error: 'IPO details unavailable', detail: String(error.message || error) });
+      }
+      return;
+    }
     if (url.pathname === '/api/health') {
       sendJson(response, 200, {
         ok: true,
         service: 'nse-stock-tracker',
         targets: [...PROXY_TARGETS.keys()],
         niftyEndpoints: ['/api/nifty', '/api/nifty/constituents', '/api/nifty/quotes', '/api/nifty/analysts'],
-        recommendationEndpoints: ['/api/recommendations', '/api/recommendations/trendlyne', '/api/recommendations/news']
+        recommendationEndpoints: ['/api/recommendations', '/api/recommendations/trendlyne', '/api/recommendations/news'],
+        ipoEndpoints: ['/api/ipos', '/api/ipos/:id']
       });
       return;
     }
